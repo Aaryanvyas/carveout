@@ -14,3 +14,4 @@ htmlcov/
 build/
 *.egg-info/
 scripts/screenshots/.build/
+ui/node_modules/

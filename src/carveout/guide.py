@@ -130,6 +130,12 @@ GUIDE: dict[str, Any] = {
             "json": False,
         },
         {
+            "name": "ui",
+            "usage": "carveout ui [--port 8765] [--no-browser]",
+            "does": "Local web UI on 127.0.0.1 (needs the ui extra).",
+            "json": False,
+        },
+        {
             "name": "mcp",
             "usage": "carveout mcp",
             "does": "Read-only MCP server on stdio.",

@@ -45,6 +45,7 @@ Start here:
   carveout demo           every verdict on bundled UK, EU and US packs, offline, in seconds
   carveout guide          commands, verdicts, exit codes and JSON, for people and coding agents
   carveout packs          the 11 bundled rule packs
+  carveout ui             the local web UI (pip install 'carveout[ui]')
   carveout --help         all commands
 """
 
@@ -505,6 +506,53 @@ def certify_cmd(
         if not res.passed:
             typer.echo(res.output, err=True)
     raise typer.Exit(0 if res.passed else 1)
+
+
+@app.command()
+def ui(
+    host: Annotated[str, typer.Option(help="Interface to bind (default: loopback only)")] = (
+        "127.0.0.1"
+    ),
+    port: Annotated[int, typer.Option(help="Port (0 = any free port)")] = 8765,
+    browser: Annotated[bool, typer.Option("--browser/--no-browser", help="Open a browser")] = True,
+) -> None:
+    """Start the local web UI (needs the `ui` extra) and open it in a browser."""
+    try:
+        import uvicorn
+
+        from .ui.app import LOOPBACK_HOSTS, create_app
+    except ImportError as exc:
+        msg = f"the web UI needs the 'ui' extra: pip install 'carveout[ui]' ({exc})"
+        raise _fail(msg) from exc
+    import socket
+    import threading
+    import webbrowser
+
+    loopback = host in ("127.0.0.1", "localhost", "::1")
+    allowed = LOOPBACK_HOSTS if loopback else ["*"]
+    if not loopback:
+        typer.echo(
+            f"warning: binding to {host}: anyone who can reach this address can use the UI "
+            "(read-only, but it runs checks and Lean on this machine)",
+            err=True,
+        )
+    family = socket.AF_INET6 if ":" in host else socket.AF_INET
+    sock = socket.socket(family, socket.SOCK_STREAM)
+    sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+    try:
+        sock.bind((host, port))
+    except OSError:
+        if port == 0:
+            raise
+        sock.bind((host, 0))  # the default port is busy: take any free one
+    port = sock.getsockname()[1]
+    shown = "127.0.0.1" if host in ("0.0.0.0", "::") else host
+    url = f"http://{'[' + shown + ']' if ':' in shown else shown}:{port}/"
+    typer.echo(f"carveout UI on {url}  (Ctrl-C to stop)")
+    if browser:
+        threading.Timer(0.8, webbrowser.open, args=(url,)).start()
+    config = uvicorn.Config(create_app(allowed), log_level="warning")
+    uvicorn.Server(config).run(sockets=[sock])
 
 
 @app.command()

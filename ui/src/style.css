@@ -1,0 +1,34 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #14324f;
+  --color-ink-900: #0d2338;
+  --color-gold: #b79b52;
+  --color-gold-600: #9c8340;
+  --color-paper: #fbfaf7;
+  --font-serif: "EB Garamond", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "DejaVu Sans Mono", monospace;
+  /* verdict tones: muted, not alarming */
+  --color-violation: #a23b2f;
+  --color-escalate: #a8740f;
+  --color-compliant: #2f7a4b;
+  --color-na: #6b7280;
+}
+
+@layer base {
+  html { @apply bg-paper text-ink-900 antialiased; }
+  h1, h2, h3, h4 { @apply font-serif text-ink; }
+  a { @apply text-ink underline decoration-gold/60 underline-offset-2 hover:decoration-gold; }
+  :focus-visible { @apply outline-2 outline-offset-2 outline-gold; }
+  code, pre, kbd { @apply font-mono; }
+}
+
+@layer components {
+  .card { @apply rounded-lg border border-ink/10 bg-white shadow-sm; }
+  .btn { @apply inline-flex items-center gap-1.5 rounded-md bg-ink px-3 py-1.5 text-sm font-medium text-paper hover:bg-ink-900 disabled:opacity-50; }
+  .btn-ghost { @apply inline-flex items-center gap-1.5 rounded-md border border-ink/20 px-3 py-1.5 text-sm text-ink hover:bg-ink/5 disabled:opacity-50; }
+  .label { @apply text-xs font-semibold tracking-wide text-ink/60 uppercase; }
+  .pill { @apply inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap; }
+  .mono { @apply font-mono text-[0.8rem]; }
+  .codebox { @apply overflow-auto rounded-md bg-ink-900 p-3 font-mono text-xs leading-relaxed text-paper/90; }
+}

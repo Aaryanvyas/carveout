@@ -21,6 +21,21 @@ Security issues include, for example:
 A rule that reads the regulation wrongly is a correctness bug, not a security issue. Report it as
 a normal issue with the provision citation.
 
+## Trust model of the servers
+
+The CLI trusts whoever runs it: it accepts a pack id or a pack directory. The servers answer
+clients they do not control, so:
+
+- the MCP server (`carveout mcp`) and the web UI (`carveout ui`) accept only a bare pack id found
+  on the pack search path (`$CARVEOUT_PACKS_PATH`, `./packs`, the bundled packs), never a
+  filesystem path, and keep the server's absolute paths out of results and error messages
+  (`src/carveout/safety.py`);
+- the web UI binds to 127.0.0.1 by default, accepts only loopback `Host` headers when it does
+  (against DNS rebinding), only takes JSON request bodies (so a cross-site form cannot post to
+  it), limits their size, and sends a strict Content-Security-Policy. It is read-only apart from
+  running checks and Lean certificates. Binding it to another interface with `--host` prints a
+  warning: anyone who can reach that address can then use it.
+
 ## Supported versions
 
 carveout is pre-1.0. Only the latest commit on `main` is supported.

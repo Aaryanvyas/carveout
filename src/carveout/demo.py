@@ -42,7 +42,9 @@ def run_step(s: Step) -> dict[str, Any]:
 
 
 def _w(text: str, indent: str = "   ") -> str:
-    return textwrap.fill(text, width=96, initial_indent=indent, subsequent_indent=indent)
+    return textwrap.fill(
+        text, width=96, initial_indent=indent, subsequent_indent=indent, break_on_hyphens=False
+    )
 
 
 def _echo(text: str = "", **style: Any) -> None:
@@ -127,10 +129,13 @@ def demo(*, certify: bool | None, as_json: bool) -> int:
             _echo(f"   [{f['kind']}] {f['rule']} ({f['rule_status']})")
             _echo(_w(title, "      "))
             if f["unknown_facts"]:
-                _echo(f"      unknown facts: {_short(f['unknown_facts'])}", fg="yellow")
+                _echo(_w(f"unknown facts: {_short(f['unknown_facts'], 3)}", "      "), fg="yellow")
             if f["marked_exceptions"]:
                 _echo(
-                    f"      marked (unencoded) carve-outs: {_short(f['marked_exceptions'], 3)}",
+                    _w(
+                        f"marked (unencoded) carve-outs: {_short(f['marked_exceptions'], 3)}",
+                        "      ",
+                    ),
                     fg="yellow",
                 )
             if f["escalated_packs"]:
@@ -200,6 +205,7 @@ def demo(*, certify: bool | None, as_json: bool) -> int:
             "",
         ),
         ("carveout report eu-mica-crypto", "carve-out coverage"),
+        ("carveout ui", "the web UI"),
         ("carveout guide", "usage for coding agents (--json too)"),
         ("carveout mcp", "the read-only MCP server"),
     ]:

@@ -73,3 +73,31 @@ jobs:
         run: uv sync --locked --all-extras --python 3.13
       - name: Lean tests (export, lake build, axiom audit, certificates, differential tests)
         run: uv run pytest tests/lean
+
+  ui:
+    name: web UI (Vue build is committed and up to date)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ui
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26   # the version the committed build was made with
+          cache: npm
+          cache-dependency-path: ui/package-lock.json
+      - name: Install
+        run: npm ci
+      - name: Type-check
+        run: npm run typecheck
+      - name: Build into src/carveout/ui/static
+        run: npm run build
+      - name: The committed build matches the source
+        run: |
+          git diff --exit-code -- ../src/carveout/ui/static
+          test -z "$(git status --porcelain -- ../src/carveout/ui/static)" || {
+            git status --porcelain -- ../src/carveout/ui/static
+            echo "src/carveout/ui/static is out of date: run 'cd ui && npm ci && npm run build' and commit it"
+            exit 1
+          }

@@ -67,7 +67,7 @@ def resolve_pack_id(pack_id: object) -> Path:
 # An absolute POSIX path (at least two segments) or a Windows drive path, not preceded by a
 # character that would make it part of a provision id such as 'legislation-uk:ukpga/2000/8'.
 _ABS_PATH = re.compile(
-    r"(?<![\w.\-:)\]/>])(?:/[^\s'\"/:,;()\[\]{}<>]+){2,}/?"
+    r"(?<![\w.\-:)\]/>~])(?:/[^\s'\"/:,;()\[\]{}<>]+){2,}/?"
     r"|\b[A-Za-z]:\\[^\s'\"]+"
 )
 
