@@ -25,6 +25,8 @@ jobs:
           enable-cache: true
       - name: Install (all extras; the ingest tests need lxml)
         run: uv sync --locked --all-extras --python ${{ matrix.python }}
+      - name: Vendored lexcore matches CHECKSUMS and LEXCORE_COMMIT
+        run: uv run python scripts/sync_lexcore.py --check
       - name: Ruff lint
         run: uv run ruff check .
       - name: Ruff format

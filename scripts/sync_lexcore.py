@@ -9,8 +9,12 @@ snapshot instead. This script copies, from a lexcore checkout:
 
 * ``src/lexcore/``  the Python package (corpus model, hashing, verification, fetchers);
 * ``corpus/``       the verbatim, sha256-pinned corpus and its MANIFEST.json;
-* ``Lexcore/{Core,Theorems,Lits,Audit}.lean`` and ``lean-toolchain``: the Lean core that
-  ``carveout export-lean`` / ``certify`` copy into generated projects;
+* ``Lexcore/`` and ``lean-toolchain``: the Lean library. ``carveout export-lean`` / ``certify``
+  copy the core (``Core``, ``Theorems``, ``Lits``, ``Audit``) into every generated project, and
+  the whole library (``Provision``, ``Observation``, the generated ``Corpus/`` and the
+  formalisations such as ``US/CFR17/Rule144Conditions``) into the project of a pack with a lexcore
+  bridge (``packs/<id>/lean/LexcoreBridge.lean``), which imports a lexcore formalisation and proves
+  the pack agrees with it;
 * ``LICENSE`` and ``NOTICE``.
 
 It records the source commit in ``vendor/lexcore/LEXCORE_COMMIT`` and writes
@@ -23,6 +27,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import re
 import shutil
 import subprocess
 import sys
@@ -30,12 +35,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 VENDOR = ROOT / "vendor" / "lexcore"
-TREES = ["src/lexcore", "corpus"]
+TREES = ["src/lexcore", "corpus", "Lexcore"]
 FILES = [
-    "Lexcore/Core.lean",
-    "Lexcore/Theorems.lean",
-    "Lexcore/Lits.lean",
-    "Lexcore/Audit.lean",
     "lean-toolchain",
     "LICENSE",
     "NOTICE",
@@ -45,8 +46,9 @@ README = """\
 # vendor/lexcore
 
 A snapshot of [lexcore](https://github.com/esploro-group/lexcore) (private for now): the
-regulation corpus, the `lexcore` Python package and the Lean core (`Lexcore/`). carveout vendors
-it until both repositories are public.
+regulation corpus, the `lexcore` Python package and the Lean library (`Lexcore/`: the core, the
+generated corpus modules and the formalisations). carveout vendors it until both repositories are
+public. See `docs/lexcore.md` for what carveout uses and how to bump the snapshot.
 
 - `LEXCORE_COMMIT`: the lexcore commit this snapshot was taken from.
 - `CHECKSUMS`: sha256 of every other file here; `tests/test_vendor_lexcore.py` checks it.
@@ -95,6 +97,10 @@ def check(vendor: Path = VENDOR) -> list[str]:
         for rel in sorted(actual.keys() & recorded.keys())
         if actual[rel] != recorded[rel]
     ]
+    commit_file = vendor / "LEXCORE_COMMIT"
+    commit = commit_file.read_text(encoding="utf-8").strip() if commit_file.is_file() else ""
+    if not re.fullmatch(r"[0-9a-f]{40}", commit):
+        errs.append(f"LEXCORE_COMMIT is not a clean lexcore commit: {commit!r}")
     return errs
 
 
@@ -143,7 +149,9 @@ def main(argv: list[str] | None = None) -> int:
         errs = check()
         for e in errs:
             print(f"error: {e}")
-        print("vendor/lexcore matches CHECKSUMS" if not errs else "vendor/lexcore is modified")
+        commit = (VENDOR / "LEXCORE_COMMIT").read_text(encoding="utf-8").strip()
+        ok = f"vendor/lexcore matches CHECKSUMS (lexcore {commit})"
+        print(ok if not errs else "vendor/lexcore is modified")
         return 1 if errs else 0
     commit = sync(a.src, a.allow_dirty)
     n = len(snapshot_files())

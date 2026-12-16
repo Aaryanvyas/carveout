@@ -1,10 +1,10 @@
 {
- "schema": "carveout-marker-migration/1",
+ "schema": "lexcore-marker-migration/1",
  "note": "In-memory re-annotation of the committed corpus with the current detector; the corpus files are not rewritten. Marker ids are content hashes, so an id present before and after is the same marker.",
  "totals": {
   "added": 0,
   "removed": 0,
-  "unchanged": 1592,
+  "unchanged": 1602,
   "reclassified": 0
  },
  "docs": [
@@ -241,6 +241,22 @@
    }
   },
   {
+   "path": "ecfr/17-CFR-275.204-5.jsonl",
+   "doc": "17 CFR 275.204-5",
+   "provisions": 19,
+   "provisions_without_context": 0,
+   "markers_before": 0,
+   "markers_after": 0,
+   "added": 0,
+   "removed": 0,
+   "unchanged": 0,
+   "reclassified": 0,
+   "added_by_kind": {},
+   "removed_by_kind": {},
+   "before_by_kind": {},
+   "after_by_kind": {}
+  },
+  {
    "path": "ecfr/17-CFR-275.206-4-1.jsonl",
    "doc": "17 CFR 275.206(4)-1",
    "provisions": 116,
@@ -390,6 +406,52 @@
     "transitional": 13,
     "unless": 6,
     "without_prejudice": 4
+   }
+  },
+  {
+   "path": "uscode/15-USC-77e.jsonl",
+   "doc": "15 USC 77e",
+   "provisions": 10,
+   "provisions_without_context": 0,
+   "markers_before": 8,
+   "markers_after": 8,
+   "added": 0,
+   "removed": 0,
+   "unchanged": 8,
+   "reclassified": 0,
+   "added_by_kind": {},
+   "removed_by_kind": {},
+   "before_by_kind": {
+    "notwithstanding": 2,
+    "subject_to": 1,
+    "unless": 5
+   },
+   "after_by_kind": {
+    "notwithstanding": 2,
+    "subject_to": 1,
+    "unless": 5
+   }
+  },
+  {
+   "path": "uscode/15-USC-77q.jsonl",
+   "doc": "15 USC 77q",
+   "provisions": 8,
+   "provisions_without_context": 0,
+   "markers_before": 2,
+   "markers_after": 2,
+   "added": 0,
+   "removed": 0,
+   "unchanged": 2,
+   "reclassified": 0,
+   "added_by_kind": {},
+   "removed_by_kind": {},
+   "before_by_kind": {
+    "does_not_apply": 1,
+    "exemption": 1
+   },
+   "after_by_kind": {
+    "does_not_apply": 1,
+    "exemption": 1
    }
   }
  ],

@@ -6,6 +6,8 @@ import re
 import shutil
 from pathlib import Path
 
+import yaml
+
 import lexcore
 from lexcore.verify import verify
 
@@ -24,6 +26,36 @@ def test_checksums_cover_the_snapshot():
 def test_commit_is_recorded():
     commit = (VENDOR / "LEXCORE_COMMIT").read_text().strip()
     assert re.fullmatch(r"[0-9a-f]{40}", commit), commit  # a clean commit, not "-dirty"
+
+
+def test_docs_name_the_vendored_commit():
+    """README.md and docs/lexcore.md say exactly which lexcore commit is vendored."""
+    commit = (VENDOR / "LEXCORE_COMMIT").read_text().strip()
+    for doc in ("README.md", "docs/lexcore.md"):
+        text = (ROOT / doc).read_text()
+        named = set(re.findall(r"[Vv]endored lexcore commit:\W*`([0-9a-f]{40})`", text))
+        assert named == {commit}, f"{doc} names {named}, vendor/lexcore is {commit}"
+
+
+def test_no_shipped_pack_reads_tests():
+    for pack in sorted((ROOT / "packs").glob("*/pack.yaml")):
+        head = yaml.safe_load(pack.read_text())
+        for root in head.get("corpus_roots") or []:
+            resolved = (pack.parent / root).resolve()
+            assert not resolved.is_relative_to(ROOT / "tests"), (pack, root)
+
+
+def test_vendored_lean_library_has_the_bridged_formalisations():
+    for module in ("US/CFR17/Rule144Conditions", "US/CFR17/Rule144", "UK/FSMA/S21"):
+        assert (VENDOR / "Lexcore" / f"{module}.lean").is_file()
+
+
+def test_dirty_commit_is_rejected(tmp_path):
+    copy = tmp_path / "lexcore"
+    shutil.copytree(VENDOR, copy, ignore=shutil.ignore_patterns("__pycache__"))
+    (copy / "LEXCORE_COMMIT").write_text("abc-dirty\n")
+    (copy / "CHECKSUMS").write_text(sync_lexcore.checksums(copy))
+    assert any("LEXCORE_COMMIT" in e for e in sync_lexcore.check(copy))
 
 
 def test_tampering_is_detected(tmp_path):

@@ -38,3 +38,5 @@ import Lexcore.Lits
 #print axioms Lexcore.verdict_ne_escalate_of_total
 #print axioms Lexcore.Rule.exclusive_of_conflict
 #print axioms Lexcore.Rule.never_yes_of_conflict
+#print axioms Lexcore.Pack.decision_congr
+#print axioms Lexcore.Pack.compliant_ungated

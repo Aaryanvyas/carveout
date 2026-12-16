@@ -50,6 +50,9 @@ def doc_name(source: str, doc: str) -> str:
     if source == "ecfr" and len(toks) >= 2 and toks[1].upper() == "CFR":
         # "17 CFR 230.144" -> CFR17_230_144
         name = "CFR" + toks[0] + "_" + "_".join(toks[2:])
+    elif source == "uscode" and len(toks) >= 2 and toks[1].upper() == "USC":
+        # "15 USC 77e" -> USC15_77e
+        name = "USC" + toks[0] + "_" + "_".join(toks[2:])
     elif source == "eurlex" and len(toks) == 1 and toks[0][:1].isdigit():
         name = "Celex" + toks[0]
     else:
@@ -75,7 +78,7 @@ def local_name(p: Provision) -> str:
         else:
             out.append(t2)
     name = "_".join(out)
-    if p.source == "ecfr" and name[:1].isdigit():
+    if p.source in ("ecfr", "uscode") and name[:1].isdigit():
         name = "s" + name
     if not name[:1].isalpha():
         name = "p" + name

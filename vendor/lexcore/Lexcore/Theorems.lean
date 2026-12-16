@@ -23,6 +23,9 @@ No `sorry`, no `native_decide`, no axioms beyond Lean's core ones
    never `escalate`.
 7. **Delegation** is fail closed: an escalated sub-verdict makes `{pack: [P, v]}` and its
    negation `unknown`, for every `v`.
+8. **Congruence**: two packs with the same scope value, approval gate and per-rule summaries
+   (id, status, result, `applies` value) make the same decision (`Pack.decision_congr`); dropping
+   the approval gate keeps `compliant` (`Pack.compliant_ungated`).
 -/
 
 namespace Lexcore
@@ -664,5 +667,62 @@ theorem verdict_ne_escalate_of_total {p : Pack} (ht : ρ.Total p.schema)
   · exact absurd hs hsd
 
 end
+
+/-! ## 8. Congruence: comparing two encodings of the same text
+
+A consumer that encodes a text itself (a rule pack) can prove its encoding agrees with a lexcore
+formalisation by showing the two packs read the same things off each input. -/
+
+/-- What a pack's decision reads off one rule: its id, status, result and `applies`. -/
+def Rule.summary (ρ : Env) (r : Rule) : String × RuleStatus × Tri × Tri :=
+  (r.id, r.status, r.fires ρ, eval ρ r.applies)
+
+/-- `Rule.finding?` as a function of the rule's result. -/
+def findingOf : Tri → Option FindingKind
+  | .yes => some .violation
+  | .unknown => some .escalate
+  | .no => none
+
+theorem finding?_eq (ρ : Env) (r : Rule) : r.finding? ρ = findingOf (r.fires ρ) := by
+  unfold Rule.finding? findingOf; rfl
+
+/-- **Decisions depend only on rule summaries.** Two packs with the same scope value, the same
+`requireApproved` and the same rule summaries (ids, statuses, results, `applies` values, in order)
+make the same decision. -/
+theorem Pack.decision_congr {p q : Pack} {ρ : Env} (hs : eval ρ p.scope = eval ρ q.scope)
+    (hreq : p.requireApproved = q.requireApproved)
+    (hr : p.rules.map (Rule.summary ρ) = q.rules.map (Rule.summary ρ)) :
+    p.decision ρ = q.decision ρ := by
+  have hv : ∀ (l : List Rule) (b : Bool), l.any (fun r => r.fires ρ == .yes &&
+      (r.status == .approved || !b)) = (l.map (Rule.summary ρ)).any (fun x => x.2.2.1 == .yes &&
+      (x.2.1 == .approved || !b)) := by
+    intro l b; simp [List.any_map, Rule.summary, Function.comp_def]
+  have he : ∀ (l : List Rule) (b : Bool), l.any (fun r => r.fires ρ != .no ||
+      (b && r.status != .approved && eval ρ r.applies != .no)) =
+      (l.map (Rule.summary ρ)).any (fun x => x.2.2.1 != .no ||
+      (b && x.2.1 != .approved && x.2.2.2 != .no)) := by
+    intro l b; simp [List.any_map, Rule.summary, Function.comp_def]
+  have hf : ∀ l : List Rule, l.filterMap (fun r => (r.finding? ρ).map (r.id, ·)) =
+      (l.map (Rule.summary ρ)).filterMap (fun x => (findingOf x.2.2.1).map (x.1, ·)) := by
+    intro l; simp only [finding?_eq, List.filterMap_map, Function.comp_def, Rule.summary]
+  have hu : ∀ (pk : Pack) (l : List Rule), (l.filter (pk.blocks ρ)).map (·.id) =
+      ((l.map (Rule.summary ρ)).filter fun x =>
+        pk.requireApproved && x.2.1 != .approved && x.2.2.2 != .no).map (·.1) := by
+    intro pk l; induction l with
+    | nil => rfl
+    | cons r rs ih =>
+      have hb : (pk.requireApproved && (Rule.summary ρ r).2.1 != .approved &&
+          (Rule.summary ρ r).2.2.2 != .no) = pk.blocks ρ r := rfl
+      simp only [List.filter_cons, List.map_cons, hb]
+      cases pk.blocks ρ r <;> simp [ih, Rule.summary]
+  simp only [Pack.decision, Pack.verdict, Pack.findings, Pack.unapproved, Pack.binding,
+    Pack.blocks, hs, hv, he, hf, hu, hr, hreq]
+
+/-- Dropping the approval gate keeps `compliant`: the gate can only turn `compliant` into
+`escalate`. -/
+theorem Pack.compliant_ungated {p : Pack} {ρ : Env} (h : p.verdict ρ = .compliant) :
+    ({ p with requireApproved := false }).verdict ρ = .compliant :=
+  (verdict_compliant_iff _ ρ).2 ⟨compliant_scope_yes p ρ h,
+    fun r hr => ⟨compliant_all_rules_no p ρ h r hr, by simp [Pack.blocks]⟩⟩
 
 end Lexcore

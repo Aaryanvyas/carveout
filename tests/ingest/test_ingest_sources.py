@@ -6,7 +6,7 @@ import pytest
 
 lxml = pytest.importorskip("lxml")  # the source parsers need the ingest extra
 
-from carveout.ingest.sources import ecfr, eurlex, fca, legislation_uk  # noqa: E402
+from carveout.ingest.sources import ecfr, eurlex, fca, legislation_uk, uscode  # noqa: E402
 
 RAW = Path(__file__).parent / "fixtures" / "raw"
 
@@ -248,3 +248,71 @@ def test_fca_hydrate_restores_text_and_detects_change(cobs_text):
     assert all(m["text"] == p["text"][m["span"][0] : m["span"][1]] for m in p["exception_markers"])
     with pytest.raises(ValueError, match=r"4\.12A\.3R"):
         fca.hydrate(provs, cobs_text.replace("widget warning", "gadget warning"), "COBS 4")
+
+
+# -- US Code (GovInfo section pages) -----------------------------------------------------------
+
+
+@pytest.fixture(scope="module")
+def sa5():
+    provs, meta = uscode.parse_section_html(
+        (RAW / "uscode-15-77e.htm").read_bytes(), "15", "https://example/77e"
+    )
+    return by_id(provs), meta
+
+
+@pytest.fixture(scope="module")
+def sa17():
+    provs, _ = uscode.parse_section_html((RAW / "uscode-15-77q.htm").read_bytes(), "15")
+    return by_id(provs)
+
+
+def test_uscode_ids_headings_and_as_of(sa5):
+    d, meta = sa5
+    assert meta.doc == "15 USC 77e" and meta.as_of == "2025-01-06"
+    assert meta.licence == "public-domain"
+    assert list(d) == [
+        "uscode:15-USC-77e",
+        "uscode:15-USC-77e(a)",
+        "uscode:15-USC-77e(a)(1)",
+        "uscode:15-USC-77e(a)(2)",
+        "uscode:15-USC-77e(b)",
+        "uscode:15-USC-77e(b)(1)",
+        "uscode:15-USC-77e(b)(2)",
+        "uscode:15-USC-77e(c)",
+        "uscode:15-USC-77e(d)",
+        "uscode:15-USC-77e(e)",
+    ]
+    assert (
+        d["uscode:15-USC-77e"]["heading"]
+        == "Prohibitions relating to interstate commerce and the mails"
+    )
+    a = d["uscode:15-USC-77e(a)"]
+    assert a["heading"] == "Sale or delivery after sale of unregistered securities"
+    assert a["text"].startswith("Unless a registration statement is in effect as to a security")
+    assert d["uscode:15-USC-77e(a)(1)"]["path"] == ["77e", "(a)", "(1)"]
+
+
+def test_uscode_refs_and_markers(sa5, sa17):
+    d, _ = sa5
+    lim = d["uscode:15-USC-77e(d)"]
+    assert {"ecfr:17-CFR-230.144A", "ecfr:17-CFR-230.501(a)", "uscode:15-USC-77e(b)(2)"} <= set(
+        lim["refs"]
+    )
+    assert markers(lim, "notwithstanding")
+    assert markers(lim, "subject_to")[0]["refs"] == ["uscode:15-USC-77e(b)(2)"]
+    (nw,) = markers(d["uscode:15-USC-77e(e)"], "notwithstanding")
+    assert nw["refs"] == ["uscode:15-USC-77c", "uscode:15-USC-77d"]
+    # editorial notes and footnote call-outs are not statutory text
+    b = sa17["uscode:15-USC-77q(b)"]
+    assert b["text"].endswith("of such consideration and the amount thereof.")
+    assert "78c(a)(78) of this title" in sa17["uscode:15-USC-77q(a)"]["text"]
+    assert not any("Amendments" in p["text"] for p in sa17.values())
+    assert markers(sa17["uscode:15-USC-77q(c)"], "exemption")[0]["refs"] == ["uscode:15-USC-77c"]
+
+
+def test_uscode_parse_doc():
+    assert uscode.parse_doc("15 U.S.C. 77q") == ("15", "77q")
+    assert uscode.parse_doc("15 USC 78c") == ("15", "78c")
+    with pytest.raises(ValueError):
+        uscode.parse_doc("17 CFR 230.144")
