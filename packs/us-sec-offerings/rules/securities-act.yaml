@@ -1,33 +1,82 @@
+# Securities Act of 1933 sections 5 and 17(b), from the GovInfo US Code (15 U.S.C. 77e, 77q).
+
 - id: us.sa.5.unregistered_offer
   title: Offer of a security with no effective registration statement and no exemption
-  cites: ["uscode:15-USC-77e"]
+  cites:
+    - "uscode:15-USC-77e(a)"
+    - "uscode:15-USC-77e(a)(1)"
+    - "uscode:15-USC-77e(a)(2)"
+    - "uscode:15-USC-77e(c)"
   status: draft
   review: {by: null, at: null, notes: null}
+  notes: >
+    77e(a) forbids selling (or delivering after sale) without an effective registration
+    statement; 77e(c) forbids offering without a filed one. promo.is_offer covers both. The
+    section 4 exemptions (77d) and section 3 exempt securities (77c) are not in the corpus: the
+    exemption-confirmed exception stands in for them. Gun-jumping and prospectus requirements of
+    77e(b) and the security-based swap rule of 77e(e) are not encoded.
   applies: product.is_security
   violated: promo.is_offer
   exceptions:
     - id: registration-effective
-      handles: ["uscode:15-USC-77e#m1"]
-      status: encoded
-      when: offering.registration_effective
-    - id: exemption-confirmed
-      handles: ["uscode:15-USC-77e#m2"]
+      handles:
+        - "uscode:15-USC-77e(a)#m86b87ad879"
+        - "uscode:15-USC-77e(c)#m0346207342"
       status: encoded
       reason: >
-        An exemption defeats the rule only when its conditions are confirmed
-        (offering.exemption_confirmed): for Rule 506 by a clean check against pack us-reg-d,
-        otherwise by counsel. Naming an exemption without confirmation escalates, so splitting
-        Rule 506 into its own pack cannot make this pack fail open.
+        "Unless a registration statement is in effect" (77e(a)). An effective registration
+        statement has been filed, so it also meets "unless a registration statement has been
+        filed" (77e(c)); a stop order is excluded by the definition of
+        offering.registration_effective.
+      when: offering.registration_effective
+    - id: exemption-confirmed
+      status: encoded
+      reason: >
+        Sections 3 and 4 (77c, 77d) exempt securities and transactions from section 5; they are
+        not in the corpus yet. An exemption defeats the rule only when its conditions are
+        confirmed (offering.exemption_confirmed): for Rule 506 by a clean check against pack
+        us-reg-d, otherwise by counsel. Naming an exemption without confirmation escalates, so
+        splitting Rule 506 into its own pack cannot make this pack fail open.
       when:
         all:
           - {in: [offering.exemption, [reg_d_506b, reg_d_506c, other]]}
           - offering.exemption_confirmed
+    - id: c-offers-after-filing
+      cites: ["uscode:15-USC-77e(c)"]
+      status: marked
+      reason: >
+        77e(c) forbids offers only "unless a registration statement has been filed". With a filed
+        but not yet effective registration statement an offer (not a sale, 77e(a)) may be lawful,
+        subject to the prospectus rules of 77e(b), which this pack does not encode. Escalates for
+        review when a registration statement is filed (or that is unknown); ruled out when none
+        is filed. The marker is handled by registration-effective.
+      when: offering.registration_filed
+    - id: d-egc-testing-the-waters
+      cites: ["uscode:15-USC-77e(d)"]
+      handles:
+        - "uscode:15-USC-77e(d)#mc6b103d1b6"
+        - "uscode:15-USC-77e(d)#m68dedcd6dc"
+      status: marked
+      reason: >
+        77e(d): "Notwithstanding any other provision of this section", an emerging growth company
+        may communicate with qualified institutional buyers or institutional accredited investors
+        to test interest in a contemplated offering, "subject to the requirement of subsection
+        (b)(2)". Whether the communication is only such testing of the waters (and the client an
+        institution rather than an accredited natural person) is not encoded: escalates when the
+        issuer is (or may be) an emerging growth company and the client is accredited or a QIB.
+      when:
+        all:
+          - issuer.emerging_growth_company
+          - {in: [client.sec_category, [accredited, qualified_institutional]]}
 
 - id: us.sa.17b.undisclosed_paid_promotion
   title: Paid promotion of a security without disclosure of the consideration
   cites: ["uscode:15-USC-77q(b)"]
   status: draft
   review: {by: null, at: null, notes: null}
+  notes: >
+    77q(b) has no carve-out; 77q(c) confirms that the section 3 exemptions do not apply to
+    section 17, so no exemption defeats this rule.
   applies: product.is_security
   violated:
     all:

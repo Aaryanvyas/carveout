@@ -1,19 +1,24 @@
 pack: us-sec-offerings
-version: 0.2.0
-title: US Securities Act section 5 and 17(b), and Form CRS (paraphrase fixture corpus)
+version: 0.3.0
+title: US Securities Act section 5 and 17(b), and Form CRS
 description: >
-  Residual rules from an earlier prototype's US pack whose sources are NOT yet in the verbatim corpus:
-  Securities Act section 5 (15 U.S.C. 77e), section 17(b) (15 U.S.C. 77q(b)) and Form CRS
-  (17 CFR 240.17a-14). They still cite the paraphrase fixture (tests/fixtures/corpus, licence
-  "fixture-paraphrase") and must be re-pointed when those documents are ingested. Reg BI, the
-  Marketing Rule and Rule 506 moved to the verbatim packs us-reg-bi, us-ia-marketing and
-  us-reg-d; see also us-market-access and us-rule-144. All rules are draft. Whether a token is a
-  security (Howey) is an input supplied by counsel: unknown or unsettled means
-  product.is_security is absent and the pack escalates.
+  Residual rules from an earlier prototype's US pack: Securities Act section 5 (15 U.S.C. 77e),
+  section 17(b) (15 U.S.C. 77q(b)) and Form CRS delivery (17 CFR 240.17a-14 for broker-dealers,
+  17 CFR 275.204-5 for investment advisers). Cites the verbatim lexcore corpus: the GovInfo US
+  Code (2024 edition, current through 2025-01-06) and eCFR, all public domain. The section 4
+  exemptions (15 U.S.C. 77d) are not in the corpus yet, so an exemption counts only when its
+  conditions are confirmed (offering.exemption_confirmed). Reg BI, the Marketing Rule and Rule 506
+  are in the verbatim packs us-reg-bi, us-ia-marketing and us-reg-d; see also us-market-access
+  and us-rule-144. All rules are draft. Whether a token is a security (Howey) is an input
+  supplied by counsel: unknown or unsettled means product.is_security is absent and the pack
+  escalates.
 jurisdictions: [US]
-corpus: [uscode/15-USC-77, ecfr/17-CFR-240]
-# Paraphrase fixture until 15 U.S.C. 77 and 17 CFR 240.17a-14 are ingested into ../../corpus.
-corpus_roots: [../../tests/fixtures/corpus]
+corpus:
+  - uscode/15-USC-77e
+  - uscode/15-USC-77q
+  - ecfr/17-CFR-240.17a-14
+  - ecfr/17-CFR-275.204-5
+corpus_roots: [../../vendor/lexcore/corpus]
 
 # No scope_cites: the old pack's territorial entry was case law (Morrison), not a corpus source.
 scope:
@@ -27,7 +32,18 @@ facts:
   promo.originates_in_us: {type: bool}
   product.is_security: {type: bool, doc: "Counsel's Howey classification; leave absent when unsettled"}
   promo.is_offer: {type: bool, doc: "The communication offers or sells the security"}
-  offering.registration_effective: {type: bool, doc: "A registration statement is in effect"}
+  offering.registration_effective:
+    type: bool
+    doc: "A registration statement is in effect as to the security (77e(a)), and no stop order suspends it"
+  offering.registration_filed:
+    type: bool
+    doc: >
+      A registration statement has been filed as to the security and is not the subject of a
+      refusal order or stop order or (before its effective date) a public proceeding or
+      examination under section 8 (15 U.S.C. 77h) (77e(c))
+  issuer.emerging_growth_company:
+    type: bool
+    doc: "The issuer is an emerging growth company (Securities Act section 2(a)(19)) and the communication is made by it or a person authorised to act on its behalf (77e(d))"
   offering.exemption:
     type: enum
     values: [none, reg_d_506b, reg_d_506c, other]
@@ -43,7 +59,19 @@ facts:
   client.sec_category:
     type: enum
     values: [retail, accredited, qualified_institutional]
-    doc: "Single client category (replaces the old independent is_retail flag)"
-  firm.broker_dealer: {type: bool}
-  firm.investment_adviser: {type: bool}
-  client.form_crs_delivered: {type: bool}
+    doc: >
+      Single client category. retail = a retail investor as defined in 240.17a-14(e)(2) and
+      275.204-5(d)(2): a natural person, or their legal representative, who seeks or receives
+      services primarily for personal, family or household purposes
+  firm.broker_dealer:
+    type: bool
+    doc: "The firm is a broker or dealer registered with the Commission under Exchange Act section 15 (240.17a-14(a))"
+  firm.investment_adviser:
+    type: bool
+    doc: "The firm is registered under the Advisers Act as an investment adviser (275.204-5(a))"
+  client.form_crs_delivered:
+    type: bool
+    doc: >
+      The firm's current Form CRS was delivered to the client before or at the earliest of the
+      events in 240.17a-14(c)(1) (broker-dealer: recommendation, order, account opening) or
+      275.204-5(b)(1) (adviser: entering into the advisory contract)

@@ -3,9 +3,13 @@ version: 0.1.0
 title: UK cryptoasset financial promotions
 description: >
   Ported from an earlier prototype's FCA cryptoasset pack, with the
-  Lean-audit fixes applied. Every rule is draft: nobody has done legal review. The corpus it cites
-  is a fixture of paraphrases (tests/fixtures/corpus, licence "fixture-paraphrase") until verbatim
-  ingestion lands; provision ids are inherited from the old pack and unverified.
+  Lean-audit fixes applied. Every rule is draft: nobody has done legal review. FSMA 2000 s21 is
+  cited from lexcore's verbatim corpus, and the s21 restriction itself is delegated to
+  uk-financial-promotion, whose Lean certificate proves it agrees with lexcore's s21 model. The FCA
+  Handbook provisions are paraphrase placeholders (paraphrase/, licence "fixture-paraphrase"):
+  the Handbook cannot be fetched online and its text may only be pinned hash-only, so they stay
+  until a Handbook export is ingested into lexcore. Their ids are inherited from the old pack and
+  unverified.
   Not ported (principle/guidance, no rule body in the old pack): FG23/3 Consumer Duty fair value.
 jurisdictions: [GB]
 corpus:
@@ -15,9 +19,10 @@ corpus:
   - fca-handbook/SYSC-6
   - fca-handbook/SUP-10C
   - legislation-uk/ukpga-2000-8-section-21
-# FCA Handbook provisions are still the paraphrase fixture (tests/fixtures/corpus) until FCA
-# ingestion lands; FSMA 2000 s21 is the verbatim legislation.gov.uk corpus (../../corpus).
-corpus_roots: [../../tests/fixtures/corpus, ../../vendor/lexcore/corpus]
+# FCA Handbook provisions are paraphrase placeholders kept with this pack (paraphrase/) until a
+# Handbook export can be ingested into lexcore (hash-only, register/gb.yml); FSMA 2000 s21 is
+# lexcore's verbatim legislation.gov.uk corpus.
+corpus_roots: [paraphrase, ../../vendor/lexcore/corpus]
 
 # The UK regime bites on communications to persons in the UK (FSMA s21), whoever sends them, so
 # scope keys on the promotion's targeting OR the recipient being in the UK; either unknown (and

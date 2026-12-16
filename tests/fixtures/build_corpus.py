@@ -16,6 +16,11 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent / "corpus"
+# The FCA Handbook paraphrases are not test-only: pack uk-crypto-promotions cites them until a
+# Handbook export can be ingested into lexcore (hash-only), so they live with the pack.
+PACK_PARAPHRASE = (
+    Path(__file__).resolve().parents[2] / "packs" / "uk-crypto-promotions" / "paraphrase"
+)
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
 
 from carveout.corpus import ExceptionMarker, Provision, write_jsonl  # noqa: E402
@@ -273,8 +278,9 @@ def build() -> dict[str, list[Provision]]:
 
 def main() -> None:
     for docfile, provs in build().items():
-        write_jsonl(ROOT / f"{docfile}.jsonl", provs)
-        print(f"wrote {ROOT / docfile}.jsonl ({len(provs)} provisions)")
+        root = PACK_PARAPHRASE if docfile.startswith("fca-handbook/") else ROOT
+        write_jsonl(root / f"{docfile}.jsonl", provs)
+        print(f"wrote {root / docfile}.jsonl ({len(provs)} provisions)")
 
 
 if __name__ == "__main__":

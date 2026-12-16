@@ -1,9 +1,24 @@
+# Form CRS: 17 CFR 240.17a-14 (broker-dealers) and 17 CFR 275.204-5 (investment advisers). No
+# cited provision carries an exception marker; the (f) and (e) transition rules (transitional
+# markers) are not cited because both compliance dates have passed.
+
 - id: us.formcrs.not_delivered
   title: Form CRS not delivered to a retail investor
-  cites: ["ecfr:17-CFR-240.17a-14"]
+  cites:
+    - "ecfr:17-CFR-240.17a-14(a)"
+    - "ecfr:17-CFR-240.17a-14(c)(1)"
+    - "ecfr:17-CFR-240.17a-14(e)(2)"
+    - "ecfr:17-CFR-275.204-5(a)"
+    - "ecfr:17-CFR-275.204-5(b)(1)"
+    - "ecfr:17-CFR-275.204-5(d)(2)"
   status: draft
   review: {by: null, at: null, notes: null}
-  notes: The cited text covers investment advisers as well as broker-dealers (the old pack only BDs).
+  notes: >
+    Broker-dealers (240.17a-14(a): registered under Exchange Act section 15, offering services to
+    a retail investor) must deliver before or at the earliest of a recommendation, an order or
+    an account opening ((c)(1)); registered investment advisers (275.204-5(a)) before or at
+    entering into the advisory contract ((b)(1)). The existing-customer events ((c)(2), (b)(2)),
+    website posting, amendments and on-request delivery are not encoded.
   applies:
     all:
       - any: [firm.broker_dealer, firm.investment_adviser]

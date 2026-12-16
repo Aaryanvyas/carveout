@@ -76,16 +76,15 @@ build-backend = "hatchling.build"
 # vendor/lexcore and ships in the same wheel until lexcore is published (scripts/sync_lexcore.py).
 packages = ["src/carveout", "vendor/lexcore/src/lexcore"]
 
-# Ship the packs, the corpus and the Lean core inside the wheel, so `uvx --from git+...` and
+# Ship the packs, the corpus and the Lean library inside the wheel, so `uvx --from git+...` and
 # `pip install` work with no checkout. The repository layout is kept under carveout/_bundled/ so
-# the packs' relative corpus_roots (../../vendor/lexcore/corpus, ../../tests/fixtures/corpus)
-# still resolve.
+# the packs' relative corpus_roots (../../vendor/lexcore/corpus, and uk-crypto-promotions'
+# pack-local paraphrase/) still resolve. No shipped pack reads tests/.
 [tool.hatch.build.targets.wheel.force-include]
 "packs" = "carveout/_bundled/packs"
 "vendor/lexcore/corpus" = "carveout/_bundled/vendor/lexcore/corpus"
 "vendor/lexcore/Lexcore" = "carveout/_bundled/vendor/lexcore/Lexcore"
 "vendor/lexcore/lean-toolchain" = "carveout/_bundled/vendor/lexcore/lean-toolchain"
-"tests/fixtures/corpus" = "carveout/_bundled/tests/fixtures/corpus"
 
 [tool.ruff]
 line-length = 100

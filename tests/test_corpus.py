@@ -63,7 +63,8 @@ def test_split_marker_ref():
 
 
 def test_fixture_corpus_is_flagged_and_consistent():
-    files = sorted(FIXTURE_CORPUS.rglob("*.jsonl"))
+    paraphrase = FIXTURE_CORPUS.parents[2] / "packs" / "uk-crypto-promotions" / "paraphrase"
+    files = sorted(FIXTURE_CORPUS.rglob("*.jsonl")) + sorted(paraphrase.rglob("*.jsonl"))
     assert files
     for f in files:
         for p in read_jsonl(f):

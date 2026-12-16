@@ -10,6 +10,8 @@
     product.is_security: true
     promo.is_offer: true
     offering.registration_effective: false
+    offering.registration_filed: false
+    issuer.emerging_growth_company: false
     offering.exemption: reg_d_506c
     offering.exemption_confirmed: true
     promo.paid_by_issuer_underwriter_or_dealer: false
@@ -99,6 +101,26 @@
     <<: *compliant
     offering.exemption: other
     offering.exemption_confirmed: null
+  expect:
+    verdict: escalate
+    findings: {us.sa.5.unregistered_offer: escalate}
+
+- name: Registration statement filed but not yet effective -> escalate (77e(c) offers may be lawful)
+  require_approved: false
+  facts:
+    <<: *compliant
+    offering.exemption: none
+    offering.registration_filed: true
+  expect:
+    verdict: escalate
+    findings: {us.sa.5.unregistered_offer: escalate}
+
+- name: Emerging growth company talking to an accredited investor -> escalate (77e(d))
+  require_approved: false
+  facts:
+    <<: *compliant
+    offering.exemption: none
+    issuer.emerging_growth_company: true
   expect:
     verdict: escalate
     findings: {us.sa.5.unregistered_offer: escalate}
