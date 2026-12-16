@@ -30,7 +30,16 @@ jobs:
       - name: Ruff format
         run: uv run ruff format --check .
       - name: Pytest (Lean tests skip without lake; see the lean job)
-        run: uv run pytest
+        run: uv run pytest --ignore-glob='*/test_integrations_*'
+      # The integration surfaces as integrators use them: the real MCP stdio client spawning
+      # `carveout mcp` (and the documented uv/uvx launches), the CLI gate, the GitHub Actions and
+      # pre-commit examples, the HTTP API with curl, and every snippet in docs/integrations.md.
+      # None may skip here (uv, uvx, jq and curl are on the runner).
+      - name: Integration tests (none may skip)
+        run: |
+          uv run pytest tests/test_integrations_api.py tests/test_integrations_mcp.py \
+            tests/test_integrations_docs.py -rs --junitxml=integrations.xml
+          if grep -q '<skipped' integrations.xml; then echo "integration tests skipped"; exit 1; fi
       - name: Lint every pack (blocking)
         run: |
           for p in packs/*/; do uv run carveout lint "$p"; done

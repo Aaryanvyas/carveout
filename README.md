@@ -211,7 +211,24 @@ command is coming ([#1](https://github.com/esploro-group/carveout/issues/1)).
 
 ## Integrations
 
-<!-- Integrations table: see docs/integrations.md (in progress). -->
+Every way to plug carveout into your stack, each proven by a test. Copy-paste setup for each,
+including Claude Desktop, Cursor and VS Code, is in **[docs/integrations.md](docs/integrations.md)**,
+and every code block there is run by the test suite.
+
+| surface | use it when | one-line start | verified by |
+|---|---|---|---|
+| [Python library](docs/integrations.md#python-library) | your backend decides in-process | `carveout.check(carveout.load_pack("us-rule-144"), facts)` | `test_python_quickstart_snippet`, `test_gate_promotion_example` |
+| [CLI gate](docs/integrations.md#cli-in-ci-cd-and-scripts) | CI/CD, pre-commit, shell scripts (exit 0 only for `compliant`) | `carveout check us-rule-144 --facts facts.yaml --json` | `test_shell_gate_snippet`, `test_github_actions_gate`, `test_pre_commit_hook_real` |
+| [MCP server](docs/integrations.md#mcp-server) | an AI agent or assistant should check actions | `claude mcp add carveout -- uvx --from git+https://github.com/esploro-group/carveout carveout mcp` | `test_mcp_real_client_calls_every_tool`, `test_mcp_config_snippets_start_a_working_server` |
+| [Local HTTP API](docs/integrations.md#local-http-api) | a local tool or another language needs JSON over HTTP | `curl -X POST http://127.0.0.1:8765/api/check ...` | `test_http_snippets` |
+| [Decision records](docs/integrations.md#decision-records-for-audit) | you need an audit trail you can verify later | `carveout.verify_record(record)` | `test_decision_record_snippet_is_real`, `test_decision_id_is_deterministic_across_surfaces` |
+| [Lean certificates](docs/integrations.md#certify-a-decision-in-lean) | a decision must be checked by a proof kernel | `carveout.certify(pack, facts)` | `test_certify_snippet` (Lean job) |
+| [regulog](docs/integrations.md#agent-frameworks-regulog) | you use LangChain, LangGraph, CrewAI, AutoGen or the Claude Agent SDK | see [regulog](https://github.com/esploro-group/regulog) | (in regulog) |
+
+carveout has no agent-framework adapters on purpose: frameworks reach it through MCP, Python, the
+CLI or HTTP, and [regulog](https://github.com/esploro-group/regulog) provides the adapters
+(carveout packs as a regulog backend:
+[regulog#39](https://github.com/esploro-group/regulog/issues/39)).
 
 ## Web UI
 
@@ -355,6 +372,7 @@ Packs find their corpus through `corpus_roots` in `pack.yaml` (relative to the p
 ```
 src/carveout/model.py        Tri, conditions, FactSpec, Rule, RuleException, Pack, Finding, Verdict
 src/carveout/dsl.py          YAML pack loading, pack discovery, corpus roots
+src/carveout/api.py          public Python API (carveout.__all__): load_pack, check, verify_record, certify
 src/carveout/engine.py       evaluator, verdicts, Decision record
 src/carveout/lint.py         lint, coverage report, rule explanations
 src/carveout/provenance.py   text hashes, pack digest, decision ids

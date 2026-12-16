@@ -1,0 +1,50 @@
+# Gate a pull request on carveout: every facts file under compliance/ must be `compliant`.
+# Copy to .github/workflows/carveout.yml in your repository and set PACK.
+#
+# carveout check exits 0 only for compliant (3 violation, 4 escalate, 5 not_applicable,
+# 1 pack or input error), so the job fails on anything else. The decision records are uploaded
+# as an artifact for audit, whatever the outcome.
+#
+# Every bundled rule is draft (no legal review), so with the default --require-approved the gate
+# escalates (exit 4) on every file. Set REQUIRE_APPROVED to --no-require-approved only to see
+# what the draft rules say; never to clear a real promotion.
+name: carveout
+
+on:
+  pull_request:
+    paths: ["compliance/**"]
+
+permissions:
+  contents: read
+
+jobs:
+  carveout:
+    runs-on: ubuntu-latest
+    env:
+      PACK: uk-financial-promotion
+      REQUIRE_APPROVED: --require-approved
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: Install carveout
+        id: install
+        run: uv tool install git+https://github.com/esploro-group/carveout
+      - name: Check every facts file
+        id: gate
+        run: |
+          mkdir -p decisions
+          status=0
+          for f in compliance/*.yaml; do
+            name="$(basename "$f" .yaml)"
+            code=0
+            carveout check "$PACK" --facts "$f" "$REQUIRE_APPROVED" --json \
+              > "decisions/$name.json" || code=$?
+            echo "$f: $(jq -r '.verdict // .error.message' "decisions/$name.json") (exit $code)"
+            if [ "$code" -ne 0 ]; then status=$code; fi
+          done
+          exit "$status"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: carveout-decisions
+          path: decisions/

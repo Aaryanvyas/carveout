@@ -1,0 +1,13 @@
+# A pre-commit hook that blocks a commit unless every changed facts file under compliance/ is
+# `compliant`. Merge into .pre-commit-config.yaml; needs `carveout` on PATH
+# (uv tool install git+https://github.com/esploro-group/carveout). pre-commit passes the changed
+# files as arguments; carveout check takes one facts file, so the entry loops over them.
+repos:
+  - repo: local
+    hooks:
+      - id: carveout-check
+        name: carveout check (uk-financial-promotion)
+        language: system
+        entry: bash -c 'for f in "$@"; do carveout check uk-financial-promotion --facts "$f" || exit $?; done' --
+        files: ^compliance/.*\.ya?ml$
+        require_serial: true

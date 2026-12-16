@@ -58,6 +58,9 @@ Tools: `check_action(pack, facts, require_approved=true)`, `explain_rule(pack, r
 bare pack id from `list_packs`; paths are rejected, and results carry no server paths. Proceed only
 when `verdict == "compliant"`.
 
+Configs for Claude Desktop, Cursor, VS Code and other clients, the Python API, CI gates and the
+decision record format are in [docs/integrations.md](docs/integrations.md).
+
 ## Web UI
 
 `uv sync --extra ui && uv run carveout ui` serves a local UI on 127.0.0.1:8765. The API is under

@@ -7,6 +7,7 @@ Try it with no setup: `uvx --from git+https://github.com/esploro-group/carveout 
 ## Docs
 
 - [README](https://github.com/esploro-group/carveout/blob/main/README.md): what it does, quickstart, web UI, worked examples
+- [Integrations](https://github.com/esploro-group/carveout/blob/main/docs/integrations.md): every way to plug carveout in (Python, CLI in CI, MCP for Claude Code, Claude Desktop, Cursor and VS Code, HTTP, decision records), each verified by a test
 - [AGENTS.md](https://github.com/esploro-group/carveout/blob/main/AGENTS.md): using the CLI and MCP server from a coding agent, and contributing
 - [SPEC.md](https://github.com/esploro-group/carveout/blob/main/SPEC.md): the contract: corpus format, rule pack grammar, fail-closed semantics, delegation
 - [CONTRIBUTING.md](https://github.com/esploro-group/carveout/blob/main/CONTRIBUTING.md): setup, tests, adding rules and packs

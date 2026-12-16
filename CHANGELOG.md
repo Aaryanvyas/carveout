@@ -35,6 +35,12 @@ First public version.
   strong-Kleene trace, coverage and lint, Lean certification jobs and the MCP view.
 - The wheel bundles the packs and the corpus, so `uvx --from git+...` works without a clone.
 - AGENTS.md and llms.txt.
+- A public Python API (`carveout.__all__`): `load_pack` (by id or directory), `check`,
+  `Decision`, `Finding`, `Verdict`, `verify_record` and `certify`.
+- docs/integrations.md: every integration surface (Python, CLI in CI and pre-commit, MCP in
+  Claude Code, Claude Desktop, Cursor and VS Code, the local HTTP API, decision records, Lean
+  certificates, regulog), each verified by a test; every code block on the page is executed by
+  the test suite. Examples in `examples/python/` and `examples/ci/`.
 
 ### Fixed
 
@@ -42,3 +48,5 @@ First public version.
   (part of #28).
 - Lean certificates for large packs (`uk-financial-promotion`) no longer hit the default
   `maxRecDepth`.
+- `carveout certify --expect violation`: a bare, unquoted verdict is accepted, as documented,
+  instead of failing with a JSON decode error.
