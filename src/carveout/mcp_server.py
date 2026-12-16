@@ -4,20 +4,31 @@ Uses the official MCP Python SDK. In SDK 2.x FastMCP is called ``MCPServer``; th
 the same. No tool writes anything: every tool is annotated read-only, non-destructive and
 idempotent (``check_action`` returns a content-addressed ``decision_id``, so repeating a call with
 the same inputs on the same pack yields the same id), and closed-world.
+
+Trust model: the client is not trusted with the filesystem. ``pack`` must be a bare pack id found
+on the pack search path (``$CARVEOUT_PACKS_PATH``, ``./packs``, the bundled packs); paths are
+rejected. Results and error messages carry no absolute server paths: rule and lint locations are
+relative to the pack root, and anything else that looks like an absolute path becomes ``<path>``.
 """
 
 from __future__ import annotations
 
-from typing import Any
+import functools
+from collections.abc import Callable
+from typing import Any, TypeVar
 
 from mcp.server.mcpserver import MCPServer
+from mcp.server.mcpserver.exceptions import ToolError
 from mcp.types import ToolAnnotations
 
 from . import __version__
-from .dsl import PackError, list_packs, load_pack, resolve_pack
-from .engine import check
+from .dsl import PackError, list_packs, load_pack
+from .engine import InputError, PackInvalid, check
 from .lint import explain_rule as _explain_rule
 from .lint import lint_pack as _lint_pack
+from .safety import public_error, resolve_pack_id, scrub
+
+F = TypeVar("F", bound=Callable[..., Any])
 
 READ_ONLY = ToolAnnotations(
     read_only_hint=True,
@@ -33,16 +44,34 @@ server = MCPServer(
         "Deterministic, fail-closed regulatory checks. check_action returns exactly one verdict: "
         "compliant, violation, escalate, or not_applicable (the pack's scope is not met; this is "
         "NOT compliant). Absent facts are unknown and lead to escalate, never to compliant. "
-        "Only treat an action as cleared when verdict == 'compliant'."
+        "Only treat an action as cleared when verdict == 'compliant'. `pack` is a bare pack id "
+        "from list_packs (for example 'us-rule-144'), never a path."
     ),
 )
 
 
 def _load(pack: str):
-    return load_pack(resolve_pack(pack))
+    return load_pack(resolve_pack_id(pack))
+
+
+def _safe(fn: F) -> F:
+    """Anticipated failures (unknown pack, bad facts, unknown rule) become a ``ToolError`` the
+    model can read, with server paths redacted; results are scrubbed of paths too."""
+
+    @functools.wraps(fn)
+    def wrapper(*args: Any, **kwargs: Any) -> Any:
+        try:
+            return scrub(fn(*args, **kwargs))
+        except KeyError as e:  # unknown rule id
+            raise ToolError(public_error(ValueError(e.args[0] if e.args else e))) from None
+        except (PackError, PackInvalid, InputError, ValueError) as e:
+            raise ToolError(public_error(e)) from None
+
+    return wrapper  # type: ignore[return-value]
 
 
 @server.tool(title="Check a proposed action against a rule pack", annotations=READ_ONLY)
+@_safe
 def check_action(pack: str, facts: dict[str, Any], require_approved: bool = True) -> dict[str, Any]:
     """Evaluate `facts` (fact name -> value; omit or null for unknown) against `pack`.
 
@@ -55,12 +84,14 @@ def check_action(pack: str, facts: dict[str, Any], require_approved: bool = True
 
 
 @server.tool(title="Explain a rule", annotations=READ_ONLY)
+@_safe
 def explain_rule(pack: str, rule_id: str) -> dict[str, Any]:
     """A rule's conditions, exceptions (with status and reasons) and cited provision text."""
     return _explain_rule(_load(pack), rule_id)
 
 
 @server.tool(name="list_packs", title="List rule packs", annotations=READ_ONLY)
+@_safe
 def list_packs_tool() -> list[dict[str, Any]]:
     """Available packs with their title, version, jurisdictions and declared facts."""
     out = []
@@ -68,7 +99,7 @@ def list_packs_tool() -> list[dict[str, Any]]:
         try:
             p = load_pack(d)
         except PackError as e:
-            out.append({"id": d.name, "error": str(e)})
+            out.append({"id": d.name, "error": public_error(e)})
             continue
         out.append(
             {
@@ -84,6 +115,7 @@ def list_packs_tool() -> list[dict[str, Any]]:
 
 
 @server.tool(title="Lint a rule pack", annotations=READ_ONLY)
+@_safe
 def lint_pack(pack: str) -> dict[str, Any]:
     """Run pack lint (markers, citations, hashes, exceptions, scenarios)."""
     p = _load(pack)

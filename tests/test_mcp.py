@@ -1,6 +1,8 @@
 import json
+from pathlib import Path
 
 import anyio
+import pytest
 
 from carveout import mcp_server
 
@@ -59,3 +61,75 @@ def test_explain_list_lint():
     assert any(p["id"] == "uk-crypto-promotions" for p in packs)
     lint = call("lint_pack", {"pack": "uk-crypto-promotions"})
     assert lint["ok"] is True
+
+
+# --- issue #28: pack ids only, no server paths in errors or results ----------------------------
+
+
+def call_error(name, args) -> str:
+    from mcp.server.mcpserver.exceptions import ToolError
+
+    async def go():
+        return await mcp_server.server.call_tool(name, args)
+
+    with pytest.raises(ToolError) as ei:
+        anyio.run(go)
+    return str(ei.value)
+
+
+def _assert_no_server_paths(text: str) -> None:
+    root = str(Path(__file__).resolve().parents[1])
+    assert root not in text
+    assert str(Path.home()) not in text
+
+
+@pytest.mark.parametrize(
+    "pack",
+    [
+        str(Path(__file__).resolve().parent / "lean" / "fixtures" / "synthetic"),
+        "../packs/us-rule-144",
+        "packs/us-rule-144",
+        "./us-rule-144",
+        "..",
+        "us-rule-144/../us-reg-d",
+        "C:\\packs\\us-rule-144",
+        "",
+    ],
+)
+def test_mcp_rejects_paths(pack):
+    for tool, extra in [
+        ("lint_pack", {}),
+        ("check_action", {"facts": {}}),
+        ("explain_rule", {"rule_id": "us.144.d.holding_period"}),
+    ]:
+        msg = call_error(tool, {"pack": pack, **extra})
+        assert "bare pack id" in msg or "not found" in msg
+        _assert_no_server_paths(msg)
+
+
+def test_mcp_unknown_pack_lists_ids_not_dirs():
+    msg = call_error("lint_pack", {"pack": "no-such-pack"})
+    assert "not found" in msg and "us-rule-144" in msg
+    _assert_no_server_paths(msg)
+
+
+def test_mcp_errors_and_results_have_no_server_paths():
+    msg = call_error("explain_rule", {"pack": "us-rule-144", "rule_id": "no.such.rule"})
+    assert "no.such.rule" in msg
+    _assert_no_server_paths(msg)
+    msg = call_error("check_action", {"pack": "us-rule-144", "facts": {"no.such.fact": True}})
+    assert "no.such.fact" in msg
+    _assert_no_server_paths(msg)
+    info = call("explain_rule", {"pack": "us-rule-144", "rule_id": "us.144.d.holding_period"})
+    assert info["file"] == "packs/us-rule-144/rules/144.yaml"
+    _assert_no_server_paths(json.dumps(info))
+    _assert_no_server_paths(json.dumps(call("lint_pack", {"pack": "uk-crypto-promotions"})))
+    _assert_no_server_paths(json.dumps(call("list_packs", {})))
+
+
+def test_redact_keeps_provision_ids():
+    from carveout.safety import redact
+
+    pid = "legislation-uk:ukpga/2000/8/section/21(1)"
+    assert redact(f"cites {pid}") == f"cites {pid}"
+    assert redact("cannot read '/srv/secret/packs/x/pack.yaml'") == "cannot read '<path>'"
