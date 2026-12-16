@@ -156,12 +156,14 @@ markers handled and unhandled, scenarios and lint, for each of the 11 packs.
 | Pre-trade market-access controls for broker-dealers (17 CFR 240.15c3-5) | `us-market-access` | 12 | 36 |
 | Check a broker-dealer recommendation under Reg BI (17 CFR 240.15l-1) | `us-reg-bi` | 12 | 34 |
 | Check an investment adviser ad under the Marketing Rule (17 CFR 275.206(4)-1) | `us-ia-marketing` | 21 | 86 |
-| Securities Act s5 and s17(b) anti-touting, Form CRS | `us-sec-offerings` | 3 | 16 |
+| Securities Act s5 and s17(b) anti-touting, Form CRS | `us-sec-offerings` | 3 | 18 |
 
-`uk-crypto-promotions` and `us-sec-offerings` still cite a paraphrase fixture
-(`tests/fixtures/corpus`) for the FCA Handbook, the US Code and 17 CFR 240.17a-14. All the other
-packs cite the verbatim corpus in `vendor/lexcore/corpus/` (see
-[Where the corpus and the Lean core come from](#where-the-corpus-and-the-lean-core-come-from)).
+Every pack cites the verbatim corpus in `vendor/lexcore/corpus/` (see
+[Where the corpus and the Lean core come from](#where-the-corpus-and-the-lean-core-come-from)),
+except that `uk-crypto-promotions` still cites FCA Handbook paraphrases kept with the pack
+(`packs/uk-crypto-promotions/paraphrase/`) until a Handbook export can be ingested into lexcore.
+`us-rule-144` and `uk-financial-promotion` are proved in Lean to agree with lexcore's own
+formalisations of the same law ([docs/lexcore.md](docs/lexcore.md)).
 
 ## Worked example: a Rule 144 resale
 
@@ -419,7 +421,8 @@ scripts/screenshots/         regenerates the README screenshots from real runs
 vendor/lexcore/              vendored lexcore snapshot: corpus/ (verbatim provisions, MANIFEST.json),
                              src/lexcore/ (corpus tooling), Lexcore/ (Lean core); see below
 scripts/sync_lexcore.py      refreshes vendor/lexcore from a lexcore checkout
-tests/fixtures/corpus/       paraphrase corpus (regenerate: uv run python tests/fixtures/build_corpus.py)
+tests/fixtures/corpus/       paraphrase corpus for tests (regenerate: uv run python tests/fixtures/build_corpus.py)
+packs/<id>/lean/             lexcore bridge: proof that the pack agrees with a lexcore formalisation
 ```
 
 ## Where the corpus and the Lean core come from
@@ -429,10 +432,17 @@ semantics with its generic proofs (`Lexcore.Core`, `Lexcore.Theorems`, `Lexcore.
 [lexcore](https://github.com/esploro-group/lexcore), a separate library of pinned regulation.
 carveout vendors a checksummed snapshot of it in `vendor/lexcore/` rather than depending on it
 directly; moving to a pinned dependency is
-[lexcore#11](https://github.com/esploro-group/lexcore/issues/11). `vendor/lexcore/LEXCORE_COMMIT` records the source
-commit, and `vendor/lexcore/CHECKSUMS` covers every file (a test checks it). Exported Lean projects
-import `Lexcore.Core`. Do not edit `vendor/lexcore/` by hand: maintainers change lexcore and then
-run `uv run python scripts/sync_lexcore.py --from <lexcore checkout>`.
+[lexcore#11](https://github.com/esploro-group/lexcore/issues/11). `vendor/lexcore/LEXCORE_COMMIT`
+records the source commit, and `vendor/lexcore/CHECKSUMS` covers every file (a test and a CI step
+check it). Exported Lean projects import `Lexcore.Core`. The `us-rule-144` and
+`uk-financial-promotion` projects also import lexcore's formalisations
+(`Lexcore.US.CFR17.Rule144Conditions`, `Lexcore.UK.FSMA.S21`). They prove the pack agrees with
+them, and every certificate of those packs proves lexcore's verdict too. See
+[docs/lexcore.md](docs/lexcore.md).
+
+Vendored lexcore commit: `f986c4f4d355040ed3f5f82672e672a76b141a62`. To bump it, pull lexcore and
+run `uv run python scripts/sync_lexcore.py --from <lexcore checkout>`. Then update this line and
+the one in docs/lexcore.md, and commit. Do not edit `vendor/lexcore/` by hand.
 
 ## Contributing
 

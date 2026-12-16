@@ -10,9 +10,14 @@ generated ``CarveoutPack`` library:
 * ``CarveoutPack/Pack.lean``   facts (index aliases, typed enums, an ``Input`` structure), one ``Rule``
                             per pack rule with its citations as a docstring, and ``pack : Pack``;
 * ``CarveoutPack/Checks.lean`` per-pack decidable checks ("lint as theorems");
-* ``CarveoutPack/Audit.lean``  ``#print axioms`` for every per-pack theorem.
+* ``CarveoutPack/Audit.lean``  ``#print axioms`` for every per-pack theorem;
+* ``CarveoutPack/LexcoreBridge.lean`` (only for a pack with a lexcore bridge): the pack's
+  hand-written ``lean/LexcoreBridge.lean``, which imports a lexcore formalisation and proves the
+  pack agrees with it (see ``bridge_file`` and docs/lexcore.md). The project then also gets the
+  whole vendored lexcore library (corpus modules, observations, formalisations).
 
-Certificates (``carveout.lean.certify``) import only ``CarveoutPack.Pack`` (which imports ``Lexcore.Core``).
+Certificates (``carveout.lean.certify``) import ``CarveoutPack.Pack`` (which imports ``Lexcore.Core``),
+and ``CarveoutPack.LexcoreBridge`` when the pack has one.
 """
 
 from __future__ import annotations
@@ -71,6 +76,52 @@ STATIC_FILES = [
 ]
 # Root of the static library in a pack project (lexcore's own root module imports more).
 LEXCORE_ROOT = "import Lexcore.Core\nimport Lexcore.Theorems\nimport Lexcore.Lits\n"
+
+# A pack's lexcore bridge: ``packs/<id>/lean/LexcoreBridge.lean``, copied to
+# ``CarveoutPack/LexcoreBridge.lean``. It must declare, in ``namespace CarveoutPack.LexcoreBridge``,
+#   def lexcoreVerdict (ρ : Env) : Verdict           -- the lexcore model on the pack's input
+#   theorem agrees (ρ : Env) (h : eval ρ pack.scope = .yes) :
+#       ({ pack with requireApproved := false }).verdict ρ = lexcoreVerdict ρ
+# Every certificate of the pack then also proves the lexcore verdict on its input through
+# ``agrees`` (``carveout.lean.certify``).
+BRIDGE_REL = Path("lean") / "LexcoreBridge.lean"
+BRIDGE_NAMESPACE = "CarveoutPack.LexcoreBridge"
+_BRIDGE_FORBIDDEN = ("sorry", "admit", "native_decide", "implemented_by", "extern")
+
+
+def bridge_file(pack_dir: Path | str) -> Path | None:
+    """The pack's lexcore bridge, if it has one."""
+    f = Path(pack_dir) / BRIDGE_REL
+    return f if f.is_file() else None
+
+
+def bridge_theorems(src: str) -> list[str]:
+    """Fully qualified names of the theorems a bridge declares (for the axiom audit). Checks the
+    bridge's contract and that it has no escape hatches."""
+    code = re.sub(r"/-.*?-/", "", src, flags=re.S)
+    code = re.sub(r"--.*", "", code)
+    for bad in _BRIDGE_FORBIDDEN:
+        if re.search(rf"\b{bad}\b", code):
+            raise packio.PackError(f"{BRIDGE_REL} uses {bad}")
+    if re.search(r"^\s*axiom\s", code, flags=re.M):
+        raise packio.PackError(f"{BRIDGE_REL} declares an axiom")
+    if f"namespace {BRIDGE_NAMESPACE}" not in code:
+        raise packio.PackError(f"{BRIDGE_REL} must use namespace {BRIDGE_NAMESPACE}")
+    names = re.findall(r"^theorem\s+(\S+)", code, flags=re.M)
+    for need in ("agrees",):
+        if need not in names:
+            raise packio.PackError(f"{BRIDGE_REL} must prove `{need}`")
+    if not re.search(r"^def\s+lexcoreVerdict\b", code, flags=re.M):
+        raise packio.PackError(f"{BRIDGE_REL} must define `lexcoreVerdict`")
+    return [f"{BRIDGE_NAMESPACE}.{n}" for n in names]
+
+
+def library_files() -> list[str]:
+    """Every Lean file of the vendored lexcore library (relative paths), for bridged packs."""
+    return sorted(
+        p.relative_to(TEMPLATES).as_posix() for p in (TEMPLATES / "Lexcore").rglob("*.lean")
+    )
+
 
 LAKEFILE = """\
 name = "carveout_pack"
@@ -623,8 +674,11 @@ def emit_checks_lean(p: Pack, corpus: dict[str, dict]) -> tuple[str, LintReport]
     return "\n".join(o) + "\n", rep
 
 
-def emit_audit_lean(rep: LintReport) -> str:
-    lines = ["import CarveoutPack.Checks", "", "/-! Axiom audit of the per-pack checks. -/", ""]
+def emit_audit_lean(rep: LintReport, bridged: bool = False) -> str:
+    lines = ["import CarveoutPack.Checks"]
+    if bridged:
+        lines.append("import CarveoutPack.LexcoreBridge")
+    lines += ["", "/-! Axiom audit of the per-pack checks. -/", ""]
     lines += [f"#print axioms {t}" for t in rep.theorems]
     return "\n".join(lines) + "\n"
 
@@ -649,6 +703,14 @@ def exporter_hash() -> str:
     return h.hexdigest()
 
 
+def library_hash() -> str:
+    """Hash of the whole vendored lexcore library (what a bridged project copies)."""
+    h = hashlib.sha256()
+    for rel in library_files():
+        h.update(rel.encode() + b"\0" + (TEMPLATES / rel).read_bytes())
+    return h.hexdigest()
+
+
 def load_with_overrides(
     pack_dir: Path | str, status_overrides: dict[str, str] | None = None
 ) -> Pack:
@@ -657,7 +719,11 @@ def load_with_overrides(
     ov = status_overrides or {}
     if ov:
         p.rules = [replace(r, status=ov.get(r.id, r.status)) for r in p.rules]
-    key = json.dumps([p.digest, sorted(ov.items()), exporter_hash()])
+    key_parts: list[Any] = [p.digest, sorted(ov.items()), exporter_hash()]
+    bridge = bridge_file(pack_dir)
+    if bridge is not None:  # the bridge and the library it imports are part of the project
+        key_parts += [hashlib.sha256(bridge.read_bytes()).hexdigest(), library_hash()]
+    key = json.dumps(key_parts)
     p.digest = hashlib.sha256(key.encode()).hexdigest()
     return p
 
@@ -694,18 +760,29 @@ def export_pack(
             d = (Path(pack_dir) / root).resolve()
             if d.is_dir():
                 corpus.update(load_corpus(d))
+    bridge = bridge_file(pack_dir)
+    bridge_src = bridge.read_text(encoding="utf-8") if bridge is not None else None
+    bridge_thms = bridge_theorems(bridge_src) if bridge_src is not None else []
+    if bridge_src is not None and p.subpacks:
+        raise packio.PackError(f"{BRIDGE_REL}: a delegating pack cannot have a lexcore bridge")
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
-    for rel in STATIC_FILES:
+    for rel in library_files() if bridge_src is not None else STATIC_FILES[1:]:
         _write(out / rel, (TEMPLATES / rel).read_text(encoding="utf-8"))
+    _write(out / STATIC_FILES[0], (TEMPLATES / STATIC_FILES[0]).read_text(encoding="utf-8"))
     _write(out / "Lexcore.lean", LEXCORE_ROOT)
     _write(out / "lakefile.toml", LAKEFILE)
     _write(out / ".gitignore", ".lake/\nCerts/\nDiff/\n")
-    _write(out / "CarveoutPack.lean", "import CarveoutPack.Pack\nimport CarveoutPack.Checks\n")
+    root = "import CarveoutPack.Pack\nimport CarveoutPack.Checks\n"
+    if bridge_src is not None:
+        root += "import CarveoutPack.LexcoreBridge\n"
+        _write(out / "CarveoutPack/LexcoreBridge.lean", bridge_src)
+    _write(out / "CarveoutPack.lean", root)
     _write(out / "CarveoutPack/Pack.lean", emit_pack_lean(p, corpus))
     checks, rep = emit_checks_lean(p, corpus)
+    rep.theorems += bridge_thms
     _write(out / "CarveoutPack/Checks.lean", checks)
-    _write(out / "CarveoutPack/Audit.lean", emit_audit_lean(rep))
+    _write(out / "CarveoutPack/Audit.lean", emit_audit_lean(rep, bridged=bridge_src is not None))
     _write(out / "lint.json", json.dumps(rep.as_dict(), indent=2) + "\n")
     _write(out / ".carveout-digest", p.digest + "\n")
     return ExportResult(out, p, rep)

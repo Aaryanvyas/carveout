@@ -42,8 +42,34 @@ First public version.
   certificates, regulog), each verified by a test; every code block on the page is executed by
   the test suite. Examples in `examples/python/` and `examples/ci/`.
 
+- lexcore bridges (docs/lexcore.md). `packs/<id>/lean/LexcoreBridge.lean` imports a lexcore
+  formalisation and proves the pack agrees with it. The export copies the vendored lexcore library
+  into the pack's project, and every certificate of the pack also proves lexcore's verdict on its
+  input (`lexcore_agrees`, reported as `lexcore_verdict`).
+  - `us-rule-144` ≡ `Lexcore.US.CFR17.Rule144Conditions` on every input (`decision_eq`), and
+    agrees with lexcore's (b)(1) model (`harbour_implies_b1`, `b1_harbour_clears`).
+  - `uk-financial-promotion` ≡ `Lexcore.UK.FSMA.S21` in scope, with the pack's FPO exemptions as
+    lexcore's Treasury-order input.
+- CI checks `vendor/lexcore` with `scripts/sync_lexcore.py --check`.
+
 ### Changed
 
+- **Decisions:** `us-sec-offerings` 0.3.0 cites the verbatim US Code (15 U.S.C. 77e, 77q(b), via
+  lexcore's new GovInfo connector) and Form CRS for brokers and advisers (17 CFR 240.17a-14,
+  275.204-5) instead of the paraphrase fixture. Rule ids are unchanged. Two new facts:
+  `offering.registration_filed` and `issuer.emerging_growth_company`. An offer with no effective
+  registration now escalates rather than reporting a violation in two cases: when it is unknown
+  whether a registration statement has been filed (s5(c)), and when an emerging growth company
+  tests the waters with accredited investors or QIBs (s5(d)). These are new marked exceptions.
+- `uk-crypto-promotions`: its FCA Handbook paraphrases moved from `tests/fixtures/corpus` to
+  `packs/uk-crypto-promotions/paraphrase/`, so no shipped pack reads `tests/`, and the wheel no
+  longer bundles `tests/fixtures/corpus`. Decisions are unchanged.
+- The vendored lexcore snapshot now holds the whole Lean library (`Lexcore/`: core, generated
+  corpus modules, formalisations). Its source is lexcore `f986c4f`.
+- Certificate files differ, so their `cert_sha256` values change. Every certificate depends on
+  the exporter, and the exporter changed. Certificates of bridged packs also import
+  `CarveoutPack.LexcoreBridge` and carry `lexcore_agrees`. Pack digests, decision ids and
+  verdicts are unchanged, except for `us-sec-offerings` (above).
 - The corpus, the Python code that fetches, parses and verifies it, and the Lean semantics
   (`Carveout.Core`, `Theorems`, `Lits`, `Audit`) moved to lexcore, which carveout vendors in
   `vendor/lexcore/` (source commit in `LEXCORE_COMMIT`, checked `CHECKSUMS`; refresh with
