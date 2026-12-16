@@ -70,6 +70,14 @@ build-backend = "hatchling.build"
 [tool.hatch.build.targets.wheel]
 packages = ["src/carveout"]
 
+# Ship the packs and the corpus inside the wheel, so `uvx --from git+...` and `pip install` work
+# with no checkout. The repository layout is kept under carveout/_bundled/ so the packs' relative
+# corpus_roots (../../corpus, ../../tests/fixtures/corpus) still resolve.
+[tool.hatch.build.targets.wheel.force-include]
+"packs" = "carveout/_bundled/packs"
+"corpus" = "carveout/_bundled/corpus"
+"tests/fixtures/corpus" = "carveout/_bundled/tests/fixtures/corpus"
+
 [tool.ruff]
 line-length = 100
 target-version = "py310"

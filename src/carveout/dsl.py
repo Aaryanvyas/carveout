@@ -357,6 +357,11 @@ def pack_search_dirs() -> list[Path]:
     dirs.append(Path.cwd() / "packs")
     # Source checkout / editable install: <repo>/packs next to <repo>/src/carveout.
     dirs.append(Path(__file__).resolve().parents[2] / "packs")
+    # Installed wheel (pip, uv tool, uvx): packs and corpus bundled as package data, with the
+    # repository layout kept so that the packs' relative corpus_roots still resolve.
+    bundled = Path(__file__).resolve().parent / "_bundled" / "packs"
+    if bundled.is_dir():
+        dirs.append(bundled)
     seen, out = set(), []
     for d in dirs:
         r = d.resolve()
