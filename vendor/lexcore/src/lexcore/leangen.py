@@ -30,6 +30,10 @@ SOURCE_NAMESPACES = {
     "ecfr": "Ecfr",
     "fca-handbook": "FcaHandbook",
     "uscode": "Uscode",
+    "justice-ca": "JusticeCA",
+    "legislation-au": "LegislationAU",
+    "hkel": "Hkel",
+    "egov": "Egov",
 }
 ABBREV = {"section": "s", "article": "art", "regulation": "reg", "schedule": "sch"}
 _TOKEN = re.compile(r"[A-Za-z0-9]+")
@@ -44,6 +48,10 @@ def source_namespace(source: str) -> str:
     return SOURCE_NAMESPACES.get(source) or _camel(source)
 
 
+# e-Gov law ids with a short Lean name
+EGOV_LAWS = {"323AC0000000025": "Fiea"}
+
+
 def doc_name(source: str, doc: str) -> str:
     """Lean module/namespace component for a document."""
     toks = _TOKEN.findall(doc)
@@ -53,6 +61,23 @@ def doc_name(source: str, doc: str) -> str:
     elif source == "uscode" and len(toks) >= 2 and toks[1].upper() == "USC":
         # "15 USC 77e" -> USC15_77e
         name = "USC" + toks[0] + "_" + "_".join(toks[2:])
+    elif source == "justice-ca" and doc.count("/") == 4:
+        # "eng/acts/B-1.01/section/413" -> B_1_01_s413_en; "fra/lois/..." -> ..._art413_fr
+        lang_dir, _, code, unit, num = doc.split("/")
+        name = "_".join(
+            [*_TOKEN.findall(code), ABBREV.get(unit, unit) + "_".join(_TOKEN.findall(num))]
+        ) + ("_en" if lang_dir == "eng" else "_fr")
+    elif source == "legislation-au" and len(toks) == 3 and toks[1] == "section":
+        # "C2004A00818/section/911A" -> C2004A00818_s911A
+        name = f"{toks[0]}_s{toks[2]}"
+    elif source == "hkel" and doc.count("/") == 3:
+        # "en/cap571/section/114" -> Cap571_s114_en; "zh-Hant/..." -> Cap571_s114_zh
+        lang, cap, _, num = doc.split("/")
+        name = f"{cap.capitalize()}_s{num}_{'en' if lang == 'en' else 'zh'}"
+    elif source == "egov" and doc.count("/") == 2:
+        # "323AC0000000025/article/33_2" -> Fiea_art33_2 (known laws), else Law<id>_art33_2
+        law_id, _, num = doc.split("/")
+        name = f"{EGOV_LAWS.get(law_id, 'Law' + law_id)}_art{num}"
     elif source == "eurlex" and len(toks) == 1 and toks[0][:1].isdigit():
         name = "Celex" + toks[0]
     else:

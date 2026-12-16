@@ -1,4 +1,5 @@
-"""``lexcore`` command line: verify, list, show, fetch, gen-lean, registry, observations, guide."""
+"""``lexcore`` command line: verify, list, show, fetch, gen-lean, registry, observations,
+check-imports, mcp, guide."""
 
 from __future__ import annotations
 
@@ -9,7 +10,6 @@ from pathlib import Path
 
 from . import drift, leangen, registry
 from .corpus import default_corpus_dir
-from .hashing import text_sha256
 from .ingest.manifest import load_manifest
 from .verify import verify
 
@@ -54,49 +54,26 @@ def cmd_list(a) -> int:
 
 
 def cmd_show(a) -> int:
-    corpus = registry.load_corpus(a.corpus)
-    p = corpus.get(a.provision_id)
-    if p is None:
+    from .lookup import Lookup
+
+    out = Lookup(a.corpus).provision(a.provision_id)
+    if out is None:
         print(f"error: no provision {a.provision_id!r} in the corpus", file=sys.stderr)
         return 1
-    entry = next(e for e in load_manifest(a.corpus)["docs"] if e["path"] == corpus.doc_of(p.id))
-    names = leangen.names_for(
-        [q for q in corpus.provisions.values() if corpus.doc_of(q.id) == entry["path"]]
-    )
-    mod, _ = leangen.module_path(entry["source"], entry["doc"])
-    hash_ok = None if not p.store_text else text_sha256(p.text) == p.sha256
-    cited = registry.citers(_root(a.corpus)).get(p.id, [])
-    out = {
-        "id": p.id,
-        "source": p.source,
-        "doc": p.doc,
-        "kind": p.kind,
-        "heading": p.heading,
-        "as_of": p.as_of,
-        "sha256": p.sha256,
-        "sha256_verified": hash_ok,
-        "source_url": p.source_url,
-        "licence": p.licence,
-        "attribution": entry.get("attribution"),
-        "store_text": p.store_text,
-        "text": p.text,
-        "exception_markers": [m.model_dump() for m in p.exception_markers],
-        "lean": f"{mod}.{names[p.id]}",
-        "cited_by": cited,
-    }
+    hash_ok, cited = out["sha256_verified"], out["cited_by"]
     if a.json:
         print(json.dumps(out, indent=2, ensure_ascii=False))
         return 0
-    print(f"{p.id}  [{p.kind}]  {p.heading or ''}")
-    print(f"  doc {p.doc}, as of {p.as_of}, licence {p.licence}")
+    print(f"{out['id']}  [{out['kind']}]  {out['heading'] or ''}")
+    print(f"  doc {out['doc']}, as of {out['as_of']}, licence {out['licence']}")
     check = {True: "verified", False: "MISMATCH", None: "text withheld"}[hash_ok]
-    print(f"  sha256 {p.sha256} ({check})")
-    print(f"  source {p.source_url}")
+    print(f"  sha256 {out['sha256']} ({check})")
+    print(f"  source {out['source_url']}")
     print(f"  lean   {out['lean']}")
     print()
-    print(p.text if p.store_text else "(text not redistributed under its licence)")
-    for m in p.exception_markers:
-        print(f"  marker {m.marker_id} [{m.kind}]: {m.text}")
+    print(out["text"] if out["store_text"] else "(text not redistributed under its licence)")
+    for m in out["exception_markers"]:
+        print(f"  marker {m['marker_id']} [{m['kind']}]: {m['text'] if out['store_text'] else ''}")
     for c in cited:
         print(f"  cited by {c['what']} {c['name']} in {c['module']}")
     return 0 if hash_ok is not False else 1
@@ -191,6 +168,26 @@ def cmd_observations(a) -> int:
     return 0
 
 
+def cmd_check_imports(a) -> int:
+    from .checks import check
+
+    errs = check(_root(a.corpus))
+    for e in errs:
+        print(f"error: {e}")
+    print(
+        "OK: every Lean module is imported and every corpus module has its header"
+        if not errs
+        else f"FAILED ({len(errs)} errors)"
+    )
+    return 1 if errs else 0
+
+
+def cmd_mcp(a) -> int:
+    from .mcp import serve
+
+    return serve(a.corpus)
+
+
 def cmd_guide(a) -> int:
     from .guide import guide_json, guide_text
 
@@ -246,6 +243,14 @@ def build_parser() -> argparse.ArgumentParser:
     s = sub.add_parser("observations", help="print recorded observations")
     s.add_argument("prefix", nargs="?", help="only modules starting with this")
     s.set_defaults(func=cmd_observations)
+
+    s = sub.add_parser(
+        "check-imports", help="every Lean module imported; every corpus module has its header"
+    )
+    s.set_defaults(func=cmd_check_imports)
+
+    s = sub.add_parser("mcp", help="read-only MCP server (stdio) for provision lookup")
+    s.set_defaults(func=cmd_mcp)
 
     s = sub.add_parser("guide", help="usage for people and coding agents")
     s.add_argument("--json", action="store_true")

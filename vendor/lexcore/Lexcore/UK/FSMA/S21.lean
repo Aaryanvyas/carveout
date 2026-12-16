@@ -18,8 +18,10 @@ Source: `corpus/legislation-uk/ukpga-2000-8-section-21.jsonl` (legislation.gov.u
 * **The main exemption route**, s21(2): the restriction does not apply if A is an authorised
   person (s21(2)(a)), or if the content is approved by an authorised person (s21(2)(b)) whose
   approval is one s21(2A) permits.
-* **Treasury-order exemptions**, s21(5)/(6): taken as one input fact. Their content (the
-  Financial Promotion Order 2005, also in the corpus) is a separate formalisation.
+* **Treasury-order exemptions**, s21(5)/(6): taken as one input fact. Articles 48, 50 and 50A
+  of the Financial Promotion Order 2005 are formalised in `Lexcore.UK.FPO.Investors`, which adds
+  them to this rule and supplies the input from them; the Order's other exemptions are not
+  encoded.
 
 All of it is one `Lexcore.Rule` in a one-rule `Lexcore.Pack`, so the generic theorems of
 `Lexcore.Theorems` (fail-closed monotonicity and the verdict characterisations) apply to it.
@@ -295,11 +297,32 @@ def exempt (ρ : Env) : Prop :=
   effect := "Exception `treasuryOrder`; `treasuryOrderExemption` unknown makes a communication within s21(1) escalate rather than violate."
   affects := [``treasuryOrder, ``treasuryOrderExemption]
 
+@[observation] def obsApprovalLimb : Observation where
+  id := "uk.fsma.s21.approved-content-limb"
+  kind := .carveOut
+  provision := Ukpga_2000_8_s21.s21_2_b
+  sha256 := "3c7bee1b9230ad2bc68d1ba21a4b0775afdacae36cd2ba26c8aeaa8a5441de66"
+  quote := "the content of the communication is approved for the purposes of this section by an authorised person."
+  interpretation := "s21(2)(b) is the second exemption route: the content is approved by an authorised person. It is encoded together with s21(2A) (see `uk.fsma.s21.approval-gateway`): the approval counts only if s21(2A) permits it."
+  effect := "Exception `approvedContent` = all [contentApproved, approvalPermitted]."
+  affects := [``approvedContent, ``contentApproved]
+
+@[observation] def obsOrderContent : Observation where
+  id := "uk.fsma.s21.order-content"
+  kind := .scope
+  provision := Ukpga_2000_8_s21.s21_6
+  sha256 := "e42ef32cfb0213aafe0840c33bcd6fe06d75f3d503c2f3a99b8186e5acdeb7e5"
+  quote := "An order under subsection (5) may, in particular, provide that subsection (1) does not apply in relation to communications—"
+  interpretation := "s21(6) lists what an order under s21(5) may provide; it is a power, not itself an exemption. The exemptions are in the order. This module takes them as the input `treasuryOrderExemption`; `Lexcore.UK.FPO.Investors` encodes articles 48, 50 and 50A of the Financial Promotion Order 2005 and supplies that input from them."
+  effect := "None beyond exception `treasuryOrder`."
+  affects := [``treasuryOrder, ``treasuryOrderExemption]
+
 /-- All observations of this module, in reading order. -/
 def observations : List Observation := [
   obsCommunicate, obsCourseOfBusiness, obsInvitationOrInducement, obsInvestmentActivity,
   obsClaimsManagement, obsTerritorial, obsRepealOfS21_3, obsAuthorisedPerson, obsApproval,
-  obsTreasuryOrder]
+  obsTreasuryOrder,
+  obsApprovalLimb, obsOrderContent]
 
 /-! ## Provenance theorems -/
 

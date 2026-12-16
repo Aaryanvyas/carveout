@@ -65,7 +65,7 @@ First public version.
   `packs/uk-crypto-promotions/paraphrase/`, so no shipped pack reads `tests/`, and the wheel no
   longer bundles `tests/fixtures/corpus`. Decisions are unchanged.
 - The vendored lexcore snapshot now holds the whole Lean library (`Lexcore/`: core, generated
-  corpus modules, formalisations). Its source is lexcore `f986c4f`.
+  corpus modules, formalisations). Its source is lexcore `c10ec98` (Lean v4.37.0).
 - Certificate files differ, so their `cert_sha256` values change. Every certificate depends on
   the exporter, and the exporter changed. Certificates of bridged packs also import
   `CarveoutPack.LexcoreBridge` and carry `lexcore_agrees`. Pack digests, decision ids and

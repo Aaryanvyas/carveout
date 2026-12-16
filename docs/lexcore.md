@@ -5,7 +5,7 @@ by sha256, formalises provisions in Lean 4, and records an observation for each 
 choice. carveout builds on it in four places. Both repositories are private for now, so carveout
 vendors a snapshot of lexcore in `vendor/lexcore/` instead of fetching it.
 
-**Vendored lexcore commit: `f986c4f4d355040ed3f5f82672e672a76b141a62`**
+**Vendored lexcore commit: `c10ec9867a1d3c25886edc386a6ec8f9f907f43a`**
 (`vendor/lexcore/LEXCORE_COMMIT`; `tests/test_vendor_lexcore.py` checks that this line matches).
 
 ## 1. The corpus

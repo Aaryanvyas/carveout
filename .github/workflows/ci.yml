@@ -47,7 +47,7 @@ jobs:
           for p in packs/*/; do uv run carveout lint "$p"; done
 
   lean:
-    name: lean (toolchain v4.36.0, python 3.13)
+    name: lean (toolchain v4.37.0, python 3.13)
     runs-on: ubuntu-latest
     env:
       UV_PYTHON: "3.13"
@@ -55,7 +55,7 @@ jobs:
       # sha256 of elan-x86_64-unknown-linux-gnu.tar.gz for ELAN_VERSION (verified before use)
       ELAN_SHA256: 797beeb1244d07a6887942f85b32b5c03339c5a69adbb24ffa6ca747eb6bd5e4
       # must match vendor/lexcore/lean-toolchain (the vendored lexcore Lean core)
-      LEAN_TOOLCHAIN: leanprover/lean4:v4.36.0
+      LEAN_TOOLCHAIN: leanprover/lean4:v4.37.0
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6

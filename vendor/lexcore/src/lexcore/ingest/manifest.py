@@ -54,7 +54,49 @@ ATTRIBUTION = {
         "text withheld (store_text=false) pending reuse terms."
     ),
     "uscode": "US Government work; public domain.",
+    "justice-ca": (
+        "Contains information licensed under the Open Government Licence – Canada "
+        "(Department of Justice Canada, justicecanada/laws-lois-xml). Reproduced under the "
+        "Reproduction of Federal Law Order (SI/97-5); not an official version."
+    ),
+    # The Register's prescribed wording; {date} is the latest download date of the pinned text.
+    "legislation-au": (
+        "Sourced from the Federal Register of Legislation at {date}. For the latest information "
+        "on Australian Government law please go to https://www.legislation.gov.au. "
+        "Licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)."
+    ),
+    "hkel": (
+        "Source: Department of Justice, Hong Kong e-Legislation (HKeL), via DATA.GOV.HK "
+        "(https://data.gov.hk/). Intellectual property rights in the Data belong to the "
+        "Government of the Hong Kong Special Administrative Region. Reproduced under the "
+        "DATA.GOV.HK Terms and Conditions of Use; not a verified copy (Legislation Publication "
+        "Ordinance, Cap. 614)."
+    ),
+    # PDL1.0 asks for the source and the licence; e-Gov's terms give "出典：..." examples.
+    "egov": (
+        "出典：e-Gov法令検索（https://laws.e-gov.go.jp/）、PDL1.0"
+        "（https://www.digital.go.jp/resources/open_data/public_data_license_v1.0）。"
+        "Source: e-Gov Law Search (Digital Agency), used on {date}, under the Public Data "
+        "License 1.0. Japanese laws are not protected by copyright (Copyright Act, Art. 13). "
+        "Not the Official Gazette text, which prevails."
+    ),
 }
+
+
+def attribution(source: str, provs: list[dict]) -> str | None:
+    """The attribution of a document; a ``{date}`` in the template becomes the latest
+    ``retrieved_at`` date of its provisions, written in full ("4 December 2026")."""
+    text = ATTRIBUTION.get(source)
+    if text and "{date}" in text:
+        got = max((p.get("retrieved_at") or "")[:10] for p in provs) if provs else ""
+        if got:
+            y, m, d = (int(x) for x in got.split("-"))
+            months = [
+                *("January", "February", "March", "April", "May", "June", "July"),
+                *("August", "September", "October", "November", "December"),
+            ]
+            text = text.format(date=f"{d} {months[m - 1]} {y}")
+    return text
 
 
 def doc_entry(path: Path, root: Path, checked_at: str | None = None) -> dict:
@@ -74,7 +116,7 @@ def doc_entry(path: Path, root: Path, checked_at: str | None = None) -> dict:
         "checked_at": checked_at,
         "licence": provs[0]["licence"] if provs else None,
         "store_text": all(p.get("store_text", True) for p in provs),
-        "attribution": ATTRIBUTION.get(source),
+        "attribution": attribution(source, provs),
         # Language of the pinned text, and whether it has legal force (a translation does not;
         # it is pinned as its own document with ``translation_of`` naming the original).
         "lang": provs[0].get("lang", "en") if provs else "en",

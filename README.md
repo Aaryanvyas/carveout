@@ -288,7 +288,7 @@ uv run carveout packs       # list the bundled packs
 
 `carveout certify` and `carveout export-lean --build` also need Lean 4. Install
 [elan](https://github.com/leanprover/elan); it fetches the pinned toolchain
-(`leanprover/lean4:v4.36.0`) on first use.
+(`leanprover/lean4:v4.37.0`) on first use.
 
 ## CLI
 
@@ -440,7 +440,7 @@ check it). Exported Lean projects import `Lexcore.Core`. The `us-rule-144` and
 them, and every certificate of those packs proves lexcore's verdict too. See
 [docs/lexcore.md](docs/lexcore.md).
 
-Vendored lexcore commit: `f986c4f4d355040ed3f5f82672e672a76b141a62`. To bump it, pull lexcore and
+Vendored lexcore commit: `c10ec9867a1d3c25886edc386a6ec8f9f907f43a`. To bump it, pull lexcore and
 run `uv run python scripts/sync_lexcore.py --from <lexcore checkout>`. Then update this line and
 the one in docs/lexcore.md, and commit. Do not edit `vendor/lexcore/` by hand.
 

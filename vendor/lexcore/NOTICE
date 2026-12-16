@@ -1,5 +1,5 @@
 lexcore
-Copyright 2026 the lexcore contributors
+Copyright 2026 Esploro Group
 
 The code in this repository (the Python package under src/, the Lean package under Lexcore/
 other than Lexcore/Corpus/, scripts, tests and documentation) is licensed under the Apache
@@ -16,5 +16,30 @@ the required attribution are recorded for each document in corpus/MANIFEST.json 
 - eurlex: © European Union, https://eur-lex.europa.eu/ (reuse under Commission Decision
   2011/833/EU).
 - ecfr: US Government work (eCFR, Office of the Federal Register / GPO); public domain.
+- justice-ca: Contains information licensed under the Open Government Licence – Canada
+  (https://open.canada.ca/en/open-government-licence-canada), from the Department of Justice
+  Canada's consolidated Acts and regulations (https://github.com/justicecanada/laws-lois-xml).
+  Reproduced under the Reproduction of Federal Law Order (SI/97-5). The corpus copy is not an
+  official version of the law.
+- legislation-au: Sourced from the Federal Register of Legislation at the download date recorded
+  for each document in corpus/MANIFEST.json. For the latest information on Australian Government
+  law please go to https://www.legislation.gov.au. Licensed under CC BY 4.0
+  (https://creativecommons.org/licenses/by/4.0/). The words are unchanged; the corpus splits each
+  section into provisions and normalises whitespace.
+- hkel: Source: Department of Justice, Hong Kong e-Legislation (https://www.elegislation.gov.hk/),
+  via DATA.GOV.HK (https://data.gov.hk/), dataset "Hong Kong e-Legislation (HKeL) - current
+  legislation" (XML). The Government of the Hong Kong Special Administrative Region owns the
+  intellectual property rights in the Data and in all copies of it. Reproduced under the DATA.GOV.HK
+  Terms and Conditions of Use (https://data.gov.hk/en/terms-and-conditions), whose conditions
+  include an indemnity in favour of the Government and the Relevant Organisations and attribution
+  to the Government, the Relevant Organisations and DATA.GOV.HK. The corpus copy is not a verified
+  copy (Legislation Publication Ordinance, Cap. 614); English and Chinese texts are kept unchanged
+  apart from splitting into provisions and normalising whitespace.
+- egov: 出典：e-Gov法令検索（https://laws.e-gov.go.jp/）、PDL1.0
+  （https://www.digital.go.jp/resources/open_data/public_data_license_v1.0）. Source: e-Gov Law
+  Search (Digital Agency), under the Public Data License 1.0, on the date of use recorded for each
+  document in corpus/MANIFEST.json. Japanese laws are not protected by copyright (Copyright Act,
+  Art. 13). The words are unchanged; the corpus splits each article into provisions. Only the
+  Japanese text has legal effect, and the Official Gazette prevails over e-Gov.
 
 corpus/MANIFEST.json is authoritative for every document.

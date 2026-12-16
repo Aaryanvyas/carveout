@@ -1,16 +1,37 @@
 import Lexcore.Corpus.Ecfr.CFR17_230_144
+import Lexcore.Corpus.Ecfr.CFR17_230_500
 import Lexcore.Corpus.Ecfr.CFR17_230_501
 import Lexcore.Corpus.Ecfr.CFR17_230_502
 import Lexcore.Corpus.Ecfr.CFR17_230_503
+import Lexcore.Corpus.Ecfr.CFR17_230_504
 import Lexcore.Corpus.Ecfr.CFR17_230_506
+import Lexcore.Corpus.Ecfr.CFR17_230_507
+import Lexcore.Corpus.Ecfr.CFR17_230_508
+import Lexcore.Corpus.Ecfr.CFR17_230_901
+import Lexcore.Corpus.Ecfr.CFR17_230_902
+import Lexcore.Corpus.Ecfr.CFR17_230_903
+import Lexcore.Corpus.Ecfr.CFR17_230_904
+import Lexcore.Corpus.Ecfr.CFR17_230_905
 import Lexcore.Corpus.Ecfr.CFR17_240_15c3_5
 import Lexcore.Corpus.Ecfr.CFR17_240_15l_1
 import Lexcore.Corpus.Ecfr.CFR17_240_17a_14
 import Lexcore.Corpus.Ecfr.CFR17_275_204_5
 import Lexcore.Corpus.Ecfr.CFR17_275_206_4_1
+import Lexcore.Corpus.Egov.Fiea_art29
+import Lexcore.Corpus.Egov.Fiea_art33_2
+import Lexcore.Corpus.Eurlex.Celex32022R2554
+import Lexcore.Corpus.Eurlex.Celex32023R1113
 import Lexcore.Corpus.Eurlex.Celex32023R1114
+import Lexcore.Corpus.Eurlex.Celex32024R1624
+import Lexcore.Corpus.Eurlex.Celex32024R1689
+import Lexcore.Corpus.Hkel.Cap571_s114_en
+import Lexcore.Corpus.Hkel.Cap571_s114_zh
+import Lexcore.Corpus.JusticeCA.B_1_01_s413_en
+import Lexcore.Corpus.JusticeCA.B_1_01_art413_fr
+import Lexcore.Corpus.LegislationAU.C2004A00818_s911A
 import Lexcore.Corpus.LegislationUK.Ukpga_2000_8_s21
 import Lexcore.Corpus.LegislationUK.Uksi_2005_1529
+import Lexcore.Corpus.LegislationUK.Uksi_2017_692
 import Lexcore.Corpus.Uscode.USC15_77e
 import Lexcore.Corpus.Uscode.USC15_77q
 
@@ -28,18 +49,39 @@ open Lexcore
 /-- Every pinned provision, document by document (manifest order). -/
 def all : List Provision :=
   Lexcore.Corpus.Ecfr.CFR17_230_144.all ++
+  Lexcore.Corpus.Ecfr.CFR17_230_500.all ++
   Lexcore.Corpus.Ecfr.CFR17_230_501.all ++
   Lexcore.Corpus.Ecfr.CFR17_230_502.all ++
   Lexcore.Corpus.Ecfr.CFR17_230_503.all ++
+  Lexcore.Corpus.Ecfr.CFR17_230_504.all ++
   Lexcore.Corpus.Ecfr.CFR17_230_506.all ++
+  Lexcore.Corpus.Ecfr.CFR17_230_507.all ++
+  Lexcore.Corpus.Ecfr.CFR17_230_508.all ++
+  Lexcore.Corpus.Ecfr.CFR17_230_901.all ++
+  Lexcore.Corpus.Ecfr.CFR17_230_902.all ++
+  Lexcore.Corpus.Ecfr.CFR17_230_903.all ++
+  Lexcore.Corpus.Ecfr.CFR17_230_904.all ++
+  Lexcore.Corpus.Ecfr.CFR17_230_905.all ++
   Lexcore.Corpus.Ecfr.CFR17_240_15c3_5.all ++
   Lexcore.Corpus.Ecfr.CFR17_240_15l_1.all ++
   Lexcore.Corpus.Ecfr.CFR17_240_17a_14.all ++
   Lexcore.Corpus.Ecfr.CFR17_275_204_5.all ++
   Lexcore.Corpus.Ecfr.CFR17_275_206_4_1.all ++
+  Lexcore.Corpus.Egov.Fiea_art29.all ++
+  Lexcore.Corpus.Egov.Fiea_art33_2.all ++
+  Lexcore.Corpus.Eurlex.Celex32022R2554.all ++
+  Lexcore.Corpus.Eurlex.Celex32023R1113.all ++
   Lexcore.Corpus.Eurlex.Celex32023R1114.all ++
+  Lexcore.Corpus.Eurlex.Celex32024R1624.all ++
+  Lexcore.Corpus.Eurlex.Celex32024R1689.all ++
+  Lexcore.Corpus.Hkel.Cap571_s114_en.all ++
+  Lexcore.Corpus.Hkel.Cap571_s114_zh.all ++
+  Lexcore.Corpus.JusticeCA.B_1_01_s413_en.all ++
+  Lexcore.Corpus.JusticeCA.B_1_01_art413_fr.all ++
+  Lexcore.Corpus.LegislationAU.C2004A00818_s911A.all ++
   Lexcore.Corpus.LegislationUK.Ukpga_2000_8_s21.all ++
   Lexcore.Corpus.LegislationUK.Uksi_2005_1529.all ++
+  Lexcore.Corpus.LegislationUK.Uksi_2017_692.all ++
   Lexcore.Corpus.Uscode.USC15_77e.all ++
   Lexcore.Corpus.Uscode.USC15_77q.all ++
   []

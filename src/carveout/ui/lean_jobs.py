@@ -23,7 +23,7 @@ HOW_TO_ENABLE = [
     "curl https://elan.lean-lang.org/elan-init.sh -sSf | sh",
     "Make sure `lake` is on PATH (elan installs it in .elan/bin in your home directory and "
     "fetches the pinned toolchain, "
-    "leanprover/lean4:v4.36.0, on first use).",
+    "leanprover/lean4:v4.37.0, on first use).",
     "Restart `carveout ui`, or run `carveout certify <pack> --facts facts.yaml` in a terminal.",
 ]
 

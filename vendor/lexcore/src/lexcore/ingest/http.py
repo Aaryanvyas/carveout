@@ -173,11 +173,12 @@ class Fetcher:
             except (httpx.TransportError, httpx.TimeoutException) as exc:
                 last_exc = exc
             else:
-                if r.status_code == 200:
+                # 206: the partial content a Range request asked for (HK e-Legislation ZIPs).
+                if r.status_code == 200 or (r.status_code == 206 and "Range" in (headers or {})):
                     resp = Response(
                         url=url,
                         final_url=str(r.url),
-                        status=200,
+                        status=r.status_code,
                         content_type=r.headers.get("content-type", ""),
                         content=r.content,
                         retrieved_at=utc_now(),
@@ -190,7 +191,7 @@ class Fetcher:
                             {
                                 "url": url,
                                 "final_url": resp.final_url,
-                                "status": 200,
+                                "status": resp.status,
                                 "content_type": resp.content_type,
                                 "retrieved_at": resp.retrieved_at,
                             },
@@ -231,7 +232,7 @@ class Fetcher:
     ) -> Response:
         """GET with cache, robots and retries. Raises FetchBlocked/FetchError on failure."""
         resp = self._raw_get(url, accept=accept, headers=headers)
-        if resp.status == 200:
+        if resp.status == 200 or (resp.status == 206 and "Range" in (headers or {})):
             return resp
         if resp.status in (202, 401, 403, 451):
             raise FetchBlocked(f"HTTP {resp.status} from {url} (bot challenge or auth wall)")

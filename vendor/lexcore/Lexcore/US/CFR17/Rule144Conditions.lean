@@ -38,6 +38,9 @@ indices), so a consumer can prove its own encoding equal to this one.
   `compliant` in the (b)(1) model `Rule144`, on the facts `toB1` translates.
 * `b1_available_clears`: when the (b)(1) model finds the harbour available, the (c), (d) and (i)
   rules here do not fire.
+* `non_affiliate_clears_e_f_h`, `debt_clears_manner`, `form144_thresholds` and
+  `volume_equity_limit`: conditions (e), (f) and (h) bind affiliates only, (f) does not apply to
+  debt securities, and the Form 144 thresholds are exclusive to the unit and the cent.
 * `compliant_stable`, `nothing_known_escalates`, worked examples, and the provenance theorems
   `citations_pinned`, `rules_cite_only_pinned`, `observations_ok`.
 
@@ -484,9 +487,70 @@ def Coherent (ρ : Env) : Prop :=
   effect := "`toB1` sets `Rule144.ownAccount` to true."
   affects := [``toB1]
 
+@[observation] def obsPreliminaryNote : Observation where
+  id := "us.cfr17.rule144.conditions.preliminary-note"
+  kind := .scope
+  provision := CFR17_230_144.s230_144_preliminary_note
+  sha256 := "378cd561cf676c6e6e29730181327c57671ab578873ac3d8eb3b6dd3f8785ca1"
+  quote := "Certain basic principles are essential to an understanding of the registration requirements"
+  interpretation := "The Preliminary Note explains the background: a sale must be registered unless an exemption applies, section 4(1) exempts transactions by a person \"other than an issuer, underwriter, or dealer\", and Rule 144 is a safe harbor from the definition of underwriter. Its \"unless\", \"other than\" and \"however\" clauses state that background, not further conditions, and fix what the verdicts mean (as in `Rule144`). The one operative limit in the Note, the plan or scheme to evade registration, is rule `evasion` (see `us.cfr17.rule144.conditions.evasion-scheme`)."
+  effect := "None beyond rule `evasion`."
+  affects := [``evasion]
+
+@[observation] def obsB1ii : Observation where
+  id := "us.cfr17.rule144.conditions.b1ii-non-reporting"
+  kind := .scope
+  provision := CFR17_230_144.s230_144_b_1_ii
+  sha256 := "e365764e82e47f6cb8428153b603253e80f54f4177c8908e33455d45f8ec3cc0"
+  quote := "If the issuer of the securities is not, or has not been for a period of at least 90 days immediately before the sale, subject to the reporting requirements"
+  interpretation := "(b)(1)(ii) is the safe harbour for a non-affiliate of a non-reporting issuer, on condition (d) only. Its exemption marker is the harbour itself, not an exception to a condition. It is encoded by the scope of the conditions: `currentInfo` applies to a non-affiliate only when the issuer has reported for 90 days, and `holding` requires one year when it has not."
+  effect := "`currentInfo.applies` = any [sellerAffiliate, issuerReporting90d]."
+  affects := [``currentInfo, ``holding, ``issuerReporting90d]
+
+@[observation] def obsVolumeExcept : Observation where
+  id := "us.cfr17.rule144.conditions.volume-except"
+  kind := .carveOut
+  provision := CFR17_230_144.s230_144_e
+  sha256 := "027751c94a58328f41a376b52361eb65e3c06e1959efe1b54aa05ed6a9f659e2"
+  quote := "Except as hereinafter provided"
+  interpretation := "\"Except as hereinafter provided\" points to the rest of (e): the debt-securities limit of (e)(2), encoded as the alternative `volumeExceedsE2` for debt, and the aggregation rules, folded into the volume facts. The \"regardless of whether those securities are restricted\" clauses of (e)(1) and (e)(2) widen the limit to all affiliate sales, which the model does by applying `volume` to every affiliate. The \"if no such notice is required\" date in (e)(1)(ii) is part of computing the limit and is folded into `volumeExceedsE1`."
+  effect := "Rule `volume`: debt uses `volumeExceedsE2`, other securities `volumeExceedsE1`; no restricted-securities condition."
+  affects := [``volume, ``volumeExceedsE1, ``volumeExceedsE2]
+
+@[observation] def obsPaidOther : Observation where
+  id := "us.cfr17.rule144.conditions.executing-broker-paid"
+  kind := .carveOut
+  provision := CFR17_230_144.s230_144_f_2_ii
+  sha256 := "18037a6049c8715892bbae0166107468ed53b9c6e8c728baba0aadb0f276a513"
+  quote := "other than the broker or dealer who executes the order to sell the securities"
+  interpretation := "Payment to the broker or dealer who executes the order is outside (f)(2)(ii). The exclusion is part of the fact: `sellerPaidOther` is true only for a payment to someone else."
+  effect := "Fact `sellerPaidOther`."
+  affects := [``sellerPaidOther, ``manner]
+
+@[observation] def obsMannerExclusions : Observation where
+  id := "us.cfr17.rule144.conditions.manner-exclusions"
+  kind := .carveOut
+  provision := CFR17_230_144.s230_144_f_3
+  sha256 := "a86b1c5e6903ca4562df65774962d5632453a03bf375cb41cf7a3dc031f33af4"
+  quote := "Paragraph (f) of this section shall not apply to:"
+  interpretation := "(f)(3)(i) (a non-affiliate estate or beneficiary) and (f)(3)(ii) (debt securities) are exceptions to rule `manner`. Because `manner` applies only to affiliates, the (f)(3)(i) exception cannot change a verdict; it is kept so the rule mirrors the text."
+  effect := "Exceptions `f3i-non-affiliate-estate` and `f3iiDebt` on `manner` (`debt_clears_manner`)."
+  affects := [``manner, ``f3iiDebt]
+
+@[observation] def obsShellDefinition : Observation where
+  id := "us.cfr17.rule144.conditions.shell-definition"
+  kind := .carveOut
+  provision := CFR17_230_144.s230_144_i_1
+  sha256 := "44af6fab96036a8828cefd61b6d0ed5eed28acc06f972000ae48338992aeb015"
+  quote := "This section is not available for the resale of securities initially issued by an issuer defined below:"
+  interpretation := "(i)(1) is rule `shell`. Its sub-paragraphs define the issuers caught: (i)(1)(i)(A) and (B)(1)-(3) (no or nominal operations, and no or nominal assets, cash only, or cash and nominal assets) describe a shell, and (i)(1)(ii) a former one; their markers are limbs of the definition, folded into the enum `shellStatus`. The \"other than a business combination related shell company ... or an asset-backed issuer\" exclusion in (i)(1)(i) is exception `i1iExcepted`."
+  effect := "Rule `shell`: fires on `shellStatus` current or former, unless `i1iExcepted` or `i2Cured`."
+  affects := [``shell, ``shellStatus, ``i1iExcepted]
+
 def observations : List Observation := [
   obsScope, obsAffiliateLookback, obsCurrentInfo, obsOneYear, obsHolding, obsEstates, obsVolume,
-  obsManner, obsForm144, obsShell, obsEvasion, obsOwnAccount]
+  obsManner, obsForm144, obsShell, obsEvasion, obsOwnAccount,
+  obsPreliminaryNote, obsB1ii, obsVolumeExcept, obsPaidOther, obsMannerExclusions, obsShellDefinition]
 
 /-! ## Provenance theorems -/
 
@@ -723,5 +787,41 @@ theorem exAffiliateOk_available : pack.verdict exAffiliateOk = .compliant := by 
 theorem exAffiliateNoForm144_unavailable : pack.verdict exAffiliateNoForm144 = .violation := by
   decide
 theorem exEstateShell_unavailable : pack.verdict exEstateShell = .violation := by decide
+
+/-! ## Conditions (e), (f) and (h) on their own (issue #4) -/
+
+/-- **(e), (f) and (h) bind affiliates only.** For a seller known not to be an affiliate, the
+volume, manner-of-sale and Form 144 rules never fire, whatever else is unknown. -/
+theorem non_affiliate_clears_e_f_h (ρ : Env) (h : ρ.bool sellerAffiliate = some false) :
+    volume.fires ρ = .no ∧ manner.fires ρ = .no ∧ form144.fires ρ = .no := by
+  have ha : eval ρ (holds sellerAffiliate) = .no := eval_bool_no.2 h
+  refine ⟨?_, ?_, ?_⟩ <;>
+    simp only [Rule.fires, volume, manner, form144, ha, no_and]
+
+/-- **(f)(3)(ii): no manner-of-sale condition for debt securities.** -/
+theorem debt_clears_manner (ρ : Env) (h : ρ.bool securitiesDebt = some true) :
+    manner.fires ρ = .no := by
+  have hx : anyExc ρ manner.exceptions = .yes := by
+    rw [anyExc_eq_yes_iff]
+    exact ⟨f3iiDebt, by simp [manner], by
+      simp only [f3iiDebt, Exception.value, holds, eval, atom, h]; rfl⟩
+  simp only [Rule.fires, hx, not_yes, and_no]
+
+/-- An affiliate's sale of `units` units for `cents` US cents in three months, no Form 144 filed,
+nothing else known. -/
+def exNoForm144 (units cents : Int) : Env :=
+  Env.ofLists [(1, true), (18, false)] [] [(16, units), (17, cents)]
+
+/-- **(h): the thresholds are exclusive.** Exactly 5,000 units and USD 50,000 need no Form 144;
+one more unit, or one more cent, does. -/
+theorem form144_thresholds :
+    form144.fires (exNoForm144 5000 5000000) = .no ∧
+    form144.fires (exNoForm144 5001 5000000) = .yes ∧
+    form144.fires (exNoForm144 5000 5000001) = .yes := by decide
+
+/-- **(e): the debt and equity limits are separate.** An affiliate's equity sale that exceeds
+the (e)(1) limit fires the volume rule even if the (e)(2) debt limit is unknown. -/
+theorem volume_equity_limit :
+    volume.fires (Env.ofLists [(1, true), (3, false), (11, true)] [] []) = .yes := by decide
 
 end Lexcore.US.CFR17.Rule144Conditions

@@ -8,7 +8,7 @@ import pytest
 lxml = pytest.importorskip("lxml")  # the source parsers need the ingest extra
 
 from carveout.ingest import read_corpus, sha256_text, write_corpus  # noqa: E402
-from carveout.ingest.core import FIELD_ORDER, PROVISION_KINDS  # noqa: E402
+from carveout.ingest.core import DOC_FIELDS, FIELD_ORDER, PROVISION_KINDS  # noqa: E402
 from carveout.ingest.diff import diff_provisions  # noqa: E402
 from carveout.ingest.diff import main as diff_main  # noqa: E402
 from carveout.ingest.eval import SPLITS, evaluate, load_labels, predictions  # noqa: E402
@@ -32,7 +32,8 @@ def test_committed_corpus_conforms_to_spec(path):
     ids = [p["id"] for p in provs]
     assert len(ids) == len(set(ids))
     for p in provs:
-        assert tuple(p) == FIELD_ORDER
+        assert tuple(k for k in p if k not in DOC_FIELDS) == FIELD_ORDER
+        assert tuple(p)[: len(FIELD_ORDER)] == FIELD_ORDER
         assert p["id"].startswith(p["source"].split("-")[0])
         assert p["kind"] in PROVISION_KINDS
         if p["store_text"]:

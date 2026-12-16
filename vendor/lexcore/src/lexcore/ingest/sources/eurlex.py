@@ -7,7 +7,14 @@ and ``Accept-Language: eng``) and the Cellar SPARQL endpoint lists consolidated 
 (``0<CELEX[1:]>-YYYYMMDD``). Articles come from the latest consolidated version on or before
 ``as_of`` (consolidations omit the preamble); recitals come from the Official Journal original.
 
-Ids: ``eurlex:32023R1114:art7(1)``, ``eurlex:32023R1114:art2(4)(a)``, ``eurlex:32023R1114:rec12``.
+Annexes come from the same document as the articles. Their numbered points ("1.", "2.") become
+``(1)``, ``(2)``. If Cellar lists a consolidated version but does not serve it (HTTP 404 in
+English), and it serves no other consolidation either, the articles come from the Official Journal
+original and the notes say so; if it serves only an older consolidation, ingestion stops (a source
+to check by hand) rather than pin text that may miss amendments.
+
+Ids: ``eurlex:32023R1114:art7(1)``, ``eurlex:32023R1114:art2(4)(a)``, ``eurlex:32023R1114:rec12``,
+``eurlex:32024R1689:anxIII(5)(b)``.
 Reuse: Commission Decision 2011/833/EU; "© European Union, https://eur-lex.europa.eu/".
 """
 
@@ -21,6 +28,7 @@ from urllib.parse import urlencode
 from lxml import html as lhtml
 
 from ..core import DocMeta, Draft, Resolver, finalize
+from ..http import FetchBlocked, FetchError
 from ..markers import RefHit
 
 LICENCE = "EUR-Lex-reuse"
@@ -67,20 +75,34 @@ def _clean_text(el) -> str:
 
 _LABEL = re.compile(r"^\s*(\((?:[a-z]{1,3}|[0-9]{1,3}[a-z]?|[ivxlc]+)\)|—|–|-)\s*$")
 _PARA_NUM = re.compile(r"^\s*(\d{1,3}[a-z]?)\.\s+")
+_ANNEX_NUM = re.compile(r"^\s*(\d{1,3})\.\s*$")  # "1." heads a numbered point of an annex
+
+
+def _is_label(label: str, annex: bool) -> bool:
+    return bool(_LABEL.match(label) or (annex and _ANNEX_NUM.match(label)))
 
 
 class _Article:
     def __init__(
-        self, celex: str, art_no: str, heading: str, headings: list[str], url: str, kind: str
+        self,
+        celex: str,
+        art_no: str,
+        heading: str,
+        headings: list[str],
+        url: str,
+        kind: str,
+        annex: bool = False,
     ):
         self.celex = celex
-        self.base = f"eurlex:{celex}:art{art_no}"
+        self.annex = annex
+        unit = f"anx{art_no}" if annex else f"art{art_no}"
+        self.base = f"eurlex:{celex}:{unit}"
         self.url = url
         self.kind = kind
         self.heading = heading
         self.headings = [heading, *headings] if heading else list(headings)
         self.drafts: list[Draft] = []
-        self.root = self.new(self.base, [f"art{art_no}"])
+        self.root = self.new(self.base, [unit])
 
     def new(self, pid: str, path: list[str]) -> Draft:
         ids = {d.id for d in self.drafts}
@@ -101,6 +123,9 @@ class _Article:
         return d
 
     def child(self, parent: Draft, label: str) -> Draft:
+        m = _ANNEX_NUM.match(label) if self.annex else None
+        if m:
+            label = f"({m.group(1)})"
         if label in ("—", "–", "-"):
             n = sum(1 for d in self.drafts if d.id.startswith(parent.id + "(indent-")) + 1
             label = f"(indent-{n})"
@@ -134,6 +159,8 @@ def _cons_content(el, d: Draft, art: _Article) -> None:
         d = owner
         if "eli-title" in c or "title-article-norm" in c:
             continue
+        if art.annex and any(k.startswith("title-annex") for k in c):
+            continue
         if (
             ch.tag == "div"
             and "norm" in c
@@ -159,7 +186,7 @@ def _cons_content(el, d: Draft, art: _Article) -> None:
                 None,
             )
             label = col1.text_content().strip() if col1 is not None else ""
-            if _LABEL.match(label):
+            if _is_label(label, art.annex):
                 p = art.child(d, label.strip())
                 if col2 is not None:
                     if _has_structure(col2):
@@ -177,7 +204,7 @@ def _cons_content(el, d: Draft, art: _Article) -> None:
 # -- Official Journal (convex) layout -----------------------------------------------------
 
 
-def _oj_item(table):
+def _oj_item(table, annex: bool = False):
     rows = table.xpath("./tbody/tr|./tr")
     if len(rows) != 1:
         return None
@@ -185,7 +212,7 @@ def _oj_item(table):
     if len(tds) != 2:
         return None
     label = tds[0].text_content().strip()
-    return (label, tds[1]) if _LABEL.match(label) else None
+    return (label, tds[1]) if _is_label(label, annex) else None
 
 
 def _oj_content(el, d: Draft, art: _Article) -> None:
@@ -193,10 +220,10 @@ def _oj_content(el, d: Draft, art: _Article) -> None:
         if not isinstance(ch.tag, str):
             continue
         c = _classes(ch)
-        if "oj-ti-art" in c or "eli-title" in c:
+        if "oj-ti-art" in c or "eli-title" in c or (art.annex and "oj-doc-ti" in c):
             continue
         if ch.tag == "table":
-            item = _oj_item(ch)
+            item = _oj_item(ch, art.annex)
             if item:
                 p = art.child(d, item[0])
                 _oj_content(item[1], p, art)
@@ -210,8 +237,8 @@ def _oj_content(el, d: Draft, art: _Article) -> None:
                 for x in ch:
                     if x is first_p:
                         _append(p, _PARA_NUM.sub("", _clean_text(x), count=1))
-                    elif x.tag == "table" and _oj_item(x):
-                        it = _oj_item(x)
+                    elif x.tag == "table" and _oj_item(x, art.annex):
+                        it = _oj_item(x, art.annex)
                         q = art.child(p, it[0])
                         _oj_content(it[1], q, art)
                     elif isinstance(x.tag, str):
@@ -260,6 +287,34 @@ def parse_articles(doc_html: bytes, celex: str, url: str, consolidated: bool) ->
             celex, art_no, heading, hs, f"{url}#art_{art_no}" if not consolidated else url, kind
         )
         (_cons_content if consolidated else _oj_content)(art_div, art.root, art)
+        drafts.extend(art.drafts)
+    return drafts
+
+
+def parse_annexes(doc_html: bytes, celex: str, url: str, consolidated: bool) -> list[Draft]:
+    """Annexes: ``eurlex:<CELEX>:anxIII``; numbered points ``anxIII(5)``; lettered ``(5)(b)``."""
+    root = lhtml.fromstring(doc_html)
+    drafts: list[Draft] = []
+    for div in root.xpath('//div[starts-with(@id, "anx_")]'):
+        no = re.sub(r"\s+", "", (div.get("id") or "")[4:].replace("\xa0", " "))
+        if not re.fullmatch(r"[IVXLC]+[a-z]?|\d+[a-z]?", no):
+            continue
+        if any((a.get("id") or "").startswith("anx_") for a in div.iterancestors()):
+            continue
+        titles = div.xpath('.//p[contains(@class,"title-annex-2") or contains(@class,"oj-doc-ti")]')
+        subtitle = [_clean_text(t) for t in titles if not re.match(r"^ANNEX\b", _clean_text(t))]
+        heading = subtitle[0] if subtitle else f"Annex {no}"
+        kind = "other" if re.search(r"correlation table", heading, re.I) else "rule"
+        art = _Article(
+            celex,
+            no,
+            heading,
+            [],
+            f"{url}#anx_{no}" if not consolidated else url,
+            kind,
+            annex=True,
+        )
+        (_cons_content if consolidated else _oj_content)(div, art.root, art)
         drafts.extend(art.drafts)
     return drafts
 
@@ -441,22 +496,41 @@ def ingest(doc: str, *, as_of: date | None = None, fetcher) -> tuple[list[dict],
     if as_of is not None:
         versions = [v for v in versions if v.rsplit("-", 1)[1] <= as_of.strftime("%Y%m%d")]
     notes = [f"recitals from {oj.final_url}"]
-    if versions:
-        cons_celex = versions[-1]
-        cons = fetcher.get(CELLAR.format(celex=cons_celex), accept=XHTML, headers=HEADERS)
+    cons, cons_celex = None, None
+    for i, v in enumerate(reversed(versions)):
+        try:
+            cons = fetcher.get(CELLAR.format(celex=v), accept=XHTML, headers=HEADERS)
+        except FetchBlocked:
+            raise
+        except FetchError as exc:
+            if "HTTP 404" not in str(exc):
+                raise
+            notes.append(f"consolidated {v} not served by Cellar (HTTP 404)")
+            continue
+        if i > 0:
+            raise FetchBlocked(
+                f"Cellar does not serve the latest consolidation of {celex} ({versions[-1]}), "
+                f"only the older {v}: check by hand"
+            )
+        cons_celex = v
+        break
+    if cons is not None and cons_celex is not None:
         d = cons_celex.rsplit("-", 1)[1]
         art_as_of = f"{d[:4]}-{d[4:6]}-{d[6:]}"
         art_url = EURLEX_URL.format(celex=cons_celex)
         articles = parse_articles(cons.content, celex, art_url, consolidated=True)
+        articles += parse_annexes(cons.content, celex, art_url, consolidated=True)
         retrieved = max(oj.retrieved_at, cons.retrieved_at)
-        notes.append(f"articles from consolidated {cons_celex} ({cons.final_url})")
+        notes.append(f"articles and annexes from consolidated {cons_celex} ({cons.final_url})")
     else:
         art_as_of = oj_date
-        articles = parse_articles(
-            oj.content, celex, EURLEX_URL.format(celex=celex), consolidated=False
-        )
+        oj_url = EURLEX_URL.format(celex=celex)
+        articles = parse_articles(oj.content, celex, oj_url, consolidated=False)
+        articles += parse_annexes(oj.content, celex, oj_url, consolidated=False)
         retrieved = oj.retrieved_at
-        notes.append("articles from the Official Journal original (no consolidation found)")
+        notes.append(
+            "articles and annexes from the Official Journal original (no consolidation served)"
+        )
     recitals = parse_recitals(oj.content, celex, EURLEX_URL.format(celex=celex), oj_date)
     meta = DocMeta(
         source="eurlex",
@@ -488,15 +562,14 @@ def parse_files(
 ) -> list[dict]:
     """Offline entry point for tests (saved Cellar XHTML)."""
     oj_date = _oj_date(oj_html) or "unknown"
+    url = EURLEX_URL.format(celex=celex)
     if cons_html is not None:
-        articles = parse_articles(
-            cons_html, celex, EURLEX_URL.format(celex=celex), consolidated=True
-        )
+        articles = parse_articles(cons_html, celex, url, consolidated=True)
+        articles += parse_annexes(cons_html, celex, url, consolidated=True)
         as_of = cons_date or oj_date
     else:
-        articles = parse_articles(
-            oj_html, celex, EURLEX_URL.format(celex=celex), consolidated=False
-        )
+        articles = parse_articles(oj_html, celex, url, consolidated=False)
+        articles += parse_annexes(oj_html, celex, url, consolidated=False)
         as_of = oj_date
     recitals = parse_recitals(oj_html, celex, EURLEX_URL.format(celex=celex), oj_date)
     meta = DocMeta(

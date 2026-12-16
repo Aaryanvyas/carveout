@@ -217,9 +217,20 @@ def pack : Pack where
   effect := "The rule is phrased as `unavailable` (the harbour is not available)."
   affects := [``unavailable]
 
+@[observation] def obsShellCure : Observation where
+  id := "us.cfr17.rule144.shell-cure"
+  kind := .carveOut
+  provision := CFR17_230_144.s230_144_i_2
+  sha256 := "74af5002ff43ab1931dce697787ec8ac741892fb02cc6a17ab50072b0be24da2"
+  quote := "Notwithstanding paragraph (i)(1)"
+  interpretation := "(i)(2) restores the rule for a former shell issuer that reports, has filed its reports for 12 months (other than Form 8-K reports) and filed Form 10 information at least one year ago; the sale is then \"subject to the requirements of this section\", which this module applies through its other conditions. All of (i) is the one input `shellIssuerExcluded`; `Lexcore.US.CFR17.Rule144Conditions` encodes (i)(2) as exception `i2Cured` and computes the input from it."
+  effect := "None beyond fact `shellIssuerExcluded`."
+  affects := [``shellIssuerExcluded, ``scope]
+
 def observations : List Observation := [
   obsKleeneForm, obsHoldingMonths, obsHoldingStart, obsReporting, obsNonAffiliate,
-  obsAffiliatesOutOfScope, obsParagraphI, obsVerdictMeaning]
+  obsAffiliatesOutOfScope, obsParagraphI, obsVerdictMeaning,
+  obsShellCure]
 
 /-! ## Provenance theorems -/
 
