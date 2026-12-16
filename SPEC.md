@@ -1,8 +1,7 @@
 # carveout: specification (v0 contract)
 
-carveout is the regulation-accuracy core of the Esploro compliance tools. It grew out of an earlier prototype,
-now [regulog](https://github.com/esploro-group/regulog), which wires compliance checks into agent
-frameworks.
+carveout is the regulation-accuracy core of the Esploro compliance tools. For wiring checks into
+agent frameworks, see [regulog](https://github.com/esploro-group/regulog).
 
 This file is the contract between the core engine, the ingestion pipeline and the Lean exporter.
 Change it deliberately, and update all three when you do.

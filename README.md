@@ -30,8 +30,7 @@ order hits the market, carveout gives a compliance team one of four answers: `co
 
 carveout is the regulation-accuracy core of the Esploro compliance tools. For wiring compliance
 checks into agent frameworks (LangChain, LangGraph, CrewAI, AutoGen, Claude Agent SDK), see
-[regulog](https://github.com/esploro-group/regulog). carveout grew out of an earlier prototype, which is now
-regulog.
+[regulog](https://github.com/esploro-group/regulog).
 
 ![carveout check on an EU crypto marketing communication. The verdict is VIOLATION: rule eu.mica.art7.1d.white_paper_not_stated_published fires and cites MiCA Art 7(1) and 7(1)(d) (eurlex:32023R1114:art7(1)(d)), with the decision id, and the command exits with code 3](docs/assets/screenshots/check-violation.png)
 
