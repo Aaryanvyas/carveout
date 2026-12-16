@@ -219,6 +219,8 @@ def input : Input :=
 /-- The pack as checked (`require_approved` = {"pack default" if require_approved is None else require_approved}). -/
 def pk : Pack := {pk}
 
+-- Large packs (e.g. uk-financial-promotion's FPO exemptions) unfold past the default depth.
+set_option maxRecDepth 100000 in
 theorem certified :
     {stmt} := by
   first
