@@ -32,17 +32,72 @@ carveout is the regulation-accuracy core of the Esploro compliance tools. For wi
 checks into agent frameworks (LangChain, LangGraph, CrewAI, AutoGen, Claude Agent SDK), see
 [regulog](https://github.com/esploro-group/regulog).
 
-![carveout check on an EU crypto marketing communication. The verdict is VIOLATION: rule eu.mica.art7.1d.white_paper_not_stated_published fires and cites MiCA Art 7(1) and 7(1)(d) (eurlex:32023R1114:art7(1)(d)), with the decision id, and the command exits with code 3](docs/assets/screenshots/check-violation.png)
+<a id="quickstart"></a>
 
-<sub>A real run on <code>examples/eu-mica-promotion.yaml</code>: an EU offer of a crypto-asset whose
-marketing communication doesn't say that the white paper is published or give the offeror's
-contacts. Both runs use <code>--no-require-approved</code> so the draft rules can decide; without it
-they escalate.</sub>
+## Try it in a minute
 
-![The same check after the fact promo.states_white_paper_published_with_contacts is deleted from the facts file. The verdict is ESCALATE, not COMPLIANT: the same rule and MiCA Art 7(1)(d) citation are listed with "unknown facts: promo.states_white_paper_published_with_contacts", and the command exits with code 4](docs/assets/screenshots/check-escalate.png)
+With [uv](https://docs.astral.sh/uv/) installed, no clone and no setup:
 
-<sub>Fail closed: remove one fact and the answer becomes <code>escalate</code>, never
-<code>compliant</code>.</sub>
+```sh
+uvx --from git+https://github.com/esploro-group/carveout carveout demo
+```
+
+`carveout demo` runs every verdict on bundled UK, EU and US packs, offline, in a few seconds,
+then shows what to try next. From a clone:
+
+```sh
+git clone https://github.com/esploro-group/carveout.git && cd carveout
+uv sync
+uv run carveout demo       # the tour
+uv run carveout ui         # the same tour, and every pack, in a local web UI
+uv run carveout guide      # commands, verdicts, exit codes and JSON, for people and agents
+```
+
+![carveout demo in a terminal. Step 1: an unauthorised UK crypto promotion is a VIOLATION of FSMA 2000 s21, citing legislation-uk:ukpga/2000/8/section/21(1) with its verbatim text and sha256. Step 2: with one fact removed, the same promotion is ESCALATE, listing the unknown FPO art 73ZA facts. Step 3: a marked carve-out escalates. Step 4: COMPLIANT when the firm is authorised](docs/assets/screenshots/demo.png)
+
+## What carveout can do
+
+Every picture below is a real run of this repository; `scripts/screenshots/generate.py`
+regenerates them.
+
+**One verdict, with the exact provision behind it.** An unauthorised firm emails UK retail
+investors a crypto promotion: `violation` of FSMA 2000 s21(1), cited against the verbatim
+legislation.gov.uk text, each provision pinned by the sha256 of its text. The decision gets a
+`decision_id` (the sha256 of the canonical record), so the same facts on the same pack always
+give the same id, and the Lean 4 kernel can check the decision.
+
+![The web UI showing tour step 1: VIOLATION (exit code 3) for uk-financial-promotion with its decision id; the finding uk.fsma.s21.financial_promotion_restriction; a strong-Kleene trace (applies YES AND violated YES AND NOT exception NO = fires YES); the cited provisions from legislation.gov.uk with verbatim text, sha256 and source links; and "Certify with Lean: certificate PASSED" with the certificate's sha256](docs/assets/screenshots/ui-violation-certify.png)
+
+**Escalation instead of a false "compliant".** Remove one fact and the answer is `escalate`,
+naming the facts a human must supply. Strong Kleene logic, no defaults: YES AND UNKNOWN is
+UNKNOWN.
+
+![The same promotion with fpo.a73za.by_registered_person removed: ESCALATE (exit code 4), "Why it escalated" lists the five unknown FPO art 73ZA facts, and the decision id differs](docs/assets/screenshots/ui-escalate-unknown.png)
+
+**Every carve-out handled or escalated.** Regulation is full of "unless" and "does not apply
+if". The ingester flags each one, and lint L1 fails until every rule that cites the provision
+encodes it, marks it (known, not encoded yet, so it escalates) or excludes it with a reason.
+
+![Rule detail for uk.fsma.s21.financial_promotion_restriction: 608 carve-out markers in the cited text (183 encoded, 340 marked, 85 excluded, all handled, so L1 passes), and each cited provision with its verbatim text, the highlighted marker ("But subsection (1) does not apply if") and the exception that handles it](docs/assets/screenshots/ui-rule.png)
+
+![Tour step 3: the firm relies on an FPO exemption that the pack marks but does not encode yet, so the verdict is ESCALATE and the marked carve-outs (fpo-art-20-journalists and others) are listed for a human to check](docs/assets/screenshots/ui-escalate-marked.png)
+
+**Packs that ask other packs.** `uk-crypto-promotions` asks `uk-financial-promotion` for its
+s21 verdict on the same facts; the decision record carries the delegated decision and its id.
+
+![Tour step 7: uk-crypto-promotions gives VIOLATION because the delegated uk-financial-promotion decision is violation (FPO art 73ZA(2): the exchange is in breach of an FCA s137S direction)](docs/assets/screenshots/ui-delegation.png)
+
+**Coverage you can audit.** Rules by status, every exception with its reason, carve-out
+markers handled and unhandled, scenarios and lint, for each of the 11 packs.
+
+![Coverage tab for eu-mica-crypto: 38 draft rules, exceptions encoded, marked and excluded with reasons, every marker handled, scenarios passing and lint clean](docs/assets/screenshots/ui-coverage.png)
+
+![The packs page: 11 packs across UK FSMA/FCA, EU MiCA and US SEC rules, with their sources (legislation.gov.uk, EUR-Lex, eCFR), rule and scenario counts, and delegation badges](docs/assets/screenshots/ui-packs.png)
+
+**The same data for agents.** The read-only MCP server exposes `check_action`, `explain_rule`,
+`list_packs` and `lint_pack`; the UI shows the real tool list and a real call.
+
+![The MCP page: setup commands, the four tools with their read-only, idempotent, closed-world annotations and input schemas, and a real check_action call with its result](docs/assets/screenshots/ui-mcp.png)
 
 ## What a compliance team gets
 
@@ -124,14 +179,65 @@ period is unknown (`holding.full_months_elapsed: null`), the verdict is `ESCALAT
 `--no-require-approved`, the default, all three cases escalate, because no rule in the pack has
 been approved.
 
+## Use it from a coding agent
+
+Point your agent at [AGENTS.md](AGENTS.md), or let it run `carveout guide --json`, which prints
+the stable usage contract: commands, verdict meanings, exit codes, the facts format and a JSON
+example. Every data command takes `--json`; with `--json`, errors are
+`{"error": {"type": ..., "message": ...}}` on stdout.
+
+| verdict | exit code | meaning |
+|---|---:|---|
+| `compliant` | 0 | every applicable rule is definitely not breached: the only pass |
+| `violation` | 3 | at least one rule definitely fires; findings cite the provisions |
+| `escalate` | 4 | something is unknown, marked or unapproved: ask a human |
+| `not_applicable` | 5 | the pack's scope is not met; not compliant |
+
+Exit code 1 is a pack or input error, 2 a usage error. To give an agent the MCP server:
+
+```sh
+claude mcp add carveout -- uvx --from git+https://github.com/esploro-group/carveout carveout mcp
+```
+
+The tools are `check_action(pack, facts, require_approved=True)`, `explain_rule(pack, rule_id)`,
+`list_packs()` and `lint_pack(pack)`, all read-only, idempotent and closed-world. `pack` is a bare
+pack id; the server rejects paths and keeps its own paths out of results and errors.
+
+Facts are a YAML or JSON mapping, flat (`promo.targets_gb: true`) or nested
+(`promo: {targets_gb: true}`); `null` or a missing fact means unknown. Each pack declares its
+facts in `packs/<id>/pack.yaml`, its scenarios are worked examples, and
+`carveout demo --show-facts` prints a complete facts file. A `carveout facts <pack>` template
+command is coming ([#1](https://github.com/esploro-group/carveout/issues/1)).
+
+## Integrations
+
+<!-- Integrations table: see docs/integrations.md (in progress). -->
+
+## Web UI
+
+```sh
+uv run carveout ui                      # in a clone, after `uv sync`
+uvx --from 'carveout[ui] @ git+https://github.com/esploro-group/carveout' carveout ui
+```
+
+It serves a local UI on <http://127.0.0.1:8765/> and opens your browser: the guided tour, all 11
+packs with their rules, the verbatim cited text, the carve-out markers and how each is handled,
+coverage and lint, a check page that takes YAML or JSON facts and explains the verdict rule by
+rule, Lean certification of any result when Lean is installed, and the MCP view. It is read-only
+apart from running checks and certificates, binds to 127.0.0.1, accepts pack ids only, and needs
+no Node: the Vue front end is prebuilt into the package (source in `ui/`).
+
+![The tour page of the web UI: the four verdicts and their exit codes, then a card per tour step (violation, escalate on an unknown fact, escalate on a marked carve-out, compliant, the default approval gate, not applicable, delegation, MiCA, Rule 144), under a "Draft rules, no legal review" banner](docs/assets/screenshots/ui-tour.png)
+
 ## Install
 
-carveout is not on PyPI yet. Install it from a clone with [uv](https://docs.astral.sh/uv/):
+carveout is not on PyPI yet. Run it with `uvx` as above, or install it from a clone with
+[uv](https://docs.astral.sh/uv/):
 
 ```sh
 git clone https://github.com/esploro-group/carveout.git
 cd carveout
-uv sync --all-extras        # the `ingest` extra adds httpx and lxml
+uv sync --all-extras        # extras: `ingest` (httpx, lxml) and `ui` (starlette, uvicorn)
 uv run carveout packs       # list the bundled packs
 ```
 
@@ -139,26 +245,31 @@ uv run carveout packs       # list the bundled packs
 [elan](https://github.com/leanprover/elan); it fetches the pinned toolchain
 (`leanprover/lean4:v4.36.0`) on first use.
 
-## Quickstart
+## CLI
 
 ```sh
+uv run carveout demo                                  # guided tour (--json, --show-facts)
+uv run carveout guide                                 # usage for people and agents (--json)
 uv run carveout packs                                 # list packs
 uv run carveout lint us-rule-144                      # L1-L6, blocking in CI (L6 warns only)
 uv run carveout report us-rule-144                    # coverage: rule/exception status, markers
 uv run carveout explain us-rule-144 us.144.d.holding_period
 uv run carveout check us-rule-144 --facts examples/rule-144-resale.yaml [--no-require-approved] [--json]
 uv run carveout certify us-rule-144 --facts examples/rule-144-resale.yaml   # needs Lean 4
+uv run carveout ui                                    # local web UI
 uv run carveout mcp                                   # read-only MCP server on stdio
 ```
 
-`carveout check` exit codes: 0 compliant, 3 violation, 4 escalate, 5 not_applicable, 1 pack or
-input error, 2 usage error. Only `compliant` exits 0, so a script can't mistake any other answer
-for a pass. Facts are a YAML or JSON mapping, flat (`promo.targets_gb: true`) or nested
-(`promo: {targets_gb: true}`). Undeclared names and ill-typed values are rejected.
+Only `compliant` exits 0, so a script can't mistake any other answer for a pass.
+Undeclared fact names and ill-typed values are rejected.
 
-The MCP server exposes `check_action(pack, facts, require_approved=True)`,
-`explain_rule(pack, rule_id)`, `list_packs()` and `lint_pack(pack)`, all annotated read-only,
-non-destructive, idempotent and closed-world.
+![carveout check on an EU crypto marketing communication. The verdict is VIOLATION: rule eu.mica.art7.1d.white_paper_not_stated_published fires and cites MiCA Art 7(1) and 7(1)(d) (eurlex:32023R1114:art7(1)(d)), with the decision id, and the command exits with code 3](docs/assets/screenshots/check-violation.png)
+
+![The same check after the fact promo.states_white_paper_published_with_contacts is deleted from the facts file. The verdict is ESCALATE, not COMPLIANT: the same rule and MiCA Art 7(1)(d) citation are listed with "unknown facts: promo.states_white_paper_published_with_contacts", and the command exits with code 4](docs/assets/screenshots/check-escalate.png)
+
+<sub>The CLI on <code>examples/eu-mica-promotion.yaml</code>, with <code>--no-require-approved</code>
+so the draft rules can decide; remove one fact and the answer becomes <code>escalate</code>, never
+<code>compliant</code>.</sub>
 
 ## How it works
 
@@ -250,6 +361,11 @@ src/carveout/provenance.py   text hashes, pack digest, decision ids
 src/carveout/corpus.py       corpus JSONL and provision lookup
 src/carveout/cli.py          typer CLI
 src/carveout/mcp_server.py   MCP server (official MCP Python SDK)
+src/carveout/safety.py       pack-id-only resolution and path redaction for the servers
+src/carveout/demo.py         carveout demo; tour.py holds the steps, data/ their facts
+src/carveout/guide.py        carveout guide
+src/carveout/ui/             web UI server (Starlette) and the prebuilt front end (static/)
+ui/                          web UI front end source (Vue 3, TypeScript, Tailwind, Vite)
 src/carveout/ingest/         source connectors, segmenter, carve-out marker detector
 src/carveout/lean/           Lean 4 exporter, certificates, reference evaluator, differential tests
 packs/                       rule packs
@@ -261,7 +377,9 @@ tests/fixtures/corpus/       paraphrase corpus (regenerate: uv run python tests/
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for setup, tests and how to add a rule or a pack.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for setup, tests and how to add a rule or a pack, and
+[AGENTS.md](AGENTS.md) if you work with a coding agent. Good first issues are labelled
+[`good first issue`](https://github.com/esploro-group/carveout/labels/good%20first%20issue).
 Corrections that cite the provision text are especially welcome. Please follow the
 [Code of Conduct](CODE_OF_CONDUCT.md), and report vulnerabilities as described in
 [SECURITY.md](SECURITY.md).

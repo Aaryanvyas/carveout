@@ -24,3 +24,21 @@ First public version.
   `us-rule-144`, `us-market-access` and `us-sec-offerings`.
 - `carveout` CLI (`packs`, `lint`, `report`, `explain`, `check`, `ingest`, `export-lean`,
   `certify`, `mcp`) and a read-only MCP server.
+- `carveout demo`: a guided tour of every verdict on bundled UK, EU and US packs, offline, with
+  the cited verbatim text, decision ids, delegation and, if Lean is installed, a certificate.
+- `carveout guide` (`--json`): stable usage for people and coding agents. Bare `carveout` prints
+  an overview; `carveout --version`.
+- `--json` errors: `{"error": {"type", "message"}}` on stdout. `carveout packs --json` lists
+  title, version, rules, scenarios and delegates.
+- `carveout ui` (extra `ui`): a local web UI (Vue 3 + Tailwind, prebuilt) over a small JSON API:
+  the tour, every pack's rules with verbatim cited text and carve-out handling, checks with a
+  strong-Kleene trace, coverage and lint, Lean certification jobs and the MCP view.
+- The wheel bundles the packs and the corpus, so `uvx --from git+...` works without a clone.
+- AGENTS.md and llms.txt.
+
+### Fixed
+
+- The MCP tools accept only bare pack ids and keep server paths out of results and errors
+  (part of #28).
+- Lean certificates for large packs (`uk-financial-promotion`) no longer hit the default
+  `maxRecDepth`.

@@ -1,0 +1,23 @@
+# carveout
+
+> Check a proposed financial action against the exact text of the regulation. carveout returns one verdict (compliant, violation, escalate or not_applicable), cites the provision behind every finding, pinned by the sha256 of its verbatim text (eCFR, EUR-Lex, legislation.gov.uk), escalates instead of guessing when a fact is unknown, and can have the Lean 4 kernel check a decision. Draft rules, no legal review: do not rely on any verdict for a real decision.
+
+Try it with no setup: `uvx --from git+https://github.com/esploro-group/carveout carveout demo`. For the stable usage contract, run `carveout guide --json`. Exit codes for `carveout check`: 0 compliant, 3 violation, 4 escalate, 5 not_applicable, 1 error, 2 usage. Only 0 is a pass.
+
+## Docs
+
+- [README](https://github.com/esploro-group/carveout/blob/main/README.md): what it does, quickstart, web UI, worked examples
+- [AGENTS.md](https://github.com/esploro-group/carveout/blob/main/AGENTS.md): using the CLI and MCP server from a coding agent, and contributing
+- [SPEC.md](https://github.com/esploro-group/carveout/blob/main/SPEC.md): the contract: corpus format, rule pack grammar, fail-closed semantics, delegation
+- [CONTRIBUTING.md](https://github.com/esploro-group/carveout/blob/main/CONTRIBUTING.md): setup, tests, adding rules and packs
+
+## Interfaces
+
+- CLI: `carveout demo | guide | packs | check | explain | report | lint | certify | export-lean | ingest | ui | mcp`; every data command takes `--json`
+- MCP server (stdio, read-only): `carveout mcp`; tools check_action, explain_rule, list_packs, lint_pack; `pack` is a bare pack id
+- Web UI: `carveout ui` (extra `ui`), local only on 127.0.0.1
+
+## Optional
+
+- [Rule packs](https://github.com/esploro-group/carveout/tree/main/packs): UK FSMA s21 and FCA crypto promotions, EU MiCA Titles II, V and VI, US Reg D, Rule 144, Reg BI, 15c3-5, the Marketing Rule
+- [Good first issues](https://github.com/esploro-group/carveout/labels/good%20first%20issue)

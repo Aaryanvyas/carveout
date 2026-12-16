@@ -1,6 +1,6 @@
-"""Regenerate the README screenshots in docs/assets/screenshots/ from real CLI runs.
+"""Regenerate the README screenshots in docs/assets/screenshots/ from real CLI and web UI runs.
 
-Each shot runs real shell commands against this checkout. The terminal frame shows exactly the
+Terminal shots run real shell commands against this checkout. The terminal frame shows exactly the
 command and the text it printed. The CLI prints plain text; this script adds colour only
 (verdicts, finding tags, provision ids) and never edits the output.
 
@@ -8,7 +8,13 @@ Needs: `uv sync`, headless Chromium (`CHROMIUM`, default /snap/bin/chromium) and
 certify shot, Lean 4 via elan (`lake` on PATH or in ~/.elan/bin). Pillow crops and compresses
 the PNGs and is not a project dependency:
 
-    uv run --with pillow python scripts/screenshots/generate.py
+    uv run --with pillow python scripts/screenshots/generate.py            # everything
+    uv run --with pillow python scripts/screenshots/generate.py ui-tour.png  # one shot
+
+Web UI shots (ui-*.png) start `carveout ui --no-browser` on a free local port and screenshot its
+pages with headless Chromium. Every page shows real results from the running server (the
+certify shot runs the real Lean certificate, so it needs Lean too). Each PNG is quantised and
+kept under 300 KB.
 
 The working files go to scripts/screenshots/.build/, which is git-ignored. It sits inside the
 repository because the Chromium snap can only read files under $HOME.
@@ -39,6 +45,11 @@ GOLD = "#b79b52"
 # (file name, window title, shell commands). Commands run in BUILD with the project's venv first
 # on PATH, so `carveout` is this checkout's CLI.
 SHOTS = [
+    (
+        "demo.png",
+        "carveout demo: every verdict on bundled packs, offline",
+        ["carveout demo --no-certify | sed -n '1,58p'"],
+    ),
     (
         "check-violation.png",
         "carveout check: EU crypto marketing communication (MiCA Art 7)",
@@ -177,7 +188,103 @@ def render(html_path: Path, png_path: Path, lines: int) -> None:
                 min(box[3] + pad, img.height),
             )
         )
-    img.save(png_path, optimize=True)
+    save_small(img, png_path)
+
+
+# (file name, UI deep link, window height, crop height or None, virtual-time budget in ms)
+UI_SHOTS = [
+    ("ui-tour.png", "#/tour", 900, None, 8000),
+    ("ui-violation-certify.png", "#/tour/violation?certify=1", 3000, None, 40000),
+    ("ui-escalate-unknown.png", "#/tour/escalate-unknown", 1500, 1500, 10000),
+    ("ui-escalate-marked.png", "#/tour/escalate-marked", 1400, 1400, 10000),
+    ("ui-delegation.png", "#/tour/delegation", 1500, 1500, 10000),
+    (
+        "ui-rule.png",
+        "#/packs/uk-financial-promotion/rules/uk.fsma.s21.financial_promotion_restriction",
+        1800,
+        1800,
+        15000,
+    ),
+    ("ui-coverage.png", "#/packs/eu-mica-crypto/coverage", 1500, None, 15000),
+    ("ui-packs.png", "#/packs", 1100, None, 10000),
+    ("ui-mcp.png", "#/mcp", 1400, 1400, 10000),
+]
+MAX_BYTES = 300 * 1024
+
+
+def free_port() -> int:
+    import socket
+
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        return s.getsockname()[1]
+
+
+def trim_bottom(img: Image.Image) -> Image.Image:
+    """Drop the empty page background below the last content row."""
+    bg = img.getpixel((img.width - 2, img.height - 2))
+    box = ImageChops.difference(img, Image.new("RGB", img.size, bg)).getbbox()
+    return img.crop((0, 0, img.width, min(img.height, box[3] + 24))) if box else img
+
+
+def save_small(img: Image.Image, path: Path) -> None:
+    for colours in (256, 128, 64):
+        img.quantize(colors=colours, method=Image.Quantize.MEDIANCUT).save(path, optimize=True)
+        if path.stat().st_size <= MAX_BYTES:
+            return
+    sys.exit(f"{path.name} is still over {MAX_BYTES // 1024} KB")
+
+
+def ui_shots(only: set[str]) -> None:
+    import time
+    import urllib.request
+
+    todo = [s for s in UI_SHOTS if not only or s[0] in only]
+    if not todo:
+        return
+    port = free_port()
+    env = dict(os.environ)
+    env["PATH"] = os.pathsep.join([str(ROOT / ".venv" / "bin"), env["PATH"]])
+    server = subprocess.Popen(
+        ["carveout", "ui", "--no-browser", "--port", str(port)],
+        cwd=ROOT,
+        env=env,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    )
+    base = f"http://127.0.0.1:{port}/"
+    try:
+        for _ in range(100):
+            try:
+                urllib.request.urlopen(base + "api/meta", timeout=2)
+                break
+            except OSError:
+                time.sleep(0.2)
+        for name, link, height, crop, budget in todo:
+            raw = BUILD / name
+            subprocess.run(
+                [
+                    CHROMIUM,
+                    "--headless",
+                    "--disable-gpu",
+                    "--hide-scrollbars",
+                    f"--virtual-time-budget={budget}",
+                    f"--window-size=1280,{height}",
+                    f"--screenshot={raw}",
+                    base + link,
+                ],
+                check=True,
+                capture_output=True,
+            )
+            img = Image.open(raw).convert("RGB")
+            img = img.crop((0, 0, img.width, crop)) if crop else trim_bottom(img)
+            save_small(img, OUT / name)
+            print(
+                f"wrote {(OUT / name).relative_to(ROOT)} ({(OUT / name).stat().st_size // 1024} KB)"
+            )
+    finally:
+        server.terminate()
+        server.wait(timeout=10)
 
 
 def main() -> None:
@@ -196,6 +303,7 @@ def main() -> None:
         lines = sum(max(1, -(-len(line) // 130)) for line in text.splitlines())
         render(html_path, OUT / name, lines)
         print(f"wrote {(OUT / name).relative_to(ROOT)} ({(OUT / name).stat().st_size // 1024} KB)")
+    ui_shots(only)
 
 
 if __name__ == "__main__":

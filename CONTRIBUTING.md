@@ -30,6 +30,25 @@ The Lean tests (`tests/lean`) need Lean 4 and skip when `lake` is not on `PATH` 
 is pinned in `src/carveout/lean/templates/lean-toolchain` and elan fetches it on first use. CI
 runs them in a separate job.
 
+## Web UI
+
+The UI server is Python (`src/carveout/ui/`: a Starlette app and a small JSON API). The front end
+is Vue 3 + TypeScript + Tailwind in `ui/`, built with Vite into `src/carveout/ui/static/`. The
+build is committed, so `carveout ui` never needs Node. To work on the front end you need Node 22
+or later:
+
+```sh
+uv run carveout ui --no-browser   # API server on 127.0.0.1:8765
+cd ui && npm ci && npm run dev    # Vite dev server with hot reload; proxies /api to :8765
+npm run typecheck                 # vue-tsc
+npm run build                     # writes src/carveout/ui/static/; commit it with your change
+```
+
+CI rebuilds the front end and fails if the committed build is out of date. API tests are in
+`tests/test_ui.py`.
+
+Coding agents: see [AGENTS.md](AGENTS.md).
+
 ## Adding or changing a rule
 
 Read [SPEC.md](SPEC.md) first: it is the contract between the engine, the ingester and the Lean
