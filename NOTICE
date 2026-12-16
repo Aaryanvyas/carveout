@@ -1,0 +1,7 @@
+carveout
+Copyright 2026 Esploro Group
+
+Licensed under the Apache License, Version 2.0. See LICENSE.
+
+vendor/lexcore/ is a snapshot of lexcore (https://github.com/esploro-group/lexcore). It keeps its
+own NOTICE (vendor/lexcore/NOTICE), which records the licences of its corpus texts.

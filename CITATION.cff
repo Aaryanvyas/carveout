@@ -3,7 +3,9 @@ message: "If you use carveout in research, please cite it as below."
 title: "carveout: fail-closed regulation checks with Lean 4 certificates"
 type: software
 authors:
-  - name: "The carveout contributors"
+  - name: "Esploro Group"
+    email: "contact@esploro.group"
+    website: "https://www.esploro.group"
 repository-code: "https://github.com/esploro-group/carveout"
 license: Apache-2.0
 version: 0.1.0
