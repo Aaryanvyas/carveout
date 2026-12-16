@@ -71,7 +71,7 @@ not build, and so neither does any certificate of that pack.
 | pack | lexcore module | what is proved |
 |---|---|---|
 | `us-rule-144` | `Lexcore.US.CFR17.Rule144Conditions` (and through it `Lexcore.US.CFR17.Rule144`) | `decision_eq`: for every input, the ungated pack makes lexcore's decision: the same verdict, the same findings in the same order, and the same rule ids. `harbour_implies_b1` and `harbour_implies_b1_gated`: a pass for a non-affiliate is a pass in lexcore's (b)(1) model. `b1_harbour_clears`: lexcore's (b)(1) harbour clears the pack's (c), (d) and (i) rules. |
-| `uk-financial-promotion` | `Lexcore.UK.FSMA.S21` | `fires_eq` and `agrees`: in scope, the pack's s21 rule and lexcore's give the same three-valued result. The pack's FPO exemptions are lexcore's s21(5) Treasury-order input. `lexcore_exempt_implies_pack_exempt`, `pack_pass_implies_lexcore_compliant`, `pack_pass_has_known_basis` (lexcore's fail-closed theorem carried over to the pack), and `lexcore_violation_implies_pack_violation`. |
+| `uk-financial-promotion` | `Lexcore.UK.FPO.Investors` (FPO 2005 arts 48, 50 and 50A on top of `Lexcore.UK.FSMA.S21`) | `agrees`: in scope, the ungated pack gives the verdict of lexcore's combined s21 and FPO model. The pack's art 48, 50 and 50A facts feed lexcore's FPO facts 10-25 (`toFpo`); every other FPO exemption of the pack is lexcore's s21(5) Treasury-order input, fact 9. `art48_value`, `art50_value`, `art50A_value`: each article's exception is lexcore's. `fires_eq_fpo` and `fires_fpo` (lexcore's FPO rule on `toFpo` is its s21 rule on `toS21`), `fires_eq` and `agrees_s21` (against the s21 model alone, all FPO exemptions as fact 9), `lexcore_fpo_eq_s21`. `lexcore_exempt_implies_pack_exempt`, `fpo_exempt_implies_pack_exempt`, `pack_pass_implies_lexcore_compliant`, `pack_pass_has_known_basis` and `pack_pass_has_fpo_known_basis` (lexcore's fail-closed theorems carried over to the pack), and `lexcore_violation_implies_pack_violation`. |
 
 `uk-crypto-promotions` delegates s21 to `uk-financial-promotion`, so its sub-certificate carries
 the lexcore clause too.
@@ -88,7 +88,7 @@ drop out of the comparison.
    modules inside carveout.
 2. Write `packs/<id>/lean/LexcoreBridge.lean` to the contract above. The two existing bridges show
    the two patterns. One is an identity (Rule 144). The other is a fact translation with a Kleene
-   identity (s21).
+   identity (s21 with the FPO articles).
 3. Add the pack to `BRIDGED` in `tests/lean/test_lexcore_bridge.py`.
 
 ## Bumping the vendored lexcore

@@ -94,3 +94,33 @@ All facts are namespaced (`comm.*`, `communicator.*`, `approval.*`, `fpo.aNN.*`,
 thresholds: GBP 500,000 = 50,000,000; 5 million = 500,000,000; 10 million = 1,000,000,000).
 Twelve-month tests use whole calendar months elapsed (`< 12`), which matches "within the period
 of twelve months ending with the day on which the communication is made".
+
+## Proved equal to lexcore (`lean/LexcoreBridge.lean`)
+
+lexcore formalises s21 in `Lexcore.UK.FSMA.S21` and FPO arts 48, 50 and 50A in
+`Lexcore.UK.FPO.Investors`. The bridge translates this pack's facts into lexcore's and proves, in
+Lean, that in scope the pack without the approval gate gives the verdict of lexcore's combined
+model (`agrees`). Every certificate of this pack proves lexcore's verdict on its input too
+(`lexcore_agrees`). See [docs/lexcore.md](../../docs/lexcore.md).
+
+How the articles feed lexcore's FPO facts 10-25:
+
+| lexcore fact | from this pack |
+|---|---|
+| 10 non-real time or solicited (48(1)(a)) | `comm.form` is `non_real_time` or `solicited_real_time` |
+| 11 believed high net worth (48(1)(b)) | `fpo.a48.statement_complies_sch5_part1`, `statement_indicates_hnw`, `statement_months_since_signed < 12` |
+| 12 only para (8) investments | `fpo.para8_investments_only` and not `comm.relates_to_qualifying_cryptoasset` |
+| 13-15 warning accompanies / impracticable / oral warning | `fpo.warning.accompanies_communication`, `not_reasonably_practicable`, `oral_warning_at_start` |
+| 16 written warning within two business days | `fpo.warning.business_days_to_written_warning <= 2` |
+| 17, 23, 25 indications | `fpo.a48.indications_present`, `fpo.a50.indications_present`, `fpo.a50a.indications_present` |
+| 18, 19 certificate held, current | `fpo.a50.certificate_by_authorised_person`, `fpo.a50.certificate_current` |
+| 20 art 50 statement signed | `fpo.a50.statement_signed_in_prescribed_terms`, `statement_months_since_signed < 12` |
+| 21 invites dealing with the certifier | `fpo.a50.invites_engagement_with_certifier` |
+| 22 only the certified description | `fpo.a50.relates_only_to_certified_description` |
+| 24 believed self-certified (50A(3)(a)) | `fpo.a50a.statement_complies_sch5_part2`, `statement_indicates_sophisticated`, `statement_months_since_signed < 12` |
+
+lexcore's belief facts (11, 24) are fed from the signed-statement tests. The belief-only limbs of
+48(1)(b) and 50A(3)(a) stay `marked` here and escalate. Every other FPO exemption of this pack,
+whether encoded, marked or excluded, is lexcore's s21(5) input (fact 9). So each article is
+counted once. `art48_value`, `art50_value` and `art50A_value` prove that each article's exception
+here is lexcore's. If either side changes so that they disagree, the bridge stops building.

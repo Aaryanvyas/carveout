@@ -436,7 +436,8 @@ directly; moving to a pinned dependency is
 records the source commit, and `vendor/lexcore/CHECKSUMS` covers every file (a test and a CI step
 check it). Exported Lean projects import `Lexcore.Core`. The `us-rule-144` and
 `uk-financial-promotion` projects also import lexcore's formalisations
-(`Lexcore.US.CFR17.Rule144Conditions`, `Lexcore.UK.FSMA.S21`). They prove the pack agrees with
+(`Lexcore.US.CFR17.Rule144Conditions`, and `Lexcore.UK.FSMA.S21` with
+`Lexcore.UK.FPO.Investors`). They prove the pack agrees with
 them, and every certificate of those packs proves lexcore's verdict too. See
 [docs/lexcore.md](docs/lexcore.md).
 

@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[2]
 PACKS = ROOT / "packs"
 BRIDGED = {
     "us-rule-144": "Lexcore.US.CFR17.Rule144Conditions",
-    "uk-financial-promotion": "Lexcore.UK.FSMA.S21",
+    "uk-financial-promotion": "Lexcore.UK.FPO.Investors",
 }
 STD_AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
 

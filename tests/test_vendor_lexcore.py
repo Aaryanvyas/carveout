@@ -46,7 +46,12 @@ def test_no_shipped_pack_reads_tests():
 
 
 def test_vendored_lean_library_has_the_bridged_formalisations():
-    for module in ("US/CFR17/Rule144Conditions", "US/CFR17/Rule144", "UK/FSMA/S21"):
+    for module in (
+        "US/CFR17/Rule144Conditions",
+        "US/CFR17/Rule144",
+        "UK/FSMA/S21",
+        "UK/FPO/Investors",
+    ):
         assert (VENDOR / "Lexcore" / f"{module}.lean").is_file()
 
 
