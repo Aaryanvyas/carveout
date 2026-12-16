@@ -426,8 +426,10 @@ tests/fixtures/corpus/       paraphrase corpus (regenerate: uv run python tests/
 
 The verbatim regulation corpus, the Python code that fetches, parses and verifies it, and the Lean
 semantics with its generic proofs (`Lexcore.Core`, `Lexcore.Theorems`, `Lexcore.Lits`) come from
-lexcore, a separate library of pinned regulation. lexcore is not public yet. Until it is, carveout
-vendors a snapshot of it in `vendor/lexcore/`. `vendor/lexcore/LEXCORE_COMMIT` records the source
+[lexcore](https://github.com/esploro-group/lexcore), a separate library of pinned regulation.
+carveout vendors a checksummed snapshot of it in `vendor/lexcore/` rather than depending on it
+directly; moving to a pinned dependency is
+[lexcore#11](https://github.com/esploro-group/lexcore/issues/11). `vendor/lexcore/LEXCORE_COMMIT` records the source
 commit, and `vendor/lexcore/CHECKSUMS` covers every file (a test checks it). Exported Lean projects
 import `Lexcore.Core`. Do not edit `vendor/lexcore/` by hand: maintainers change lexcore and then
 run `uv run python scripts/sync_lexcore.py --from <lexcore checkout>`.

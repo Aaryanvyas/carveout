@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use carveout in research, please cite it as below."
+title: "carveout: fail-closed regulation checks with Lean 4 certificates"
+type: software
+authors:
+  - name: "The carveout contributors"
+repository-code: "https://github.com/esploro-group/carveout"
+license: Apache-2.0
+version: 0.1.0
+keywords:
+  - rules as code
+  - regulatory compliance
+  - Lean 4
+  - formal verification
+  - financial regulation
+abstract: >-
+  Rule packs that check a financial action against verbatim, hash-pinned
+  regulation text. Verdicts use strong Kleene three-valued logic with no
+  defaults, every carve-out in a cited provision is encoded, marked or
+  excluded, and the Lean 4 kernel can check each decision.

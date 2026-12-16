@@ -3,6 +3,15 @@
 Thanks for helping. Bug reports, corrections to how a rule reads the regulation, new rules and
 new packs are all welcome. Corrections that cite the provision text are especially valuable.
 
+## Finding and claiming work
+
+- Open work is on the [Esploro roadmap board](https://github.com/orgs/esploro-group/projects/1).
+  Issues labelled `good first issue` are small, name the files to touch and say what "done" means.
+  `domain-review` issues need regulatory knowledge rather than code.
+- To claim an issue, comment on it. If there has been no activity for two weeks, someone else may
+  pick it up.
+- Questions are welcome in the [Esploro Discussions](https://github.com/orgs/esploro-group/discussions).
+
 ## Development setup
 
 You need [uv](https://docs.astral.sh/uv/). It installs a suitable Python (3.10 or later) for you.

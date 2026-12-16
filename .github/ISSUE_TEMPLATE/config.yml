@@ -3,3 +3,9 @@ contact_links:
   - name: Report a security vulnerability
     url: https://github.com/esploro-group/carveout/security/advisories/new
     about: Please report vulnerabilities privately, not in a public issue.
+  - name: Question or help using carveout
+    url: https://github.com/orgs/esploro-group/discussions
+    about: Ask in the Esploro Discussions (Q&A).
+  - name: Want to contribute? Start here
+    url: https://github.com/orgs/esploro-group/projects/1
+    about: The public roadmap board. Pick a "good first issue" and comment to claim it.

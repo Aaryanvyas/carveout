@@ -1,6 +1,6 @@
 name: Rule or corpus accuracy
 description: A rule, exception or provision doesn't match the regulation
-labels: [accuracy]
+labels: [domain-review]
 body:
   - type: markdown
     attributes:

@@ -7,8 +7,8 @@ someone represents the project.
 ## Reporting
 
 Report unacceptable behaviour privately to the maintainers of the
-[esploro-group](https://github.com/esploro-group) organisation, through the contact details on
-[www.esploro.group](https://www.esploro.group). Don't report it in a public issue.
+[esploro-group](https://github.com/esploro-group) organisation at hello@esploro.group. Don't
+report it in a public issue.
 
 The maintainers will review every report promptly and fairly, keep the reporter's identity
 confidential, and act under the Covenant's
