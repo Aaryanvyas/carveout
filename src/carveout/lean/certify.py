@@ -97,10 +97,20 @@ def load_expected(arg: str | dict, pack: packio.Pack | None = None) -> dict[str,
     which is put in pack rule order. ``expect`` is accepted as an alias of the whole object."""
     if isinstance(arg, dict):
         exp = arg
+    elif arg.strip() in VERDICTS:  # a bare verdict, unquoted: --expect violation
+        exp = arg.strip()
     else:
         p = Path(arg)
         text = p.read_text(encoding="utf-8") if p.is_file() else arg
-        exp = json.loads(text)
+        try:
+            exp = json.loads(text)
+        except json.JSONDecodeError as e:
+            raise ValueError(
+                f"expected decision {arg!r} is not a verdict ({', '.join(VERDICTS)}), "
+                f"a JSON file or inline JSON: {e}"
+            ) from None
+    if not isinstance(exp, (str, dict)):
+        raise ValueError(f"expected decision must be a verdict or a JSON object, got {exp!r}")
     if isinstance(exp, str):
         exp = {"verdict": exp}
     if isinstance(exp.get("expect"), dict):
