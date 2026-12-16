@@ -20,8 +20,8 @@ from typing import Any
 
 PACK_DIR = Path(__file__).resolve().parents[1]
 REPO = PACK_DIR.parents[1]
-FSMA = REPO / "corpus" / "legislation-uk" / "ukpga-2000-8-section-21.jsonl"
-FPO = REPO / "corpus" / "legislation-uk" / "uksi-2005-1529.jsonl"
+FSMA = REPO / "vendor" / "lexcore" / "corpus" / "legislation-uk" / "ukpga-2000-8-section-21.jsonl"
+FPO = REPO / "vendor" / "lexcore" / "corpus" / "legislation-uk" / "uksi-2005-1529.jsonl"
 OUT = PACK_DIR / "rules" / "fsma-s21.yaml"
 
 S21 = "legislation-uk:ukpga/2000/8/section/21"

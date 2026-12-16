@@ -1,0 +1,107 @@
+"""``lexcore guide``: concise, stable usage for people and coding agents (text or ``--json``).
+
+The JSON shape is part of the CLI contract: keys are only ever added, not renamed or removed,
+while ``guide_version`` stays 1.
+"""
+
+from __future__ import annotations
+
+from typing import Any
+
+from . import __version__
+
+GUIDE: dict[str, Any] = {
+    "guide_version": 1,
+    "summary": (
+        "lexcore is a library of financial regulation: every provision is pinned to its verbatim "
+        "source text by sha256, formalised in Lean 4 with written observations about each "
+        "interpretive choice, and proved consistent. The Python package reads, verifies and "
+        "re-fetches the corpus; the Lean package holds the semantics and the formalisations."
+    ),
+    "caveat": (
+        "Formalisations are readings of legal text, recorded with their observations. They are "
+        "not legal advice and have had no legal review unless a module says otherwise."
+    ),
+    "exit_codes": {
+        "0": "success (verify: corpus intact; fetch: no drift; registry --check: consistent)",
+        "1": "a check failed (hash mismatch, drift, stale generated files, unknown id)",
+        "2": "usage error",
+        "3": "fetch: no drift found, but some document must be checked by hand (403/429)",
+    },
+    "commands": [
+        {
+            "name": "verify",
+            "usage": "lexcore verify [--corpus DIR] [--json]",
+            "does": "Re-hash every provision and manifest entry against corpus/MANIFEST.json.",
+        },
+        {
+            "name": "list",
+            "usage": "lexcore list [--stale [--days N]] [--json]",
+            "does": "Corpus documents with source, as_of, checked_at, licence and counts. "
+            "--stale: only those not confirmed against the source in the last N days (30).",
+        },
+        {
+            "name": "show",
+            "usage": "lexcore show <provision-id> [--json]",
+            "does": "One provision: verbatim text, sha256 (re-checked), source URL, licence, "
+            "carve-out markers, its Lean name, and the formalisations that cite it.",
+        },
+        {
+            "name": "fetch",
+            "usage": "lexcore fetch <doc>|--all [--record] [--json PATH] [--offline] "
+            "[--cache-dir DIR]",
+            "does": "Re-fetch from the primary source and report drift per provision. Never "
+            "re-pins. --record writes checked_at for documents found unchanged. Needs the "
+            "'fetch' extra.",
+        },
+        {
+            "name": "gen-lean",
+            "usage": "lexcore gen-lean [--check]",
+            "does": "Generate Lexcore/Corpus/*.lean from the manifest (--check: fail if stale).",
+        },
+        {
+            "name": "registry",
+            "usage": "lexcore registry [--export] [--check]",
+            "does": "Re-export index/registry.json from Lean (--export, after lake build) and "
+            "check every pin, hash and verbatim quote against the corpus (--check).",
+        },
+        {
+            "name": "observations",
+            "usage": "lexcore observations [MODULE-PREFIX]",
+            "does": "Print the observations recorded in the registry.",
+        },
+        {"name": "guide", "usage": "lexcore guide [--json]", "does": "This guide."},
+    ],
+    "cite_a_provision": (
+        "In Lean: import Lexcore.Corpus.<Source>.<Doc> and write "
+        'pin <Doc>.<name> "<sha256>" in a @[citations] list; prove '
+        "allPinned citations = true := by decide. `lexcore show <id>` prints the Lean name."
+    ),
+    "hash_rule": (
+        'sha256 of the UTF-8 text after re.sub(r"\\s+", " ", text).strip() (Unicode \\s).'
+    ),
+    "layout": {
+        "corpus/": "verbatim provisions, one JSONL file per document, and MANIFEST.json",
+        "src/lexcore/": "Python: corpus model, loaders, verification, fetchers (ingest/)",
+        "Lexcore/": "Lean: Core, Theorems, Lits, Audit, Provision, Observation, formalisations",
+        "Lexcore/Corpus/": "generated; one module per corpus document",
+        "index/registry.json": "generated; citations and observations per Lean module",
+    },
+}
+
+
+def guide_json() -> dict[str, Any]:
+    return {**GUIDE, "version": __version__}
+
+
+def guide_text() -> str:
+    g = GUIDE
+    lines = [f"lexcore {__version__}", "", g["summary"], "", g["caveat"], "", "Commands:"]
+    for c in g["commands"]:
+        lines.append(f"  {c['usage']}")
+        lines.append(f"      {c['does']}")
+    lines += ["", "Exit codes:"]
+    lines += [f"  {k}  {v}" for k, v in g["exit_codes"].items()]
+    lines += ["", "Cite a provision:", f"  {g['cite_a_provision']}"]
+    lines += ["", "Hash rule:", f"  {g['hash_rule']}"]
+    return "\n".join(lines)

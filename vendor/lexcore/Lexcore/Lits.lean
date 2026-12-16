@@ -1,4 +1,4 @@
-import Carveout.Theorems
+import Lexcore.Theorems
 
 /-!
 # Literal abstraction: decidable "lint as theorems"
@@ -14,7 +14,7 @@ The abstraction is sound but incomplete: a pair the checker does not flag may
 still be exclusive.
 -/
 
-namespace Carveout
+namespace Lexcore
 
 inductive Lit where
   /-- `ρ.bool f = some v` -/
@@ -94,7 +94,7 @@ end
 /-- Literals implied by `r.fires ρ = yes`: `A` and `V` are `yes`, every encoded
 exception's `when` is `no`, and so is every marked exception's `when`. -/
 def Rule.yesLits (r : Rule) : List Lit :=
-  Carveout.yesLits r.applies ++ Carveout.yesLits r.violated ++
+  Lexcore.yesLits r.applies ++ Lexcore.yesLits r.violated ++
     r.exceptions.flatMap fun e => match e.status, e.when with
       | .encoded, some c => noLits c
       | .marked, some c => noLits c
@@ -289,8 +289,8 @@ theorem Rule.yesLits_sound (r : Rule) (h : r.fires ρ = .yes) :
   intro l hl
   simp only [Rule.yesLits, List.mem_append, List.mem_flatMap] at hl
   rcases hl with (hl | hl) | ⟨e, hem, hl⟩
-  · exact Carveout.yesLits_sound _ ha l hl
-  · exact Carveout.yesLits_sound _ hv l hl
+  · exact Lexcore.yesLits_sound _ ha l hl
+  · exact Lexcore.yesLits_sound _ hv l hl
   · have hev := anyExc_no_mem he e hem
     unfold Exception.value at hev
     split at hl
@@ -318,4 +318,4 @@ theorem Rule.never_yes_of_conflict (r : Rule) (hc : litsConflict r.yesLits r.yes
     (ρ : Env) : r.fires ρ ≠ .yes :=
   fun h => litsConflict_sound hc (r.yesLits_sound h) (r.yesLits_sound h)
 
-end Carveout
+end Lexcore

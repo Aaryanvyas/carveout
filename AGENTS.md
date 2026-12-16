@@ -91,7 +91,7 @@ Conventions:
 
 - [SPEC.md](SPEC.md) is the contract between the engine, the ingester and the Lean exporter.
   Change it deliberately and update all three.
-- Rules cite provision ids from `corpus/`, never prose. New rules start as `status: draft`. Do not
+- Rules cite provision ids from `vendor/lexcore/corpus/`, never prose. New rules start as `status: draft`. Do not
   change a rule's status in a pull request; only maintainers do that after review.
 - Every carve-out marker in a cited provision must be encoded, marked or excluded with a reason
   (lint L1). Add scenarios for each change, including unknown facts (which must escalate).
@@ -119,5 +119,7 @@ src/carveout/ui/             web UI server (app.py, api.py, lean_jobs.py) and bu
 src/carveout/lean/           Lean 4 exporter and certificates
 src/carveout/data/           facts files used by the tour
 ui/                          web UI front end source (Vue 3, Tailwind, Vite)
-packs/  corpus/  examples/  tests/
+vendor/lexcore/              vendored lexcore snapshot (corpus, corpus tooling, Lean core); never
+                             edit by hand: scripts/sync_lexcore.py --from <lexcore checkout>
+packs/  examples/  tests/
 ```

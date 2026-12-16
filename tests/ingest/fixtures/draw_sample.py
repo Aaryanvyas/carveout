@@ -99,7 +99,8 @@ FRAME_FILES = (
 def corpus() -> dict[str, dict]:
     out = {}
     for name in FRAME_FILES:
-        for line in (ROOT / "corpus" / name).read_text(encoding="utf-8").splitlines():
+        path = ROOT / "vendor" / "lexcore" / "corpus" / name
+        for line in path.read_text(encoding="utf-8").splitlines():
             if line.strip():
                 p = json.loads(line)
                 out[p["id"]] = p

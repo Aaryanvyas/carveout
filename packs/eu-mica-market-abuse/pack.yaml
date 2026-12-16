@@ -10,7 +10,7 @@ description: >
   separately.
 jurisdictions: [EU]
 corpus: [eurlex/32023R1114]
-corpus_roots: [../../corpus]
+corpus_roots: [../../vendor/lexcore/corpus]
 
 # Art 86: Title VI applies to acts by any person, in the Union or in third countries, concerning
 # crypto-assets admitted to trading or for which admission has been requested, on or off a

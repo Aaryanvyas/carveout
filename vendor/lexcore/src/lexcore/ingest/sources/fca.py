@@ -58,7 +58,7 @@ STATUS_KIND = {
     "C": "other",
 }
 FCA_RANK = {"num": 0, "alpha": 1, "roman": 2, "ALPHA": 3}
-EXPORT_ENV = "CARVEOUT_FCA_EXPORT_DIR"
+EXPORT_ENV = "LEXCORE_FCA_EXPORT_DIR"
 
 _PROV = re.compile(
     r"^\s*(?P<num>\d+[A-Z]?\.\d+[A-Z]*\.\d+[A-Z]*)\s*(?P<status>UK|EU|R|G|E|D|P|C)\b\s*(?P<rest>.*)$"
@@ -235,5 +235,5 @@ def ingest(doc: str, *, as_of: date | None = None, fetcher) -> tuple[list[dict],
         "FCA Handbook: handbook.fca.org.uk is a JS app whose backend requires signed "
         "requests, and the "
         "official Handbook API needs a user token. Save the chapter as text and set "
-        f"{EXPORT_ENV} (file '{sourcebook}-{chapter}.txt'); see carveout/ingest/sources/fca.py."
+        f"{EXPORT_ENV} (file '{sourcebook}-{chapter}.txt'); see lexcore/ingest/sources/fca.py."
     )

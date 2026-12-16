@@ -72,24 +72,34 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/carveout"]
+# `lexcore` (corpus model, hashing, fetchers) is vendored from the lexcore repository in
+# vendor/lexcore and ships in the same wheel until lexcore is published (scripts/sync_lexcore.py).
+packages = ["src/carveout", "vendor/lexcore/src/lexcore"]
 
-# Ship the packs and the corpus inside the wheel, so `uvx --from git+...` and `pip install` work
-# with no checkout. The repository layout is kept under carveout/_bundled/ so the packs' relative
-# corpus_roots (../../corpus, ../../tests/fixtures/corpus) still resolve.
+# Ship the packs, the corpus and the Lean core inside the wheel, so `uvx --from git+...` and
+# `pip install` work with no checkout. The repository layout is kept under carveout/_bundled/ so
+# the packs' relative corpus_roots (../../vendor/lexcore/corpus, ../../tests/fixtures/corpus)
+# still resolve.
 [tool.hatch.build.targets.wheel.force-include]
 "packs" = "carveout/_bundled/packs"
-"corpus" = "carveout/_bundled/corpus"
+"vendor/lexcore/corpus" = "carveout/_bundled/vendor/lexcore/corpus"
+"vendor/lexcore/Lexcore" = "carveout/_bundled/vendor/lexcore/Lexcore"
+"vendor/lexcore/lean-toolchain" = "carveout/_bundled/vendor/lexcore/lean-toolchain"
 "tests/fixtures/corpus" = "carveout/_bundled/tests/fixtures/corpus"
 
 [tool.ruff]
 line-length = 100
 target-version = "py310"
 src = ["src", "tests"]
+extend-exclude = ["vendor"]   # vendored lexcore snapshot: checked in lexcore, never edited here
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
 ignore = ["RUF001", "RUF002", "RUF003"]
+
+[tool.ruff.lint.isort]
+# carveout.ingest.* resolve to the vendored lexcore.ingest modules at import time
+known-first-party = ["carveout", "lexcore"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

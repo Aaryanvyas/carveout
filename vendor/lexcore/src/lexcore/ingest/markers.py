@@ -1,6 +1,7 @@
 """Exception-marker detector.
 
-Every carve-out in a provision becomes an ``exception_markers`` entry (SPEC "Corpus provision").
+Every carve-out in a provision becomes an ``exception_markers`` entry (SEMANTICS.md, "Corpus
+provision").
 The detector is deliberately recall-first: a false marker costs a reviewer one click, a missed
 carve-out silently produces wrong verdicts.
 
@@ -530,7 +531,7 @@ def detect_markers(
     ref_hits: list[RefHit] | None = None,
     inherited_headings: list[str] | None = None,
 ) -> list[dict]:
-    """Detect carve-outs in ``text`` (already whitespace-normalised). Returns SPEC marker dicts.
+    """Detect carve-outs in ``text`` (already whitespace-normalised). Returns marker dicts.
 
     ``headings`` are the provision's own and ancestor headings, nearest first;
     ``inherited_headings`` those of its parent provision (see :func:`exemption_heading`)."""

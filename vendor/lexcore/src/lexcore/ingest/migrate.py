@@ -13,8 +13,8 @@ over the committed text with the saved context, offline. A provision whose text 
 removed / unchanged by marker id) and, for every provision cited by a pack (rule ``cites`` and
 exception ``cites``), lists the markers pack authors must newly handle and those that would vanish.
 
-    python -m carveout.ingest.migrate capture  [--corpus corpus] [--cache-dir DIR]
-    python -m carveout.ingest.migrate report   [--corpus corpus] [--packs packs] [--out PATH]
+    python -m lexcore.ingest.migrate capture  [--corpus corpus] [--cache-dir DIR]
+    python -m lexcore.ingest.migrate report   [--corpus corpus] [--packs packs] [--out PATH]
 """
 
 from __future__ import annotations
@@ -239,7 +239,7 @@ def migration(corpus: Path, packs: Path | None, context_path: Path = DEFAULT_CON
         x for x in pack_cited if x["new_markers"] or x["removed_markers"] or x["reclassified"]
     ]
     return {
-        "schema": "carveout-marker-migration/1",
+        "schema": "lexcore-marker-migration/1",
         "note": (
             "In-memory re-annotation of the committed corpus with the current detector; the corpus "
             "files are not rewritten. Marker ids are content hashes, so an id present before and "
@@ -271,7 +271,7 @@ def migration(corpus: Path, packs: Path | None, context_path: Path = DEFAULT_CON
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(prog="python -m carveout.ingest.migrate")
+    ap = argparse.ArgumentParser(prog="python -m lexcore.ingest.migrate")
     sub = ap.add_subparsers(dest="cmd", required=True)
     c = sub.add_parser("capture", help="re-ingest corpus docs and save the detector context")
     c.add_argument("--corpus", type=Path, default=Path("corpus"))

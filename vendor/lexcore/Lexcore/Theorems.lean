@@ -1,10 +1,10 @@
-import Carveout.Core
+import Lexcore.Core
 
 /-!
 # Generic theorems (proved once, for every pack)
 
 No `sorry`, no `native_decide`, no axioms beyond Lean's core ones
-(checked by `#print axioms` in `Carveout/Audit.lean`).
+(checked by `#print axioms` in `Lexcore/Audit.lean`).
 
 1. **Fail-closed monotonicity.** Refining unknown facts never changes a definite
    rule result, nor a definite verdict (`compliant`, `violation`, `notApplicable`).
@@ -25,7 +25,7 @@ No `sorry`, no `native_decide`, no axioms beyond Lean's core ones
    negation `unknown`, for every `v`.
 -/
 
-namespace Carveout
+namespace Lexcore
 
 /-! ## Tri lemmas -/
 
@@ -665,4 +665,4 @@ theorem verdict_ne_escalate_of_total {p : Pack} (ht : ρ.Total p.schema)
 
 end
 
-end Carveout
+end Lexcore

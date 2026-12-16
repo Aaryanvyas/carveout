@@ -18,7 +18,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urlsplit
 
-USER_AGENT = "carveout-ingest/0.1 (+https://github.com/esploro-group/carveout)"
+USER_AGENT = "lexcore-fetch/0.1 (+https://github.com/esploro-group/lexcore)"
 DEFAULT_MIN_INTERVAL = 1.0  # seconds between requests to one host, unless robots asks for more
 
 
@@ -30,11 +30,15 @@ class FetchBlocked(FetchError):
     """The source refused us (robots.txt, bot challenge, auth wall). Not retried further."""
 
 
+class FetchRateLimited(FetchBlocked):
+    """The source kept answering HTTP 429 (too many requests) after polite retries."""
+
+
 def default_cache_dir() -> Path:
-    env = os.environ.get("CARVEOUT_INGEST_CACHE")
+    env = os.environ.get("LEXCORE_INGEST_CACHE")
     if env:
         return Path(env)
-    return Path.home() / ".cache" / "carveout" / "ingest"
+    return Path.home() / ".cache" / "lexcore" / "ingest"
 
 
 def utc_now() -> str:
@@ -207,9 +211,18 @@ class Fetcher:
                         utc_now(),
                         False,
                     )
-                last_exc = FetchError(f"HTTP {r.status_code} for {url}")
+                if r.status_code == 429:
+                    last_exc = FetchRateLimited(f"HTTP 429 (rate limited) for {url}")
+                    retry_after = r.headers.get("retry-after", "")
+                    if retry_after.isdigit() and attempt < self.retries:
+                        time.sleep(min(120, int(retry_after)))
+                        continue
+                else:
+                    last_exc = FetchError(f"HTTP {r.status_code} for {url}")
             if attempt < self.retries:
                 time.sleep(min(60, 2 ** (attempt + 1)))
+        if isinstance(last_exc, FetchRateLimited):
+            raise FetchRateLimited(f"giving up on {url}: {last_exc}")
         raise FetchError(f"giving up on {url}: {last_exc}")
 
     # -- public ---------------------------------------------------------------------------

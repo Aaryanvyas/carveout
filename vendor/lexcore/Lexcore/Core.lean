@@ -1,12 +1,11 @@
 /-!
-# Carveout core: three-valued conditions, defeasible rules, pack verdicts
+# Lexcore core: three-valued conditions, defeasible rules, pack verdicts
 
-Static and hand-written; copied verbatim into every exported pack project.
-This file is the Lean transcription of SPEC.md § "Semantics" and is kept
-deliberately small: certificates import only this module and the generated
-`CarveoutPack.Pack`.
+Static and hand-written. This file is the Lean transcription of SEMANTICS.md
+and is kept deliberately small: a downstream certificate needs only this module
+and its own generated pack.
 
-* Facts are identified by `Nat` indices (the exporter emits named aliases).
+* Facts are identified by `Nat` indices (a pack generator emits named aliases).
   An `Env` gives, per fact, `some v` (known) or `none` (unknown / absent).
   Bool, enum and integer facts live in separate partial maps, so a condition
   can never read a value of the wrong type.
@@ -19,7 +18,7 @@ deliberately small: certificates import only this module and the generated
 * `Pack.verdict` evaluates the pack scope first, then the rules.
 -/
 
-namespace Carveout
+namespace Lexcore
 
 /-! ## Three-valued truth -/
 
@@ -131,7 +130,7 @@ def CmpOp.test : CmpOp → Int → Int → Bool
   | .le, k, n => decide (k ≤ n)
   | .lt, k, n => decide (k < n)
 
-/-- SPEC condition grammar, typed. `fact` ↦ `.bool f true`; `{eq: [f, v]}` ↦
+/-- SEMANTICS.md condition grammar, typed. `fact` ↦ `.bool f true`; `{eq: [f, v]}` ↦
 `.bool f v` / `.enumIn f [v]` / `.intIn f [v]`; `{in: …}` ↦ `.enumIn` / `.intIn`. -/
 inductive Cond where
   | bool (f : Nat) (v : Bool)
@@ -218,7 +217,7 @@ structure Exception where
   /-- Handled exception markers, split as `(provision id, marker id)`. -/
   handles : List (String × String) := []
 
-/-- SPEC: `encoded ↦ when`, `marked ↦ when ∧ unknown` (`unknown` without `when`),
+/-- SEMANTICS.md: `encoded ↦ when`, `marked ↦ when ∧ unknown` (`unknown` without `when`),
 `excluded ↦ no`. An `encoded` exception without `when` (rejected by lint) evaluates to
 `unknown` (fail closed). -/
 def Exception.value (ρ : Env) (e : Exception) : Tri :=
@@ -233,7 +232,7 @@ def Exception.value (ρ : Env) (e : Exception) : Tri :=
     | none => .unknown
   | .excluded => .no
 
-/-- SPEC lint 4: `encoded` has `when`; `marked` and `excluded` have a non-empty `reason`. -/
+/-- SEMANTICS.md lint 4: `encoded` has `when`; `marked` and `excluded` have a non-empty `reason`. -/
 def Exception.wf (e : Exception) : Bool :=
   match e.status with
   | .encoded => e.when.isSome
@@ -298,7 +297,7 @@ pack does not require approval. -/
 def Pack.binding (p : Pack) (r : Rule) : Bool :=
   r.status == .approved || !p.requireApproved
 
-/-- SPEC (require_approved): a non-approved rule whose `applies` is not definitely `no`
+/-- SEMANTICS.md (require_approved): a non-approved rule whose `applies` is not definitely `no`
 blocks `compliant`, even if it did not fire ("a draft rule that merely didn't fire can't
 vouch for compliance"). -/
 def Pack.blocks (p : Pack) (ρ : Env) (r : Rule) : Bool :=
@@ -322,7 +321,7 @@ def Pack.unapproved (p : Pack) (ρ : Env) : List String :=
   | .yes => (p.rules.filter (p.blocks ρ)).map (·.id)
   | _ => []
 
-/-- SPEC pack verdict: scope first; then a binding definite violation; then any finding
+/-- SEMANTICS.md pack verdict: scope first; then a binding definite violation; then any finding
 (`fires ≠ no`) or any blocking non-approved rule escalates; otherwise `compliant`. -/
 def Pack.verdict (p : Pack) (ρ : Env) : Verdict :=
   match eval ρ p.scope with
@@ -358,4 +357,4 @@ def Decision.render (d : Decision) : String :=
   d.verdict.tag ++ "|" ++ ",".intercalate (d.findings.map fun (r, k) => r ++ "=" ++ k.tag) ++
     "|" ++ ",".intercalate d.unapproved
 
-end Carveout
+end Lexcore

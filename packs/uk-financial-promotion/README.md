@@ -2,7 +2,7 @@
 
 FSMA 2000 s21 (the financial promotion restriction) and the exemptions in the Financial Services
 and Markets Act 2000 (Financial Promotion) Order 2005 (SI 2005/1529, "FPO"), cited against the
-verbatim legislation.gov.uk corpus (`corpus/legislation-uk/`, OGL-3.0, as_of 2026-07-15).
+verbatim legislation.gov.uk corpus (`vendor/lexcore/corpus/legislation-uk/`, OGL-3.0, as_of 2026-07-15).
 Every rule is `draft`: nobody has done legal review.
 
 ## Scope

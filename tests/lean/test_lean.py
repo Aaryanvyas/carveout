@@ -46,7 +46,7 @@ def test_templates_have_no_escape_hatches():
 
 
 def test_generic_theorems_axiom_audit(built_projects):
-    rep = axioms_report(built_projects["synthetic"], "Carveout/Audit.lean")
+    rep = axioms_report(built_projects["synthetic"], "Lexcore/Audit.lean")
     assert len(rep) >= 25
     for name, axs in rep.items():
         assert axs <= STD_AXIOMS, (name, axs)
@@ -262,14 +262,14 @@ def test_differential_detects_a_mutated_semantics(built_projects, tmp_path):
     src = built_projects["synthetic"]
     mutant = tmp_path / "mutant"
     shutil.copytree(src, mutant, ignore=shutil.ignore_patterns(".lake", "Certs", "Diff"))
-    core = mutant / "Carveout" / "Core.lean"
+    core = mutant / "Lexcore" / "Core.lean"
     text = core.read_text()
     pending = "    | none => .unknown\n  | .excluded => .no\n"  # marked without `when`
     assert pending in text
     core.write_text(text.replace(pending, "    | none => .no\n  | .excluded => .no\n"))
     # proofs no longer hold
-    (mutant / "Carveout" / "Theorems.lean").write_text("import Carveout.Core\n")
-    (mutant / "Carveout" / "Lits.lean").write_text("import Carveout.Theorems\n")
+    (mutant / "Lexcore" / "Theorems.lean").write_text("import Lexcore.Core\n")
+    (mutant / "Lexcore" / "Lits.lean").write_text("import Lexcore.Theorems\n")
     (mutant / "CarveoutPack" / "Checks.lean").write_text("import CarveoutPack.Pack\n")
     export.build(mutant, "CarveoutPack.Pack")
     res = difftest.run_difftest(FIXTURES / "synthetic", n=500, seed=1, kernel=0, project=mutant)

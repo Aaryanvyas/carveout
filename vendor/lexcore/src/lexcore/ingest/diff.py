@@ -1,11 +1,12 @@
 """Re-ingestion diff: what changed between two corpus files (or two corpus directories).
 
-A provision is *changed* when its sha256 differs; rules citing it must drop to ``draft`` (SPEC
-lint 3). Marker changes are reported separately: a new marker on an unchanged provision is a
-newly detected carve-out that rules citing the provision must handle (SPEC lint 1).
+A provision is *changed* when its sha256 differs; rules citing it must drop to ``draft``
+(SEMANTICS.md lint 3). Marker changes are reported separately: a new marker on an unchanged
+provision is a newly detected carve-out that rules citing the provision must handle
+(SEMANTICS.md lint 1).
 
-    python -m carveout.ingest.diff OLD.jsonl NEW.jsonl [--json]
-    python -m carveout.ingest.diff old-corpus/ corpus/
+    python -m lexcore.ingest.diff OLD.jsonl NEW.jsonl [--json]
+    python -m lexcore.ingest.diff old-corpus/ corpus/
 Exit status: 0 no differences, 1 differences found.
 """
 
@@ -116,7 +117,7 @@ def render(name: str, d: dict) -> str:
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(
-        prog="python -m carveout.ingest.diff", description=__doc__.splitlines()[0]
+        prog="python -m lexcore.ingest.diff", description=__doc__.splitlines()[0]
     )
     ap.add_argument("old", type=Path)
     ap.add_argument("new", type=Path)

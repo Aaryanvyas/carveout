@@ -20,7 +20,7 @@ description: >
   on Art 8 is not in the text.
 jurisdictions: [EU]
 corpus: [eurlex/32023R1114]
-corpus_roots: [../../corpus]
+corpus_roots: [../../vendor/lexcore/corpus]
 
 # Art 2(1): MiCA applies to persons engaged in the offer to the public and admission to trading
 # of crypto-assets in the Union. Art 2(2) excludes certain persons, Art 2(3) unique non-fungible

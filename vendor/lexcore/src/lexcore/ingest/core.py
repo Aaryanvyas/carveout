@@ -14,7 +14,7 @@ from pathlib import Path
 from .markers import RefHit, detect_markers
 from .normalize import normalize_ws, sha256_text, slugify
 
-# SPEC field order; written in this order so files diff cleanly.
+# SEMANTICS.md field order; written in this order so files diff cleanly.
 FIELD_ORDER = (
     "id",
     "source",
@@ -83,7 +83,7 @@ class Resolver:
 
 
 def finalize(drafts: list[Draft], meta: DocMeta, resolver: Resolver | None = None) -> list[dict]:
-    """Hash, detect markers and refs, and emit SPEC dicts in document order."""
+    """Hash, detect markers and refs, and emit SEMANTICS.md dicts in document order."""
     resolver = resolver or Resolver()
     resolver.known = {d.id for d in drafts} | resolver.known
     seen: set[str] = set()
@@ -158,7 +158,7 @@ def annotate(provisions: list[dict], context: dict[str, dict]) -> list[dict]:
     return provisions
 
 
-_CONTEXT_SINK: ContextVar[dict | None] = ContextVar("carveout_ingest_context_sink", default=None)
+_CONTEXT_SINK: ContextVar[dict | None] = ContextVar("lexcore_ingest_context_sink", default=None)
 
 
 @contextmanager
@@ -216,11 +216,11 @@ def redact(prov: dict) -> dict:
 
 Connector = Callable[..., tuple[list[dict], DocMeta]]
 _REGISTRY: dict[str, str] = {
-    "ecfr": "carveout.ingest.sources.ecfr",
-    "legislation-uk": "carveout.ingest.sources.legislation_uk",
-    "eurlex": "carveout.ingest.sources.eurlex",
-    "fca-handbook": "carveout.ingest.sources.fca",
-    "uscode": "carveout.ingest.sources.uscode",
+    "ecfr": "lexcore.ingest.sources.ecfr",
+    "legislation-uk": "lexcore.ingest.sources.legislation_uk",
+    "eurlex": "lexcore.ingest.sources.eurlex",
+    "fca-handbook": "lexcore.ingest.sources.fca",
+    "uscode": "lexcore.ingest.sources.uscode",
 }
 SOURCES = tuple(_REGISTRY)
 _LAST_META: dict[tuple[str, str], DocMeta] = {}
@@ -237,7 +237,7 @@ def _connector(source: str):
 
 
 def ingest(source: str, doc: str, as_of: date | str | None = None, *, fetcher=None) -> list[dict]:
-    """Fetch, segment and annotate one document. Returns provisions in SPEC format, document order.
+    """Fetch, segment and annotate one document. Returns provisions in document order.
 
     ``as_of`` selects a point-in-time version where the source supports it (eCFR: must not predate
     the section's latest amendment, because only the current bulk XML is robots-permitted;
@@ -295,7 +295,7 @@ def read_corpus(path: str | os.PathLike) -> list[dict]:
 
 
 def write_corpus(provisions: list[dict], path: str | os.PathLike) -> Path:
-    """Write provisions as JSONL (one object per line, SPEC field order, document order).
+    """Write provisions as JSONL (one object per line, SEMANTICS.md field order, document order).
 
     Deterministic: if a provision already in the file has the same sha256 and the same markers,
     its ``retrieved_at`` is kept, so re-ingesting unchanged text yields a byte-identical file."""

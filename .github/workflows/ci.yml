@@ -52,7 +52,7 @@ jobs:
       ELAN_VERSION: v4.5.0
       # sha256 of elan-x86_64-unknown-linux-gnu.tar.gz for ELAN_VERSION (verified before use)
       ELAN_SHA256: 797beeb1244d07a6887942f85b32b5c03339c5a69adbb24ffa6ca747eb6bd5e4
-      # must match src/carveout/lean/templates/lean-toolchain
+      # must match vendor/lexcore/lean-toolchain (the vendored lexcore Lean core)
       LEAN_TOOLCHAIN: leanprover/lean4:v4.36.0
     steps:
       - uses: actions/checkout@v4
@@ -61,7 +61,7 @@ jobs:
           python-version: "3.13"
           enable-cache: true
       - name: Toolchain file matches the pin
-        run: test "$(cat src/carveout/lean/templates/lean-toolchain)" = "$LEAN_TOOLCHAIN"
+        run: test "$(cat vendor/lexcore/lean-toolchain)" = "$LEAN_TOOLCHAIN"
       - uses: actions/cache@v4
         with:
           path: ~/.elan

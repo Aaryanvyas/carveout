@@ -4,7 +4,7 @@ Labels (``tests/ingest/fixtures/labels.jsonl``, built by ``fixtures/make_labels.
 rule is in that file's docstring): one provision per line with its verbatim text, ``exemption``
 (the provision itself states an exemption/exclusion/safe harbour, is the top provision under an
 exemption heading, or is listed under an excluding lead-in) and ``carve_outs`` (each an anchor
-phrase, its char span and the SPEC kind a reviewer would give it).
+phrase, its char span and the SEMANTICS.md kind a reviewer would give it).
 
 Scoring units are clause carve-outs plus exemption provisions:
 
@@ -25,7 +25,7 @@ Predictions come from re-running the *current* detector over the committed corpu
 the saved detector context (``migrate.reannotate``); ``--committed`` scores the markers stored in
 the committed corpus instead (the detector that produced it).
 
-    python -m carveout.ingest.eval [--labels PATH] [--corpus DIR] [--committed] [--lenient]
+    python -m lexcore.ingest.eval [--labels PATH] [--corpus DIR] [--committed] [--lenient]
                                      [--show]
 """
 
@@ -193,7 +193,7 @@ SPLITS = ("all", "dev", "tune", "heldout_v1", "heldout_a", "heldout_b", "heldout
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(prog="python -m carveout.ingest.eval")
+    ap = argparse.ArgumentParser(prog="python -m lexcore.ingest.eval")
     ap.add_argument("--labels", type=Path, default=DEFAULT_LABELS)
     ap.add_argument("--corpus", type=Path, default=Path("corpus"))
     ap.add_argument("--committed", action="store_true", help="score committed corpus markers")

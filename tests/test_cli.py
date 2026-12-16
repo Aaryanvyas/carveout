@@ -136,5 +136,5 @@ def test_export_lean_without_build(tmp_path):
     assert summary["subpacks"] == ["uk-financial-promotion"]
     pack_lean = (out / "CarveoutPack" / "Pack.lean").read_text()
     assert "«pack:uk-financial-promotion»" in pack_lean
-    assert (out / "Carveout" / "Theorems.lean").is_file() and (out / "lakefile.toml").is_file()
+    assert (out / "Lexcore" / "Theorems.lean").is_file() and (out / "lakefile.toml").is_file()
     assert runner.invoke(app, ["export-lean", "no-such-pack", str(out)]).exit_code == 1

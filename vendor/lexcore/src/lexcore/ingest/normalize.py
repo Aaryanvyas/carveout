@@ -1,6 +1,6 @@
 """Text normalisation and hashing shared by every connector.
 
-SPEC: ``sha256`` is the hex digest of the UTF-8 text after whitespace normalisation
+SEMANTICS.md: ``sha256`` is the hex digest of the UTF-8 text after whitespace normalisation
 (collapse runs of whitespace to one space, strip), implemented exactly as the core engine does:
 ``re.sub(r"\\s+", " ", text).strip()`` with Unicode ``\\s`` (so NBSP, tabs and newlines collapse).
 """
@@ -24,7 +24,7 @@ def normalize_ws(text: str) -> str:
 
 
 def sha256_text(text: str) -> str:
-    """SPEC provision hash: sha256 of the whitespace-normalised UTF-8 text."""
+    """SEMANTICS.md provision hash: sha256 of the whitespace-normalised UTF-8 text."""
     return hashlib.sha256(normalize_ws(text).encode("utf-8")).hexdigest()
 
 

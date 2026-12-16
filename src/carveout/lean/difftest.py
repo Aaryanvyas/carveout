@@ -1,5 +1,5 @@
 # ruff: noqa: E501  (embedded generated-Lean templates / fixture prose)
-"""Differential test: the Lean model (``Carveout.Pack.decision``) vs the Python SPEC reference.
+"""Differential test: the Lean model (``Lexcore.Pack.decision``) vs the Python SPEC reference.
 
     python -m carveout.lean.difftest <pack-dir> [--n 2000] [--seed 0] [--kernel 100] [--project DIR]
 
@@ -141,7 +141,7 @@ def decision_lean(d: dict[str, Any]) -> str:
 
 
 def render(d: dict[str, Any]) -> str:
-    """Python twin of `Carveout.Decision.render`."""
+    """Python twin of `Lexcore.Decision.render`."""
     return (
         d["verdict"]
         + "|"
@@ -158,7 +158,7 @@ def _pk(require_approved: bool | None) -> str:
 
 
 EVAL_SRC = """import CarveoutPack.Pack
-open Carveout CarveoutPack
+open Lexcore CarveoutPack
 
 /-! Differential test driver — GENERATED. Reads `Diff/envs.txt`, prints one rendered decision per line. -/
 
@@ -270,7 +270,7 @@ def run_difftest(
             for e, d in zip(envs[:k], expected[:k], strict=True)
         )
         src = (
-            "import CarveoutPack.Pack\nopen Carveout CarveoutPack\n\n"
+            "import CarveoutPack.Pack\nopen Lexcore CarveoutPack\n\n"
             "/-! Kernel-checked differential cases — GENERATED. -/\n\n"
             f"def pk : Pack := {_pk(require_approved)}\n\n"
             f"def cases : List (Env × Decision) := [\n  {cases}]\n\n"

@@ -35,7 +35,7 @@ class Fact:
     doc: str | None = None
 
 
-# Typed condition AST (mirrors `Carveout.Cond`); facts by index, enum values by index.
+# Typed condition AST (mirrors `Lexcore.Cond`); facts by index, enum values by index.
 @dataclass(frozen=True)
 class CBool:
     fact: int
@@ -462,7 +462,7 @@ def structural_errors(p: Pack) -> list[str]:
     return errs
 
 
-# --- literal abstraction (mirrors Carveout/Lits.lean) used to find lint-theorem candidates -------
+# --- literal abstraction (mirrors Lexcore/Lits.lean) used to find lint-theorem candidates -------
 
 
 def _yes_lits(c: Cond) -> list[tuple]:

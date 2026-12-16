@@ -18,7 +18,7 @@ from carveout.ingest.migrate import load_context, migration  # noqa: E402
 from carveout.ingest.sources import ecfr  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
-CORPUS = ROOT / "corpus"
+CORPUS = ROOT / "vendor" / "lexcore" / "corpus"
 RAW = Path(__file__).parent / "fixtures" / "raw"
 LABELS = Path(__file__).parent / "fixtures" / "labels.jsonl"
 MIGRATION = Path(__file__).parent / "fixtures" / "marker_migration.json"

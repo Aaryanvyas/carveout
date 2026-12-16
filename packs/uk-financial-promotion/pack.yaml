@@ -20,7 +20,7 @@ jurisdictions: [GB]
 corpus:
   - legislation-uk/ukpga-2000-8-section-21
   - legislation-uk/uksi-2005-1529
-corpus_roots: [../../corpus]
+corpus_roots: [../../vendor/lexcore/corpus]
 
 scope:
   eq: [comm.subject_matter, sch1_paras_3_to_11]

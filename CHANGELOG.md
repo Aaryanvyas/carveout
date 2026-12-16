@@ -42,6 +42,17 @@ First public version.
   certificates, regulog), each verified by a test; every code block on the page is executed by
   the test suite. Examples in `examples/python/` and `examples/ci/`.
 
+### Changed
+
+- The corpus, the Python code that fetches, parses and verifies it, and the Lean semantics
+  (`Carveout.Core`, `Theorems`, `Lits`, `Audit`) moved to lexcore, which carveout vendors in
+  `vendor/lexcore/` (source commit in `LEXCORE_COMMIT`, checked `CHECKSUMS`; refresh with
+  `scripts/sync_lexcore.py`). The Lean namespace is now `Lexcore`: exported projects import
+  `Lexcore.Core`, so certificate files (and their `cert_sha256`) differ from earlier versions.
+  Pack digests, decision ids and verdicts are unchanged. `carveout.corpus`, `carveout.ingest.*`
+  and `carveout.provenance` keep their import paths. The corpus manifest schema is now
+  `lexcore-corpus-manifest/1`.
+
 ### Fixed
 
 - The MCP tools accept only bare pack ids and keep server paths out of results and errors

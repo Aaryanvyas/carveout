@@ -27,7 +27,7 @@ CI runs all of these on Python 3.10 to 3.13.
 
 The Lean tests (`tests/lean`) need Lean 4 and skip when `lake` is not on `PATH` or in
 `~/.elan/bin`. To run them, install [elan](https://github.com/leanprover/elan); the toolchain
-is pinned in `src/carveout/lean/templates/lean-toolchain` and elan fetches it on first use. CI
+is pinned in `vendor/lexcore/lean-toolchain` and elan fetches it on first use. CI
 runs them in a separate job.
 
 ## Web UI
@@ -54,9 +54,11 @@ Coding agents: see [AGENTS.md](AGENTS.md).
 Read [SPEC.md](SPEC.md) first: it is the contract between the engine, the ingester and the Lean
 exporter.
 
-1. Make sure the provision is in the verbatim corpus. If it isn't, ingest it, for example
-   `uv run carveout ingest ecfr "17 CFR 230.144"`, and commit the new `corpus/` file together
-   with the updated `corpus/MANIFEST.json`.
+1. Make sure the provision is in the verbatim corpus (`vendor/lexcore/corpus/`). The corpus is
+   maintained in lexcore and vendored here: if a provision is missing, it is ingested there
+   (`python -m lexcore.ingest ecfr "17 CFR 230.144"`) and the snapshot is refreshed with
+   `uv run python scripts/sync_lexcore.py --from <lexcore checkout>`. Never edit
+   `vendor/lexcore/` by hand; `tests/test_vendor_lexcore.py` checks its checksums.
 2. Write the rule in `packs/<pack>/rules/*.yaml`. Cite provision ids, not prose. New rules start
    at `status: draft`.
 3. Account for every carve-out marker in the provisions you cite: encode it (`encoded` with a

@@ -17,7 +17,7 @@ corpus:
   - legislation-uk/ukpga-2000-8-section-21
 # FCA Handbook provisions are still the paraphrase fixture (tests/fixtures/corpus) until FCA
 # ingestion lands; FSMA 2000 s21 is the verbatim legislation.gov.uk corpus (../../corpus).
-corpus_roots: [../../tests/fixtures/corpus, ../../corpus]
+corpus_roots: [../../tests/fixtures/corpus, ../../vendor/lexcore/corpus]
 
 # The UK regime bites on communications to persons in the UK (FSMA s21), whoever sends them, so
 # scope keys on the promotion's targeting OR the recipient being in the UK; either unknown (and

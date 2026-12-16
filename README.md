@@ -160,7 +160,8 @@ markers handled and unhandled, scenarios and lint, for each of the 11 packs.
 
 `uk-crypto-promotions` and `us-sec-offerings` still cite a paraphrase fixture
 (`tests/fixtures/corpus`) for the FCA Handbook, the US Code and 17 CFR 240.17a-14. All the other
-packs cite the verbatim corpus in `corpus/`.
+packs cite the verbatim corpus in `vendor/lexcore/corpus/` (see
+[Where the corpus and the Lean core come from](#where-the-corpus-and-the-lean-core-come-from)).
 
 ## Worked example: a Rule 144 resale
 
@@ -328,7 +329,8 @@ flowchart LR
    `legislation-uk uksi/2005/1529`, `eurlex 32023R1114`, `fca-handbook "COBS 4"`; add
    `--as-of YYYY-MM-DD` for a point-in-time version) writes `corpus/<source>/<doc>.jsonl`: one
    provision per line, with its sha256 and the carve-out markers the detector found ("unless",
-   "except", "does not apply to", ...).
+   "except", "does not apply to", ...). The bundled packs read the corpus vendored from lexcore
+   (`vendor/lexcore/corpus/`), so a document they cite is added there, through lexcore.
 2. **Write rules** in `packs/<id>/` that cite provision ids, and **lint** until clean with
    `uv run carveout lint <id>`. Lint L1 fails until every carve-out marker of every cited
    provision is handled.
@@ -409,14 +411,26 @@ src/carveout/demo.py         carveout demo; tour.py holds the steps, data/ their
 src/carveout/guide.py        carveout guide
 src/carveout/ui/             web UI server (Starlette) and the prebuilt front end (static/)
 ui/                          web UI front end source (Vue 3, TypeScript, Tailwind, Vite)
-src/carveout/ingest/         source connectors, segmenter, carve-out marker detector
+src/carveout/ingest/         `carveout ingest` (the connectors and detector are lexcore's)
 src/carveout/lean/           Lean 4 exporter, certificates, reference evaluator, differential tests
 packs/                       rule packs
 examples/                    example facts files
 scripts/screenshots/         regenerates the README screenshots from real runs
-corpus/                      verbatim ingested provisions, with MANIFEST.json
+vendor/lexcore/              vendored lexcore snapshot: corpus/ (verbatim provisions, MANIFEST.json),
+                             src/lexcore/ (corpus tooling), Lexcore/ (Lean core); see below
+scripts/sync_lexcore.py      refreshes vendor/lexcore from a lexcore checkout
 tests/fixtures/corpus/       paraphrase corpus (regenerate: uv run python tests/fixtures/build_corpus.py)
 ```
+
+## Where the corpus and the Lean core come from
+
+The verbatim regulation corpus, the Python code that fetches, parses and verifies it, and the Lean
+semantics with its generic proofs (`Lexcore.Core`, `Lexcore.Theorems`, `Lexcore.Lits`) come from
+lexcore, a separate library of pinned regulation. lexcore is not public yet. Until it is, carveout
+vendors a snapshot of it in `vendor/lexcore/`. `vendor/lexcore/LEXCORE_COMMIT` records the source
+commit, and `vendor/lexcore/CHECKSUMS` covers every file (a test checks it). Exported Lean projects
+import `Lexcore.Core`. Do not edit `vendor/lexcore/` by hand: maintainers change lexcore and then
+run `uv run python scripts/sync_lexcore.py --from <lexcore checkout>`.
 
 ## Contributing
 
@@ -429,6 +443,7 @@ Corrections that cite the provision text are especially welcome. Please follow t
 
 ## License
 
-Apache-2.0; see [LICENSE](LICENSE). The regulatory text under `corpus/` keeps its source licence:
+Apache-2.0; see [LICENSE](LICENSE). The regulatory text under `vendor/lexcore/corpus/` keeps its
+source licence, recorded per document in its `MANIFEST.json`:
 UK legislation under the Open Government Licence v3.0, EU law under the Commission reuse policy
 (Decision 2011/833/EU), and US federal regulations in the public domain.

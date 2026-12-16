@@ -30,11 +30,14 @@ src/carveout/
   lint.py                 # pack lint: unhandled exception markers, dangling citations, stale hashes...
   provenance.py           # sha256 helpers, pack digest, decision record
   corpus.py               # read/write corpus JSONL, provision lookup
-  ingest/                 # source connectors + segmenter + exception-marker detector (see below)
+  ingest/                 # `carveout ingest`: lexcore's connectors, segmenter and marker detector
   lean/                   # pack -> Lean 4 project exporter
   cli.py                  # `carveout ingest|lint|check|explain|report|export-lean|certify`
   mcp_server.py           # MCP tools: check_action, explain_rule, list_packs, lint_pack
-corpus/<source>/<doc>.jsonl   # ingested provisions (one JSON object per line)
+vendor/lexcore/               # vendored lexcore snapshot (scripts/sync_lexcore.py; CHECKSUMS checked)
+  corpus/<source>/<doc>.jsonl #   ingested provisions (one JSON object per line), MANIFEST.json
+  src/lexcore/                #   corpus model, hashing, fetchers (imported as `lexcore`)
+  Lexcore/                    #   Lean core: Core, Theorems, Lits, Audit (copied into exports)
 packs/<pack-id>/pack.yaml     # pack header, fact schema, named conditions, scope handles
 packs/<pack-id>/exceptions/*.yaml  # shared exception entries, used from rules as `- use: <id>`
 packs/<pack-id>/rules/*.yaml  # rules

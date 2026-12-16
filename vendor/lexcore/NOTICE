@@ -1,0 +1,20 @@
+lexcore
+Copyright 2026 the lexcore contributors
+
+The code in this repository (the Python package under src/, the Lean package under Lexcore/
+other than Lexcore/Corpus/, scripts, tests and documentation) is licensed under the Apache
+License, Version 2.0. See LICENSE.
+
+The corpus is not licensed under Apache-2.0. Each document in corpus/ (and the provision data
+generated from it in Lexcore/Corpus/ and index/) keeps the licence of its source. The licence and
+the required attribution are recorded for each document in corpus/MANIFEST.json ("licence",
+"attribution"). Text whose licence does not allow redistribution is not included
+("store_text": false); only its hashes are. At the time of writing:
+
+- legislation-uk: Contains public sector information licensed under the Open Government Licence
+  v3.0 (https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/).
+- eurlex: © European Union, https://eur-lex.europa.eu/ (reuse under Commission Decision
+  2011/833/EU).
+- ecfr: US Government work (eCFR, Office of the Federal Register / GPO); public domain.
+
+corpus/MANIFEST.json is authoritative for every document.

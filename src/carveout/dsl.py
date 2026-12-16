@@ -270,7 +270,8 @@ def corpus_roots_for(
     pack: Pack, pack_dir: Path | None, extra: Sequence[str | Path] = ()
 ) -> list[Path]:
     """Corpus roots in lookup order: explicit ``extra``, then ``$CARVEOUT_CORPUS_PATH``, then the
-    pack's own ``corpus_roots`` (relative to the pack dir), else ``<pack_dir>/../../corpus``."""
+    pack's own ``corpus_roots`` (relative to the pack dir), else ``<pack_dir>/../../corpus`` and
+    ``<pack_dir>/../../vendor/lexcore/corpus`` (the lexcore corpus carveout vendors)."""
     roots: list[Path] = [Path(r) for r in extra]
     env = os.environ.get(ENV_CORPUS)
     if env:
@@ -280,6 +281,7 @@ def corpus_roots_for(
         roots += [(base / r).resolve() for r in pack.corpus_roots]
     else:
         roots.append((base / ".." / ".." / "corpus").resolve())
+        roots.append((base / ".." / ".." / "vendor" / "lexcore" / "corpus").resolve())
     return roots
 
 
