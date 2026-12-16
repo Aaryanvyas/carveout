@@ -1,0 +1,278 @@
+# MiCA Title V conduct: Art 66 (honest, fair, professional; information), Art 70 (safekeeping),
+# Art 75 (custody), Art 81 (advice and portfolio management).
+#
+# These duties are on crypto-asset service providers. A firm still operating under the Art 143(3)
+# transitional regime is not yet a CASP under MiCA, so art143-3 is an exception on every rule.
+# A person providing services without being allowed to is caught by eu.mica.art59.1, and these
+# rules still apply to it (conservative).
+
+# ------------------------------------------------------------------------------- Art 66
+- id: eu.mica.art66.1.not_best_interests
+  title: CASP did not act honestly, fairly and professionally in the client's best interests
+  cites: ["eurlex:32023R1114:art66(1)"]
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies: service.provided
+  violated: {not: casp.acted_in_best_interests}
+  exceptions:
+    - use: art143-3-transitional-national-regime
+
+- id: eu.mica.art66.2.information_not_fair_clear
+  title: Client information not fair, clear and not misleading
+  cites: ["eurlex:32023R1114:art66(2)"]
+  status: draft
+  review: {by: null, at: null, notes: null}
+  notes: The fixture-era pack cited Art 67 (prudential requirements) for client information.
+  applies: service.provided
+  violated: {not: casp.client_information_fair_clear_not_misleading}
+  exceptions: [{use: art143-3-transitional-national-regime}]
+
+- id: eu.mica.art66.2.marketing_not_identified
+  title: CASP marketing communication not identified as such
+  cites: ["eurlex:32023R1114:art66(2)"]
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies: promo.is_marketing_communication
+  violated: {not: promo.identified_as_marketing}
+  exceptions: [{use: art143-3-transitional-national-regime}]
+
+- id: eu.mica.art66.2.misled_on_advantages
+  title: Client misled about the advantages of a crypto-asset
+  cites: ["eurlex:32023R1114:art66(2)"]
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies: service.provided
+  violated: casp.misled_client_on_advantages
+  exceptions: [{use: art143-3-transitional-national-regime}]
+
+- id: eu.mica.art66.3.no_risk_warning
+  title: Client not warned of the risks of crypto-asset transactions
+  cites: ["eurlex:32023R1114:art66(3)"]
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies: service.provided
+  violated: {not: casp.risk_warning_given}
+  exceptions: [{use: art143-3-transitional-national-regime}]
+
+- id: eu.mica.art66.3.no_white_paper_hyperlinks
+  title: No hyperlinks to white papers for trading-platform, exchange, advice or portfolio-management services
+  cites: ["eurlex:32023R1114:art66(3)"]
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies:
+    all:
+      - service.provided
+      - in: [service.kind, [trading_platform, exchange_for_funds, exchange_for_crypto, advice,
+                            portfolio_management]]
+      - product.white_paper_exists
+  violated: {not: casp.white_paper_hyperlinks_provided}
+  exceptions: [{use: art143-3-transitional-national-regime}]
+
+- id: eu.mica.art66.4.pricing_policy_not_public
+  title: Pricing, cost and fee policies not prominently published on the website
+  cites: ["eurlex:32023R1114:art66(4)"]
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies: service.provided
+  violated: {not: casp.pricing_policies_prominent_on_website}
+  exceptions: [{use: art143-3-transitional-national-regime}]
+
+# ------------------------------------------------------------------------------- Art 70
+- id: eu.mica.art70.1.client_crypto_assets_not_safeguarded
+  title: Client crypto-assets not safeguarded, or used for the CASP's own account
+  cites: ["eurlex:32023R1114:art70(1)"]
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies: {all: [service.provided, casp.holds_client_crypto_assets]}
+  violated:
+    any:
+      - not: casp.client_crypto_asset_safeguards
+      - casp.used_client_crypto_assets_own_account
+  exceptions: [{use: art143-3-transitional-national-regime}]
+
+- id: eu.mica.art70.3.client_funds_not_placed
+  title: Client funds not placed with a credit institution or central bank by the end of the next business day
+  cites: ["eurlex:32023R1114:art70(3)"]
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies: {all: [service.provided, casp.received_client_funds]}
+  violated: {gt: [client_funds.business_days_until_placed, 1]}
+  exceptions:
+    - &ex70_3_emt
+      id: funds-are-e-money-tokens
+      handles: ["eurlex:32023R1114:art70(3)#mebc6fe3c59", "eurlex:32023R1114:art70(3)#ma91b5deb48"]
+      status: encoded
+      when: client_funds.are_e_money_tokens
+    - &ex70_5
+      id: art70-5-emi-pi-credit-institution
+      cites: ["eurlex:32023R1114:art70(5)"]
+      handles: ["eurlex:32023R1114:art70(5)#m93f54e4ae4", "eurlex:32023R1114:art70(5)#m055550feb2"]
+      status: encoded
+      when: firm.is_emi_pi_or_credit_institution
+    - use: art143-3-transitional-national-regime
+
+- id: eu.mica.art70.3.client_funds_not_segregated
+  title: Client funds not held in a separately identifiable account
+  cites: ["eurlex:32023R1114:art70(3)"]
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies: {all: [service.provided, casp.received_client_funds]}
+  violated: {not: client_funds.account_separately_identifiable}
+  exceptions: [*ex70_3_emt, *ex70_5, {use: art143-3-transitional-national-regime}]
+
+# ------------------------------------------------------------------------------- Art 75
+- id: eu.mica.art75.1.no_custody_agreement
+  title: Custody provided without an agreement containing the Art 75(1) terms
+  cites: ["eurlex:32023R1114:art75(1)"]
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies: &custody {all: [service.provided, {eq: [service.kind, custody_administration]}]}
+  violated: {not: custody.agreement_with_art75_1_terms}
+  exceptions: [{use: art143-3-transitional-national-regime}]
+
+- id: eu.mica.art75.7.custody_not_segregated
+  title: Client crypto-assets in custody not segregated on the ledger, legally and operationally
+  cites: ["eurlex:32023R1114:art75(7)"]
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies: *custody
+  violated:
+    not:
+      all:
+        - custody.segregated_on_ledger
+        - custody.means_of_access_identified
+        - custody.legally_segregated
+        - custody.operationally_segregated
+  exceptions: [{use: art143-3-transitional-national-regime}]
+
+# ------------------------------------------------------------------------------- Art 81
+- id: eu.mica.art81.1.suitability_not_assessed
+  title: Advice or portfolio management without a suitability assessment
+  cites: ["eurlex:32023R1114:art81(1)"]
+  status: draft
+  review: {by: null, at: null, notes: null}
+  notes: The fixture-era pack cited Art 72 (conflicts of interest) for suitability.
+  applies: &advice_or_pm
+    all:
+      - service.provided
+      - in: [service.kind, [advice, portfolio_management]]
+  violated: {not: suitability.assessed}
+  exceptions: [{use: art143-3-transitional-national-regime}]
+
+- id: eu.mica.art81.11.recommended_despite_unsuitable
+  title: Recommendation made or portfolio management begun without client information or although unsuitable
+  cites: ["eurlex:32023R1114:art81(11)"]
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies:
+    all:
+      - *advice_or_pm
+      - service.recommends_or_begins_portfolio_management
+  violated:
+    any:
+      - not: suitability.client_information_obtained
+      - suitability.assessed_unsuitable
+  exceptions: [{use: art143-3-transitional-national-regime}]
+
+- id: eu.mica.art81.12.suitability_review_overdue
+  title: Suitability assessment not reviewed within two years
+  cites: ["eurlex:32023R1114:art81(12)"]
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies: {all: [*advice_or_pm, suitability.assessed]}
+  violated: {gt: [suitability.months_since_last_assessment, 24]}
+  exceptions: [{use: art143-3-transitional-national-regime}]
+
+- id: eu.mica.art81.9.risk_warnings_missing
+  title: Advice or portfolio-management client not given the Art 81(9) warnings
+  cites:
+    - "eurlex:32023R1114:art81(9)"
+    - "eurlex:32023R1114:art81(9)(a)"
+    - "eurlex:32023R1114:art81(9)(b)"
+    - "eurlex:32023R1114:art81(9)(c)"
+    - "eurlex:32023R1114:art81(9)(d)"
+    - "eurlex:32023R1114:art81(9)(e)"
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies: *advice_or_pm
+  violated: {not: suitability.art81_9_warnings_given}
+  exceptions: [{use: art143-3-transitional-national-regime}]
+
+- id: eu.mica.art81.2.advice_basis_not_disclosed
+  title: Prospective client not told in good time whether advice is independent and broad or restricted
+  cites: ["eurlex:32023R1114:art81(2)", "eurlex:32023R1114:art81(2)(a)",
+          "eurlex:32023R1114:art81(2)(b)"]
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies: &advice {all: [service.provided, {eq: [service.kind, advice]}]}
+  violated: {not: advice.basis_disclosed_in_good_time}
+  exceptions: [{use: art143-3-transitional-national-regime}]
+
+- id: eu.mica.art81.3b.independent_advice_inducement
+  title: Independent adviser accepted and retained third-party benefits
+  cites: ["eurlex:32023R1114:art81(3)", "eurlex:32023R1114:art81(3)(b)"]
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies: {all: [*advice, advice.presented_as_independent]}
+  violated: advice.third_party_benefits_accepted_retained
+  exceptions:
+    - id: minor-non-monetary-benefits-disclosed
+      handles: ["eurlex:32023R1114:art81(3)#m923dd01fdf"]
+      status: encoded
+      when:
+        all:
+          - advice.benefits_only_minor_non_monetary
+          - advice.minor_benefits_clearly_disclosed
+    - use: art143-3-transitional-national-regime
+
+- id: eu.mica.art81.6.non_independent_inducement_conditions
+  title: Non-independent adviser received an inducement outside the Art 81(6) conditions
+  cites: ["eurlex:32023R1114:art81(6)", "eurlex:32023R1114:art81(6)(a)",
+          "eurlex:32023R1114:art81(6)(b)"]
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies:
+    all:
+      - *advice
+      - not: advice.presented_as_independent
+      - advice.third_party_benefits_accepted_retained
+  violated:
+    not:
+      all:
+        - advice.inducement_enhances_quality
+        - advice.inducement_not_impairing_best_interests
+        - advice.inducement_disclosed_before_service
+  exceptions:
+    - id: subject-to-introduces-conditions
+      handles: ["eurlex:32023R1114:art81(6)#m8ec8d9b95a"]
+      status: excluded
+      reason: >
+        detector false positive: "subject to the conditions that the payment or benefit:"
+        introduces points (a) and (b), which are this rule's violated condition, not a carve-out.
+    - use: art143-3-transitional-national-regime
+
+- id: eu.mica.art81.5.portfolio_management_inducement
+  title: Portfolio manager accepted and retained third-party benefits
+  cites: ["eurlex:32023R1114:art81(5)"]
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies: &pm {all: [service.provided, {eq: [service.kind, portfolio_management]}]}
+  violated: pm.third_party_benefits_accepted_retained
+  exceptions: [{use: art143-3-transitional-national-regime}]
+
+- id: eu.mica.art81.14.periodic_statement_overdue
+  title: Portfolio-management periodic statement not provided every three months
+  cites: ["eurlex:32023R1114:art81(14)"]
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies: *pm
+  violated: {gt: [pm.months_since_last_periodic_statement, 3]}
+  exceptions:
+    - id: online-access-with-evidence
+      handles: ["eurlex:32023R1114:art81(14)#m10e6bc4f0a"]
+      status: encoded
+      when:
+        all:
+          - pm.client_online_access
+          - pm.evidence_client_accessed_valuation_in_quarter
+    - use: art143-3-transitional-national-regime

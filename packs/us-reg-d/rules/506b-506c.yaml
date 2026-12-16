@@ -1,0 +1,135 @@
+# Conditions of 230.506(b) and (c).
+
+- id: us.regd.506b2i.purchaser_limit
+  title: "506(b): more than 35 non-accredited purchasers in a 90-day period"
+  cites: ["ecfr:17-CFR-230.506(b)(2)(i)"]
+  status: draft
+  review: {by: null, at: null, notes: null}
+  notes: >
+    The count follows 230.501(e) (see the fact doc); Note 1 to (b)(2)(i) points to 501(e) and to
+    230.502(a) (integration), which is not in the corpus.
+  applies: {eq: [offering.exemption_claimed, rule_506b]}
+  violated: {gt: [offering.purchasers_counted_90d, 35]}
+  exceptions:
+    - id: reasonable-belief-35
+      handles: ["ecfr:17-CFR-230.506(b)(2)(i)#m83ea79caf6"]
+      status: encoded
+      reason: "'or the issuer reasonably believes that there are no more than' 35 purchasers."
+      when: issuer.reasonably_believes_35_or_fewer
+
+- id: us.regd.506b2ii.unsophisticated_purchaser
+  title: "506(b): sale to a non-accredited purchaser who is not sophisticated (alone or with a purchaser representative)"
+  cites: ["ecfr:17-CFR-230.506(b)(2)(ii)", "ecfr:17-CFR-230.501(a)"]
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies:
+    all:
+      - {eq: [offering.exemption_claimed, rule_506b]}
+      - not:
+          any:
+            - {ref: accredited_investor}
+            - issuer.reasonably_believes_accredited
+  violated: {not: purchaser.sophisticated}
+  exceptions:
+    - id: reasonable-belief-sophisticated
+      handles: ["ecfr:17-CFR-230.506(b)(2)(ii)#m17f34aa464"]
+      status: encoded
+      reason: "'or the issuer reasonably believes immediately prior to making any sale that such purchaser comes within this description'."
+      when: issuer.reasonably_believes_sophisticated
+
+- id: us.regd.506c2i.non_accredited_purchaser
+  title: "506(c): sale to a purchaser who is not an accredited investor"
+  cites:
+    - "ecfr:17-CFR-230.506(c)(2)(i)"
+    - "ecfr:17-CFR-230.501(a)"
+    - "ecfr:17-CFR-230.501(a)(1)"
+    - "ecfr:17-CFR-230.501(a)(2)"
+    - "ecfr:17-CFR-230.501(a)(3)"
+    - "ecfr:17-CFR-230.501(a)(4)"
+    - "ecfr:17-CFR-230.501(a)(5)"
+    - "ecfr:17-CFR-230.501(a)(6)"
+    - "ecfr:17-CFR-230.501(a)(7)"
+    - "ecfr:17-CFR-230.501(a)(8)"
+    - "ecfr:17-CFR-230.501(a)(9)"
+    - "ecfr:17-CFR-230.501(a)(10)"
+    - "ecfr:17-CFR-230.501(a)(11)"
+    - "ecfr:17-CFR-230.501(a)(12)"
+    - "ecfr:17-CFR-230.501(a)(13)"
+  status: draft
+  review: {by: null, at: null, notes: null}
+  notes: >
+    Wealth tests: (a)(5) net worth over $1,000,000 and (a)(6) income over $200,000 (or $300,000
+    joint) in each of the two most recent years with a reasonable expectation for the current
+    year. The (a)(5)(i)/(ii) net worth computation (primary residence, 60-day look-back, rights
+    held on July 20, 2010) is applied by whoever supplies purchaser.net_worth_usd_cents.
+  applies: {eq: [offering.exemption_claimed, rule_506c]}
+  violated: {not: {ref: accredited_investor}}
+  exceptions:
+    - id: a-reasonable-belief
+      handles: ["ecfr:17-CFR-230.501(a)#mf86f092458"]
+      status: encoded
+      reason: "501(a): an accredited investor includes a person the issuer reasonably believes comes within a category at the time of sale."
+      when: issuer.reasonably_believes_accredited
+    - id: fp-detector
+      handles:
+        - "ecfr:17-CFR-230.501(a)(11)#m5dad5d9036"
+      status: excluded
+      reason: >
+        detector false positive: in 501(a)(11) "but for the exclusion provided by ... section
+        3(c)(1) or 3(c)(7)" defines the issuers whose knowledgeable employees qualify; it does not
+        narrow the accredited investor definition.
+
+- id: us.regd.506c2ii.accreditation_not_verified
+  title: "506(c): issuer did not take reasonable steps to verify the purchaser's accredited status"
+  cites: ["ecfr:17-CFR-230.506(c)(2)(ii)"]
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies: {eq: [offering.exemption_claimed, rule_506c]}
+  violated: {not: verify.reasonable_steps}
+  exceptions:
+    - id: deemed-verification-methods
+      cites:
+        - "ecfr:17-CFR-230.506(c)(2)(ii)(A)"
+        - "ecfr:17-CFR-230.506(c)(2)(ii)(B)"
+        - "ecfr:17-CFR-230.506(c)(2)(ii)(B)(1)"
+        - "ecfr:17-CFR-230.506(c)(2)(ii)(B)(2)"
+        - "ecfr:17-CFR-230.506(c)(2)(ii)(C)"
+        - "ecfr:17-CFR-230.506(c)(2)(ii)(C)(1)"
+        - "ecfr:17-CFR-230.506(c)(2)(ii)(C)(2)"
+        - "ecfr:17-CFR-230.506(c)(2)(ii)(C)(3)"
+        - "ecfr:17-CFR-230.506(c)(2)(ii)(C)(4)"
+        - "ecfr:17-CFR-230.506(c)(2)(ii)(D)"
+        - "ecfr:17-CFR-230.506(c)(2)(ii)(E)"
+        - "ecfr:17-CFR-230.506(c)(2)(ii)[instruction]"
+      handles:
+        - "ecfr:17-CFR-230.506(c)(2)(ii)#m568df0ce39"
+        - "ecfr:17-CFR-230.506(c)(2)(ii)#m64a57dcb63"
+        - "ecfr:17-CFR-230.506(c)(2)(ii)(D)#m16c45c15bd"
+        - "ecfr:17-CFR-230.506(c)(2)(ii)(E)#m67560b539b"
+      status: encoded
+      reason: >
+        The issuer is deemed to take reasonable steps if it uses one of methods (A)-(E) to verify
+        a natural person, "provided, however, that the issuer does not have knowledge that such
+        person is not an accredited investor"; method (E) is good for five years from the prior
+        verification. The instruction's spouse rules are part of methods (A)/(B). Method (D) is
+        limited to persons who bought before September 23, 2013 and still hold, and method (E)
+        applies only "so long as the issuer is not aware of information to the contrary": both
+        are in the verify.method and issuer.knows_purchaser_not_accredited fact definitions.
+      when:
+        all:
+          - purchaser.is_natural_person
+          - {not: issuer.knows_purchaser_not_accredited}
+          - any:
+              - in: [verify.method, [irs_income_forms, net_worth_documents, third_party_confirmation,
+                                     legacy_506b_certification]]
+              - all:
+                  - {eq: [verify.method, prior_verification_representation]}
+                  - verify.prior_verification_within_5_years
+    - id: methods-non-mandatory
+      cites: ["ecfr:17-CFR-230.506(c)(2)(ii)[instruction]"]
+      handles: ["ecfr:17-CFR-230.506(c)(2)(ii)[instruction]#ma69b926764"]
+      status: excluded
+      reason: >
+        Instruction 1: the issuer "is not required to use any of these methods". Not a defeater:
+        it is why `violated` uses the principles-based verify.reasonable_steps judgment rather
+        than requiring one of the listed methods.

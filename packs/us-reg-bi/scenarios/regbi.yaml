@@ -1,0 +1,205 @@
+# Golden scenarios for us-reg-bi. Rules are draft, so scenarios asserting violation or
+# compliant set require_approved: false. `null` means unknown.
+
+- name: "compliant: every component obligation met"
+  require_approved: false
+  facts: &ok
+    rec.by_bd_or_associated_person: true
+    rec.is_securities_recommendation: true
+    customer.natural_person_or_legal_representative: true
+    customer.uses_primarily_for_personal_family_household: true
+    rec.best_interest: true
+    disclosure.in_writing_at_or_before_recommendation: true
+    disclosure.capacity: true
+    disclosure.fees_and_costs: true
+    disclosure.services_and_limitations: true
+    disclosure.conflicts: true
+    care.reasonable_basis_some_customers: true
+    care.reasonable_basis_this_customer: true
+    rec.part_of_series: false
+    firm.pp_conflicts_disclose_or_eliminate: true
+    firm.pp_conflicts_mitigate_associated_person_incentives: true
+    firm.pp_limitations_disclose_and_prevent: true
+    firm.pp_sales_contests_eliminate: true
+    firm.pp_regbi_compliance: true
+  expect: {verdict: compliant, findings: {}}
+
+- name: "default require_approved: draft rules cannot vouch for compliance"
+  facts: *ok
+  expect: {verdict: escalate, findings: {}}
+
+# --- scope --------------------------------------------------------------------------------------
+
+- name: "scope: recommendation used for business purposes -> not a retail customer -> not_applicable"
+  require_approved: false
+  facts: {<<: *ok, customer.uses_primarily_for_personal_family_household: false}
+  expect: {verdict: not_applicable, findings: {}}
+
+- name: "scope: entity recipient -> not_applicable"
+  require_approved: false
+  facts: {<<: *ok, customer.natural_person_or_legal_representative: false}
+  expect: {verdict: not_applicable, findings: {}}
+
+- name: "scope: purpose of use unknown -> escalate"
+  require_approved: false
+  facts: {<<: *ok, customer.uses_primarily_for_personal_family_household: null}
+  expect: {verdict: escalate, findings: {}}
+
+# --- (a)(1) general obligation and the (a)(2) safe harbour ---------------------------------------
+
+- name: "a1: judged not in best interest but every component met -> (a)(2) satisfies (a)(1)"
+  require_approved: false
+  facts: {<<: *ok, rec.best_interest: false}
+  expect: {verdict: compliant, findings: {}}
+
+- name: "a1: not in best interest and conflicts undisclosed -> both fire"
+  require_approved: false
+  facts: {<<: *ok, rec.best_interest: false, disclosure.conflicts: false}
+  expect:
+    verdict: violation
+    findings: {us.regbi.a1.best_interest: violation, us.regbi.a2iB.conflicts_not_disclosed: violation}
+
+- name: "a1: best-interest judgment absent, a component unknown -> escalate both"
+  require_approved: false
+  facts: {<<: *ok, rec.best_interest: null, firm.pp_regbi_compliance: null}
+  expect:
+    verdict: escalate
+    findings: {us.regbi.a1.best_interest: escalate, us.regbi.a2iv.compliance_pp: escalate}
+
+- name: "a1: best-interest judgment absent but every component met -> compliant"
+  require_approved: false
+  facts: {<<: *ok, rec.best_interest: null}
+  expect: {verdict: compliant, findings: {}}
+
+# --- disclosure ---------------------------------------------------------------------------------
+
+- name: "a2i: disclosure given only orally after the recommendation"
+  require_approved: false
+  facts: {<<: *ok, disclosure.in_writing_at_or_before_recommendation: false}
+  expect: {verdict: violation, findings: {us.regbi.a2i.disclosure_not_written_or_late: violation}}
+
+- name: "a2i: timing of disclosure unknown -> escalate"
+  require_approved: false
+  facts: {<<: *ok, disclosure.in_writing_at_or_before_recommendation: null}
+  expect: {verdict: escalate, findings: {us.regbi.a2i.disclosure_not_written_or_late: escalate}}
+
+- name: "a2iA: material fees and costs not disclosed"
+  require_approved: false
+  facts: {<<: *ok, disclosure.fees_and_costs: false}
+  expect: {verdict: violation, findings: {us.regbi.a2iA.relationship_disclosure_incomplete: violation}}
+
+- name: "a2iA: capacity disclosure unknown but fees missing -> still a violation"
+  require_approved: false
+  facts: {<<: *ok, disclosure.capacity: null, disclosure.fees_and_costs: false}
+  expect: {verdict: violation, findings: {us.regbi.a2iA.relationship_disclosure_incomplete: violation}}
+
+- name: "a2iA: capacity disclosure unknown -> escalate"
+  require_approved: false
+  facts: {<<: *ok, disclosure.capacity: null}
+  expect: {verdict: escalate, findings: {us.regbi.a2iA.relationship_disclosure_incomplete: escalate}}
+
+- name: "a2iB: conflicts not disclosed (component alone)"
+  require_approved: false
+  facts: {<<: *ok, disclosure.conflicts: false}
+  expect: {verdict: violation, findings: {us.regbi.a2iB.conflicts_not_disclosed: violation}}
+
+- name: "a2iB: conflicts disclosure unknown -> escalate"
+  require_approved: false
+  facts: {<<: *ok, disclosure.conflicts: null}
+  expect: {verdict: escalate, findings: {us.regbi.a2iB.conflicts_not_disclosed: escalate}}
+
+# --- care ---------------------------------------------------------------------------------------
+
+- name: "a2iiA: product not understood"
+  require_approved: false
+  facts: {<<: *ok, care.reasonable_basis_some_customers: false}
+  expect: {verdict: violation, findings: {us.regbi.a2iiA.no_reasonable_basis_any_customer: violation}}
+
+- name: "a2iiA: unknown -> escalate"
+  require_approved: false
+  facts: {<<: *ok, care.reasonable_basis_some_customers: null}
+  expect: {verdict: escalate, findings: {us.regbi.a2iiA.no_reasonable_basis_any_customer: escalate}}
+
+- name: "a2iiB: unsuitable for this customer's profile"
+  require_approved: false
+  facts: {<<: *ok, care.reasonable_basis_this_customer: false}
+  expect: {verdict: violation, findings: {us.regbi.a2iiB.not_in_this_customers_best_interest: violation}}
+
+- name: "a2iiB: unknown -> escalate"
+  require_approved: false
+  facts: {<<: *ok, care.reasonable_basis_this_customer: null}
+  expect: {verdict: escalate, findings: {us.regbi.a2iiB.not_in_this_customers_best_interest: escalate}}
+
+- name: "a2iiC: excessive trading in a series of recommendations"
+  require_approved: false
+  facts: {<<: *ok, rec.part_of_series: true, care.series_not_excessive: false}
+  expect: {verdict: violation, findings: {us.regbi.a2iiC.excessive_series: violation}}
+
+- name: "a2iiC: series not excessive -> compliant"
+  require_approved: false
+  facts: {<<: *ok, rec.part_of_series: true, care.series_not_excessive: true}
+  expect: {verdict: compliant, findings: {}}
+
+- name: "a2iiC: single recommendation, excessiveness never assessed -> no finding"
+  require_approved: false
+  facts: {<<: *ok, rec.part_of_series: false, care.series_not_excessive: null}
+  expect: {verdict: compliant, findings: {}}
+
+- name: "a2iiC: unknown whether part of a series -> escalate"
+  require_approved: false
+  facts: {<<: *ok, rec.part_of_series: null}
+  expect: {verdict: escalate, findings: {us.regbi.a2iiC.excessive_series: escalate}}
+
+# --- conflict of interest -----------------------------------------------------------------------
+
+- name: "a2iiiA: no conflicts policies"
+  require_approved: false
+  facts: {<<: *ok, firm.pp_conflicts_disclose_or_eliminate: false}
+  expect: {verdict: violation, findings: {us.regbi.a2iiiA.conflicts_pp: violation}}
+
+- name: "a2iiiA: unknown -> escalate"
+  require_approved: false
+  facts: {<<: *ok, firm.pp_conflicts_disclose_or_eliminate: null}
+  expect: {verdict: escalate, findings: {us.regbi.a2iiiA.conflicts_pp: escalate}}
+
+- name: "a2iiiB: incentive conflicts not mitigated"
+  require_approved: false
+  facts: {<<: *ok, firm.pp_conflicts_mitigate_associated_person_incentives: false}
+  expect: {verdict: violation, findings: {us.regbi.a2iiiB.incentive_conflicts_pp: violation}}
+
+- name: "a2iiiB: unknown -> escalate"
+  require_approved: false
+  facts: {<<: *ok, firm.pp_conflicts_mitigate_associated_person_incentives: null}
+  expect: {verdict: escalate, findings: {us.regbi.a2iiiB.incentive_conflicts_pp: escalate}}
+
+- name: "a2iiiC: proprietary-products-only shelf without limitation policies"
+  require_approved: false
+  facts: {<<: *ok, firm.pp_limitations_disclose_and_prevent: false}
+  expect: {verdict: violation, findings: {us.regbi.a2iiiC.material_limitations_pp: violation}}
+
+- name: "a2iiiC: unknown -> escalate"
+  require_approved: false
+  facts: {<<: *ok, firm.pp_limitations_disclose_and_prevent: null}
+  expect: {verdict: escalate, findings: {us.regbi.a2iiiC.material_limitations_pp: escalate}}
+
+- name: "a2iiiD: quarter-end sales contest on a single fund not eliminated"
+  require_approved: false
+  facts: {<<: *ok, firm.pp_sales_contests_eliminate: false}
+  expect: {verdict: violation, findings: {us.regbi.a2iiiD.sales_contests_pp: violation}}
+
+- name: "a2iiiD: unknown -> escalate"
+  require_approved: false
+  facts: {<<: *ok, firm.pp_sales_contests_eliminate: null}
+  expect: {verdict: escalate, findings: {us.regbi.a2iiiD.sales_contests_pp: escalate}}
+
+# --- compliance ---------------------------------------------------------------------------------
+
+- name: "a2iv: no Reg BI compliance policies"
+  require_approved: false
+  facts: {<<: *ok, firm.pp_regbi_compliance: false}
+  expect: {verdict: violation, findings: {us.regbi.a2iv.compliance_pp: violation}}
+
+- name: "a2iv: unknown -> escalate"
+  require_approved: false
+  facts: {<<: *ok, firm.pp_regbi_compliance: null}
+  expect: {verdict: escalate, findings: {us.regbi.a2iv.compliance_pp: escalate}}

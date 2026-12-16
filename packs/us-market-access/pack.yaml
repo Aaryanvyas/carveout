@@ -1,0 +1,83 @@
+pack: us-market-access
+version: 0.2.0
+title: "US market access rule (17 CFR 240.15c3-5)"
+description: >
+  Risk management controls and supervisory procedures required of a broker or dealer with market
+  access, or that provides others with access to an exchange or ATS: the (b) system and records,
+  the (c)(1) financial and (c)(2) regulatory controls, (d) direct and exclusive control with the
+  (d)(1) allocation, and the (e) review and CEO certification. Cites the verbatim eCFR corpus.
+  All rules are draft: nobody has done legal review. One check describes one broker-dealer's
+  market access arrangements at a point in time.
+jurisdictions: [US]
+corpus: [ecfr/17-CFR-240.15c3-5]
+
+scope: {any: [bd.has_market_access, bd.provides_access_to_others]}
+scope_cites:
+  - "ecfr:17-CFR-240.15c3-5(a)(1)"
+  - "ecfr:17-CFR-240.15c3-5(a)(1)(i)"
+  - "ecfr:17-CFR-240.15c3-5(a)(1)(ii)"
+  - "ecfr:17-CFR-240.15c3-5(b)"
+scope_handles:
+  - id: b-routing-services-per-rule
+    handles: ["ecfr:17-CFR-240.15c3-5(b)#me0957aa10e", "ecfr:17-CFR-240.15c3-5(b)#m4ab097714f"]
+    status: excluded
+    reason: >
+      Not a scope carve-out: a routing-only broker-dealer still has to comply with (c)(1)(ii), so
+      the scope stays wide and the (b) routing exemption is encoded per rule by exception
+      b-routing-services (when bd.only_exempt_routing), left off us.mktaccess.c1ii.erroneous_orders.
+
+facts:
+  bd.has_market_access:
+    type: bool
+    doc: "The broker or dealer has market access ((a)(1)): access to trading in securities on an exchange or ATS as a member or subscriber, or, as a broker-dealer ATS operator, provides access to trading on its ATS to a non-broker-dealer."
+  bd.provides_access_to_others:
+    type: bool
+    doc: "The broker or dealer provides a customer or any other person with access to an exchange or ATS through use of its market participant identifier or otherwise ((b))."
+  bd.only_exempt_routing:
+    type: bool
+    doc: "The broker-dealer's market access consists only of routing orders on behalf of an exchange or ATS to access other trading centers with protected quotations in compliance with Rule 611 of Regulation NMS (NMS stocks) or a national market system plan for listed options ((b), third sentence)."
+  bd.sec_exemptive_order:
+    type: bool
+    doc: "A Commission order under (f) exempts this broker or dealer from the provision in question, and any terms and conditions of the order are met."
+  controls.system_established:
+    type: bool
+    doc: "A system of risk management controls and supervisory procedures reasonably designed to manage the financial, regulatory and other risks of the market access business is established, documented and maintained ((b))."
+  controls.records_preserved:
+    type: bool
+    doc: "A copy of the supervisory procedures and a written description of the risk management controls are preserved as books and records consistent with 240.17a-4(e)(7) ((b))."
+  controls.credit_capital_thresholds:
+    type: bool
+    doc: "Controls reasonably designed to prevent entry of orders exceeding appropriate pre-set credit or capital thresholds in the aggregate for each customer and the firm (and where appropriate by sector, security or otherwise), by rejecting such orders ((c)(1)(i))."
+  controls.erroneous_order_parameters:
+    type: bool
+    doc: "Controls reasonably designed to prevent entry of erroneous orders by rejecting orders that exceed appropriate price or size parameters, order by order or over a short period, or that indicate duplicative orders ((c)(1)(ii))."
+  controls.pre_order_regulatory_checks:
+    type: bool
+    doc: "Controls reasonably designed to prevent entry of orders unless all regulatory requirements to be satisfied on a pre-order entry basis are met ((c)(2)(i))."
+  controls.restricted_securities_block:
+    type: bool
+    doc: "Controls reasonably designed to prevent entry of orders in securities the firm, customer or other person is restricted from trading ((c)(2)(ii))."
+  controls.access_restricted_to_authorized:
+    type: bool
+    doc: "Access to trading systems and technology providing market access is restricted to persons and accounts pre-approved and authorized by the broker or dealer ((c)(2)(iii))."
+  controls.surveillance_post_trade_reports:
+    type: bool
+    doc: "Appropriate surveillance personnel receive immediate post-trade execution reports resulting from market access ((c)(2)(iv))."
+  controls.direct_exclusive_control:
+    type: bool
+    doc: "All (c) financial and regulatory controls and procedures are under the direct and exclusive control of the broker or dealer ((d))."
+  controls.allocation_meets_d1:
+    type: bool
+    doc: "Every control not under the firm's direct and exclusive control is a specific (c)(2) regulatory control allocated by written contract, after a thorough due diligence review, to a customer that is a registered broker or dealer ((d)(1))."
+  controls.allocation_reasonable_basis:
+    type: bool
+    doc: "The firm has a reasonable basis for determining that the customer, from its position in the transaction and relationship with the ultimate customer, has better access to that ultimate customer and its trading information and can implement the controls more effectively ((d)(1) proviso)."
+  controls.review_system:
+    type: bool
+    doc: "A system for regularly reviewing the effectiveness of the (b) and (c) controls and procedures and promptly addressing issues is established, documented and maintained ((e))."
+  controls.annual_review_documented:
+    type: bool
+    doc: "The market access business has been reviewed no less frequently than annually under written procedures; the review is documented and the procedures and review documentation preserved consistent with 240.17a-4(e)(7) and (b) ((e)(1))."
+  controls.ceo_annual_certification:
+    type: bool
+    doc: "The CEO (or equivalent) has certified on an annual basis that the controls comply with (b) and (c) and that the review was conducted, and the certification is preserved consistent with 240.17a-4(b) ((e)(2))."

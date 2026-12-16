@@ -1,0 +1,72 @@
+# 275.206(4)-1(a): general prohibitions. Each rule's addressee is the preamble's adviser
+# registered or required to be registered; the advertisement test is in the pack scope.
+
+- id: us.ia.mkt.a1.untrue_or_omission
+  title: Advertisement includes an untrue statement of material fact or a misleading omission
+  cites: ["ecfr:17-CFR-275.206(4)-1", "ecfr:17-CFR-275.206(4)-1(a)", "ecfr:17-CFR-275.206(4)-1(a)(1)"]
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies: adviser.sec_registered_or_required
+  violated: ad.untrue_or_misleading_omission
+  exceptions: []
+
+- id: us.ia.mkt.a2.unsubstantiated
+  title: Advertisement includes a material statement of fact the adviser cannot reasonably expect to substantiate
+  cites: ["ecfr:17-CFR-275.206(4)-1", "ecfr:17-CFR-275.206(4)-1(a)", "ecfr:17-CFR-275.206(4)-1(a)(2)"]
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies: adviser.sec_registered_or_required
+  violated: ad.unsubstantiated_material_fact
+  exceptions: []
+
+- id: us.ia.mkt.a3.misleading_implication
+  title: Advertisement likely to cause an untrue or misleading implication about the adviser
+  cites: ["ecfr:17-CFR-275.206(4)-1", "ecfr:17-CFR-275.206(4)-1(a)", "ecfr:17-CFR-275.206(4)-1(a)(3)"]
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies: adviser.sec_registered_or_required
+  violated: ad.misleading_implication
+  exceptions: []
+
+- id: us.ia.mkt.a4.benefits_without_risks
+  title: Advertisement discusses potential benefits without fair and balanced treatment of material risks
+  cites: ["ecfr:17-CFR-275.206(4)-1", "ecfr:17-CFR-275.206(4)-1(a)", "ecfr:17-CFR-275.206(4)-1(a)(4)"]
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies: {all: [adviser.sec_registered_or_required, ad.discusses_benefits]}
+  violated: {not: ad.benefits_risks_fair_balanced}
+  exceptions: []
+
+- id: us.ia.mkt.a5.specific_advice_unbalanced
+  title: Advertisement references specific investment advice not presented fairly and in a balanced way
+  cites: ["ecfr:17-CFR-275.206(4)-1", "ecfr:17-CFR-275.206(4)-1(a)", "ecfr:17-CFR-275.206(4)-1(a)(5)"]
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies: {all: [adviser.sec_registered_or_required, ad.references_specific_advice]}
+  violated: {not: ad.specific_advice_fair_balanced}
+  exceptions: []
+
+- id: us.ia.mkt.a6.performance_cherry_picking
+  title: Performance results or periods included, excluded or presented in a manner that is not fair and balanced
+  cites: ["ecfr:17-CFR-275.206(4)-1", "ecfr:17-CFR-275.206(4)-1(a)", "ecfr:17-CFR-275.206(4)-1(a)(6)"]
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies: adviser.sec_registered_or_required
+  violated: ad.performance_selection_not_fair_balanced
+  exceptions:
+    - id: fp-exclude-verb
+      handles: ["ecfr:17-CFR-275.206(4)-1(a)(6)#m1cb5c36543"]
+      status: excluded
+      reason: >
+        detector false positive: "exclude performance results" is part of the prohibited conduct
+        ("Include or exclude performance results ... in a manner that is not fair and balanced"),
+        not a carve-out.
+
+- id: us.ia.mkt.a7.otherwise_misleading
+  title: Advertisement otherwise materially misleading
+  cites: ["ecfr:17-CFR-275.206(4)-1", "ecfr:17-CFR-275.206(4)-1(a)", "ecfr:17-CFR-275.206(4)-1(a)(7)"]
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies: adviser.sec_registered_or_required
+  violated: ad.otherwise_materially_misleading
+  exceptions: []

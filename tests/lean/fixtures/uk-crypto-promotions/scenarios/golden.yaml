@@ -1,0 +1,111 @@
+# Golden scenarios (carveout scenario format). The Lean tests certify each one.
+- name: 'u1-compliant: fully documented promotion to a certified HNW client'
+  facts:
+    promo.targets_gb: true
+    product.kind: qualifying_cryptoasset
+    promo.direct_offer: true
+    client.category: certified_hnw
+    promo.headline_warning_present: true
+    promo.warning_text_compliant: true
+    promo.incentive_to_invest: false
+    promo.communicator_authorised: true
+    client.first_time_investor: true
+    client.personalised_warning_acknowledged: true
+    client.appropriateness_assessed: true
+    client.appropriateness_passed: true
+    client.hours_since_personalised_warning: 30
+    client.categorisation_age_days: 100
+    client.rmmi_share_bps: 500
+  expect:
+    verdict: compliant
+    findings: {}
+- name: 'u2-violations: untreated promotion to an uncategorised retail client'
+  facts:
+    promo.targets_gb: true
+    product.kind: qualifying_cryptoasset
+    promo.direct_offer: true
+    client.category: retail_uncategorised
+    promo.headline_warning_present: false
+    promo.incentive_to_invest: true
+    promo.communicator_authorised: true
+    client.first_time_investor: true
+    client.personalised_warning_acknowledged: false
+    client.appropriateness_assessed: false
+    client.hours_since_personalised_warning: 2
+  expect:
+    verdict: violation
+    findings:
+      uk.cobs.22.6.2R.cooling_off: violation
+      uk.cobs.4.12.4R.uncategorised_retail: violation
+      uk.cobs.4.12A.13R.missing_warning: violation
+      uk.cobs.4.12A.21R.personalised_warning: violation
+      uk.cobs.4.12A.22R.incentive_ban: violation
+      uk.cobs.4.12B.appropriateness_missing: violation
+- name: 'u3-unknown-communicator: everything fine but authorisation of the communicator unknown'
+  facts:
+    promo.targets_gb: true
+    product.kind: qualifying_cryptoasset
+    promo.direct_offer: true
+    client.category: certified_hnw
+    promo.headline_warning_present: true
+    promo.warning_text_compliant: true
+    promo.incentive_to_invest: false
+    client.first_time_investor: false
+    client.appropriateness_assessed: true
+    client.appropriateness_passed: true
+    client.categorisation_age_days: 100
+  expect:
+    verdict: escalate
+    findings:
+      uk.perg.8.37.unauthorised_communicator: escalate
+- name: 'u4-marked-exemption: unauthorised communicator; FPO exemptions are marked, so escalate rather than violation'
+  facts:
+    promo.targets_gb: true
+    product.kind: qualifying_cryptoasset
+    promo.direct_offer: false
+    client.category: professional
+    promo.headline_warning_present: false
+    promo.incentive_to_invest: true
+    promo.communicator_authorised: false
+  expect:
+    verdict: escalate
+    findings:
+      uk.perg.8.37.unauthorised_communicator: escalate
+- name: 'u5-not-applicable: promotion of a security, not a qualifying cryptoasset'
+  facts:
+    promo.targets_gb: true
+    product.kind: security
+  expect:
+    verdict: not_applicable
+    findings: {}
+- name: 'u6-professional: no risk warning, but professional client (encoded exception)'
+  facts:
+    promo.targets_gb: true
+    product.kind: qualifying_cryptoasset
+    promo.direct_offer: true
+    client.category: professional
+    promo.headline_warning_present: false
+    promo.incentive_to_invest: true
+    promo.communicator_authorised: true
+    client.first_time_investor: true
+  expect:
+    verdict: compliant
+    findings: {}
+- name: 'u7-reviewed-rule: restricted investor over the 10% cap; the cap rule is only reviewed, so escalate'
+  facts:
+    promo.targets_gb: true
+    product.kind: qualifying_cryptoasset
+    promo.direct_offer: true
+    client.category: restricted_investor
+    promo.headline_warning_present: true
+    promo.warning_text_compliant: true
+    promo.incentive_to_invest: false
+    promo.communicator_authorised: true
+    client.first_time_investor: false
+    client.appropriateness_assessed: true
+    client.appropriateness_passed: true
+    client.rmmi_share_bps: 2500
+  expect:
+    verdict: escalate
+    findings:
+      uk.cobs.4.12.4R.restricted_investor_cap: violation

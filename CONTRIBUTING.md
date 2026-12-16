@@ -1,0 +1,71 @@
+# Contributing to carveout
+
+Thanks for helping. Bug reports, corrections to how a rule reads the regulation, new rules and
+new packs are all welcome. Corrections that cite the provision text are especially valuable.
+
+## Development setup
+
+You need [uv](https://docs.astral.sh/uv/). It installs a suitable Python (3.10 or later) for you.
+
+```sh
+git clone https://github.com/esploro-group/carveout.git
+cd carveout
+uv sync --all-extras          # core, the `ingest` extra (httpx, lxml) and the dev tools
+uv run carveout packs         # smoke test: lists the bundled packs
+```
+
+## Tests and lint
+
+```sh
+uv run ruff check .           # lint
+uv run ruff format --check .  # formatting (run `uv run ruff format .` to fix)
+uv run pytest                 # unit, scenario, CLI, MCP, property, ingest and Lean tests
+for p in packs/*/; do uv run carveout lint "$p"; done   # pack lint, blocking in CI
+```
+
+CI runs all of these on Python 3.10 to 3.13.
+
+The Lean tests (`tests/lean`) need Lean 4 and skip when `lake` is not on `PATH` or in
+`~/.elan/bin`. To run them, install [elan](https://github.com/leanprover/elan); the toolchain
+is pinned in `src/carveout/lean/templates/lean-toolchain` and elan fetches it on first use. CI
+runs them in a separate job.
+
+## Adding or changing a rule
+
+Read [SPEC.md](SPEC.md) first: it is the contract between the engine, the ingester and the Lean
+exporter.
+
+1. Make sure the provision is in the verbatim corpus. If it isn't, ingest it, for example
+   `uv run carveout ingest ecfr "17 CFR 230.144"`, and commit the new `corpus/` file together
+   with the updated `corpus/MANIFEST.json`.
+2. Write the rule in `packs/<pack>/rules/*.yaml`. Cite provision ids, not prose. New rules start
+   at `status: draft`.
+3. Account for every carve-out marker in the provisions you cite: encode it (`encoded` with a
+   `when`), mark it as known but not yet encoded (`marked`, with a `reason`) or exclude it
+   (`excluded`, with a `reason`). Lint L1 fails until every marker is handled.
+4. Add scenarios in `packs/<pack>/scenarios/*.yaml`, including near misses, unknown facts
+   (which must escalate) and each exception that applies.
+5. Run `uv run carveout lint <pack>` and `uv run pytest`.
+
+Only maintainers move a rule to `reviewed` or `approved`. Nobody has done legal review of the
+packs yet, so please don't change a status in a pull request.
+
+## Adding a pack
+
+Create `packs/<pack-id>/` with `pack.yaml` (header, `corpus_roots`, fact schema, scope),
+`rules/`, `scenarios/` and, if several rules share exceptions, `exceptions/`. Existing packs such
+as `packs/us-rule-144` are compact examples. Add the pack to the table in the README.
+
+## Pull requests
+
+- Fork, branch from `main`, and open a pull request against `main`.
+- Keep each pull request to one change, with tests or scenarios that cover it.
+- Make sure lint, formatting and tests pass locally.
+- Explain any change to verdict behaviour and cite the provision text it depends on.
+- No CLA or DCO sign-off is needed. By contributing you agree that your contribution is
+  licensed under the project's [Apache-2.0 licence](LICENSE).
+
+## Conduct
+
+This project follows the [Code of Conduct](CODE_OF_CONDUCT.md). Report security issues as
+described in [SECURITY.md](SECURITY.md), not in public issues.

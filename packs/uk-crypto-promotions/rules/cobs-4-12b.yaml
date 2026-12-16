@@ -1,0 +1,26 @@
+- id: uk.cobs.4.12B.appropriateness_not_assessed
+  title: Retail RMMI investment progressed without an appropriateness assessment
+  cites: ["fca:COBS 4.12B"]
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies:
+    all:
+      - {eq: [product.kind, qualifying_cryptoasset]}
+      - in: [client.category, [retail_uncategorised, retail_restricted_investor, retail_certified_hnw,
+                               retail_certified_sophisticated, retail_self_certified_sophisticated]]
+  violated: {not: client.appropriateness_assessed}
+  exceptions: []
+
+- id: uk.cobs.4.12B.appropriateness_failed
+  title: Retail RMMI investment progressed after a failed appropriateness assessment
+  cites: ["fca:COBS 4.12B"]
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies:
+    all:
+      - {eq: [product.kind, qualifying_cryptoasset]}
+      - in: [client.category, [retail_uncategorised, retail_restricted_investor, retail_certified_hnw,
+                               retail_certified_sophisticated, retail_self_certified_sophisticated]]
+      - client.appropriateness_assessed
+  violated: {not: client.appropriateness_passed}
+  exceptions: []

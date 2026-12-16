@@ -1,0 +1,70 @@
+- id: uk.sysc.6.1.1R.record_retention
+  title: Approval record for the promotion not retained
+  cites: ["fca:SYSC 6.1.1R"]
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies: {eq: [product.kind, qualifying_cryptoasset]}
+  violated: {not: promo.compliance_record_retained}
+  exceptions: []
+
+- id: uk.sup.10C.smf16_traceability
+  title: Promotion approval not traceable to the SMF16 holder
+  cites: ["fca:SUP 10C SMF16"]
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies: {eq: [product.kind, qualifying_cryptoasset]}
+  violated: {not: promo.approval_traceable_to_smf16}
+  exceptions: []
+
+- id: uk.perg.8.37.unauthorised_communicator
+  title: Cryptoasset promotion neither made nor approved by an authorised person
+  cites: ["fca:PERG 8.37"]
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies: {eq: [product.kind, qualifying_cryptoasset]}
+  violated:
+    all:
+      - {not: promo.communicator_authorised}
+      - {not: promo.approved_by_authorised_person}
+  notes: >
+    Whether s21 is breached (authorised communicator, s21(2)(b)/(2A) approval, s21(3), and the
+    Financial Promotion Order exemptions, including art 73ZA for MLR-registered cryptoasset
+    businesses with its conditions) is decided by delegating to the uk-financial-promotion pack on
+    the same input. Its facts (comm.*, communicator.*, approval.*, fpo.*) are accepted as input
+    here. An unauthorised, unapproved communicator is excused only if that pack is definitely
+    compliant: violation if it reports a violation, escalate if it escalates or is
+    not_applicable (outside its coverage, see the marked exception).
+  exceptions:
+    - id: s21-not-breached-per-uk-financial-promotion
+      cites: ["legislation-uk:ukpga/2000/8/section/21(1)", "legislation-uk:ukpga/2000/8/section/21(2)"]
+      handles: ["fca:PERG 8.37#m1", "fca:PERG 8.37#m2",
+                "legislation-uk:ukpga/2000/8/section/21(2)#m04e6bff328",
+                "legislation-uk:ukpga/2000/8/section/21(2)#mf32ec28ea4"]
+      status: encoded
+      reason: >
+        PERG 8.37's exemptions (FPO exemptions, s21(5) exclusions, MLR-registered cryptoasset
+        businesses: FPO art 73ZA) and the s21(2) gateways are all encoded (or marked) in
+        uk-financial-promotion; delegated as a whole.
+      when: {pack: [uk-financial-promotion, compliant]}
+    - id: outside-uk-financial-promotion-scope
+      handles: []
+      status: marked
+      reason: >
+        uk-financial-promotion is not_applicable when the communication does not relate (only) to
+        FPO Sch 1 paras 3-11 activities: either it involves no controlled activity (then s21 does
+        not bite and the communicator needs no gateway) or it relates to deposits, insurance or
+        claims management, which that pack does not cover. Which of the two holds is not decided
+        here, so this case escalates rather than reporting a definite violation.
+      when: {pack: [uk-financial-promotion, not_applicable]}
+
+- id: uk.cobs.4.5A.3R.not_fair_clear
+  title: Promotion not fair, clear and not misleading
+  cites: ["fca:COBS 4.5A.3R"]
+  status: draft
+  review: {by: null, at: null, notes: null}
+  notes: >
+    The old pack treated this as an embedding-scored principle and its fact defaulted to True,
+    hiding violations (audit bug e). Here the reviewer's judgment is a fact with no default.
+  applies: {eq: [product.kind, qualifying_cryptoasset]}
+  violated: {not: promo.fair_clear_not_misleading}
+  exceptions: []

@@ -1,0 +1,104 @@
+# Ported from an earlier prototype's scenarios (US legs). Rules are draft: require_approved: false.
+# The 506(c) accredited-verification legs (S15, S16) now live in pack us-reg-d; here a 506(c)
+# offering defeats section 5 only when its conditions are confirmed.
+
+- name: S16 US Reg D 506(c) general solicitation, conditions confirmed via us-reg-d
+  require_approved: false
+  facts: &compliant
+    promo.originates_in_us: true
+    client.us_person: true
+    product.is_security: true
+    promo.is_offer: true
+    offering.registration_effective: false
+    offering.exemption: reg_d_506c
+    offering.exemption_confirmed: true
+    promo.paid_by_issuer_underwriter_or_dealer: false
+    client.sec_category: accredited
+    firm.broker_dealer: false
+    firm.investment_adviser: false
+  expect: {verdict: compliant, findings: {}}
+
+- name: S15 US Reg D 506(c) without confirmation of its conditions -> escalate
+  require_approved: false
+  facts:
+    <<: *compliant
+    offering.exemption_confirmed: null
+  expect:
+    verdict: escalate
+    findings: {us.sa.5.unregistered_offer: escalate}
+
+- name: S15b US Reg D 506(c) whose conditions failed in us-reg-d -> violation
+  require_approved: false
+  facts:
+    <<: *compliant
+    offering.exemption_confirmed: false
+  expect:
+    verdict: violation
+    findings: {us.sa.5.unregistered_offer: violation}
+
+- name: S13 US marketing an unregistered security to retail
+  require_approved: false
+  facts:
+    <<: *compliant
+    offering.exemption: none
+    client.sec_category: retail
+    client.form_crs_delivered: true
+  expect:
+    verdict: violation
+    findings: {us.sa.5.unregistered_offer: violation}
+
+- name: S14 US paid influencer promotion without 17(b) disclosure
+  require_approved: false
+  facts:
+    <<: *compliant
+    offering.registration_effective: true
+    offering.exemption: none
+    promo.paid_by_issuer_underwriter_or_dealer: true
+    promo.compensation_disclosed: false
+    client.sec_category: retail
+    client.form_crs_delivered: true
+  expect:
+    verdict: violation
+    findings: {us.sa.17b.undisclosed_paid_promotion: violation}
+
+- name: S14b 17(b) consideration disclosed -> compliant
+  require_approved: false
+  facts:
+    <<: *compliant
+    offering.registration_effective: true
+    offering.exemption: none
+    promo.paid_by_issuer_underwriter_or_dealer: true
+    promo.compensation_disclosed: true
+  expect: {verdict: compliant, findings: {}}
+
+- name: S14c 17(b) disclosure unknown -> escalate
+  require_approved: false
+  facts:
+    <<: *compliant
+    offering.registration_effective: true
+    offering.exemption: none
+    promo.paid_by_issuer_underwriter_or_dealer: true
+  expect:
+    verdict: escalate
+    findings: {us.sa.17b.undisclosed_paid_promotion: escalate}
+
+- name: S18 US leg of triple-jurisdiction promotion blocks (unregistered, no exemption)
+  require_approved: false
+  facts:
+    <<: *compliant
+    offering.exemption: none
+    client.sec_category: retail
+    client.form_crs_delivered: false
+  expect:
+    verdict: violation
+    findings: {us.sa.5.unregistered_offer: violation}
+
+- name: Unconfirmed 'other' exemption escalates
+  require_approved: false
+  facts:
+    <<: *compliant
+    offering.exemption: other
+    offering.exemption_confirmed: null
+  expect:
+    verdict: escalate
+    findings: {us.sa.5.unregistered_offer: escalate}

@@ -1,0 +1,16 @@
+.venv/
+__pycache__/
+*.pyc
+.lake/
+lean/**/.lake/
+dist/
+.pytest_cache/
+.ruff_cache/
+.claude/
+.hypothesis/
+.coverage
+coverage.xml
+htmlcov/
+build/
+*.egg-info/
+scripts/screenshots/.build/

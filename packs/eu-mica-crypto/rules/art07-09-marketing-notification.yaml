@@ -1,0 +1,265 @@
+# MiCA Art 7 (marketing communications), Art 8 (notification) and Art 9 (publication).
+#
+# The Art 4(3) cases take an offer out of Title II altogether, so they are exceptions to every
+# rule here that concerns an offer; the Art 4(2) exemptions only lift the white-paper requirement
+# (relevant to Art 7(2)). Art 143(2)(a): for crypto-assets admitted to trading before
+# 30 December 2024, Arts 7 and 9 apply only to marketing communications published after that
+# date (art143-2a-marketing); other Title II requirements do not apply to them (art143-2).
+
+- id: eu.mica.art7.1a.not_identifiable
+  title: Marketing communication not clearly identifiable as such
+  cites: ["eurlex:32023R1114:art7(1)", "eurlex:32023R1114:art7(1)(a)"]
+  status: draft
+  review: {by: null, at: null, notes: null}
+  notes: The fixture-era pack defaulted identifiable_as_marketing to true, hiding violations.
+  applies: promo.is_marketing_communication
+  violated: {not: promo.identifiable_as_marketing}
+  exceptions:
+    - &ex_art7_1_other_than
+      id: art-or-emt
+      handles: ["eurlex:32023R1114:art7(1)#m6cf9e2c287"]
+      status: encoded
+      when: {in: [product.kind, [asset_referenced_token, e_money_token]]}
+    - use: art4-3a-offered-for-free
+    - use: art4-3b-validation-reward
+    - use: art4-3c-utility-token-existing-service
+    - use: art4-3d-limited-network
+    - use: art4-3-notification-wording
+    - use: art143-1-offer-ended-before-application
+    - use: art143-2a-marketing-published-before-application
+
+- id: eu.mica.art7.1b.not_fair_clear
+  title: Marketing communication not fair, clear and not misleading
+  cites: ["eurlex:32023R1114:art7(1)", "eurlex:32023R1114:art7(1)(b)"]
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies: promo.is_marketing_communication
+  violated: {not: promo.fair_clear_not_misleading}
+  exceptions:
+    - *ex_art7_1_other_than
+    - use: art4-3a-offered-for-free
+    - use: art4-3b-validation-reward
+    - use: art4-3c-utility-token-existing-service
+    - use: art4-3d-limited-network
+    - use: art4-3-notification-wording
+    - use: art143-1-offer-ended-before-application
+    - use: art143-2a-marketing-published-before-application
+
+- id: eu.mica.art7.1c.inconsistent_with_white_paper
+  title: Marketing communication inconsistent with the white paper
+  cites: ["eurlex:32023R1114:art7(1)", "eurlex:32023R1114:art7(1)(c)"]
+  status: draft
+  review: {by: null, at: null, notes: null}
+  notes: >
+    Point (c) applies "where such crypto-asset white paper is required pursuant to Article 4 or
+    5". A white paper that has been drawn up is required: either Art 4/5 requires it, or it was
+    drawn up voluntarily and Art 4(8) applies the Title. So the rule applies when one is drawn up.
+  applies: {all: [promo.is_marketing_communication, white_paper.drawn_up]}
+  violated: {not: promo.consistent_with_white_paper}
+  exceptions:
+    - *ex_art7_1_other_than
+    - use: art143-1-offer-ended-before-application
+    - use: art143-2a-marketing-published-before-application
+
+- id: eu.mica.art7.1d.white_paper_not_stated_published
+  title: Marketing communication does not state that the white paper is published, with website, telephone and email
+  cites: ["eurlex:32023R1114:art7(1)", "eurlex:32023R1114:art7(1)(d)"]
+  status: draft
+  review: {by: null, at: null, notes: null}
+  notes: >
+    Point (d) requires every communication to state that a white paper "has been published",
+    with the offeror's website, telephone number and email. Violated when the statement is
+    missing, or when no white paper (this offer's, or an existing one reused under Art 4(7)) has
+    been published, so that the statement cannot be true; where none is published and one is
+    required, Art 7(2) is breached as well. Where the offer is exempt from the white paper under
+    Art 4(2), the text gives no way to comply; whether point (d) then applies needs legal
+    judgement, so that carve-out is marked, with a `when`: it can only matter when no white paper
+    is published, so a communication about a published white paper can still be a definite
+    violation. (Re-merged: this was split into two rules before marked exceptions took `when`.)
+  applies: promo.is_marketing_communication
+  violated:
+    any:
+      - not: promo.states_white_paper_published_with_contacts
+      - not: {any: [white_paper.published, white_paper.existing_published_per_art9]}
+  exceptions:
+    - *ex_art7_1_other_than
+    - use: art4-3a-offered-for-free
+    - use: art4-3b-validation-reward
+    - use: art4-3c-utility-token-existing-service
+    - use: art4-3d-limited-network
+    - use: art4-3-notification-wording
+    - use: art143-1-offer-ended-before-application
+    - use: art143-2a-marketing-published-before-application
+    - id: art4-2-exempt-offer-without-white-paper
+      cites: ["eurlex:32023R1114:art4(2)"]
+      handles: ["eurlex:32023R1114:art4(2)#mdaa1c52283", "eurlex:32023R1114:art4(2)#m062f6d0cb8",
+                "eurlex:32023R1114:art4(2)#mec5a2bdb94"]
+      status: marked
+      when:
+        not: {any: [white_paper.published, white_paper.existing_published_per_art9]}
+      reason: >
+        Art 4(2) lifts the white-paper requirements but not Art 4(1)(e)/Art 7; point (d) assumes a
+        published white paper, while point (c) is limited to cases "where such crypto-asset white
+        paper is required". Whether point (d) applies to marketing for an offer exempt under
+        Art 4(2) without a white paper needs legal review before this can be encoded. Only
+        relevant when no white paper has been published (the `when`).
+
+- id: eu.mica.art7.1e.statement_missing
+  title: Marketing communication lacks the prescribed "not reviewed or approved" statement
+  cites: ["eurlex:32023R1114:art7(1)", "eurlex:32023R1114:art7(1)(e)"]
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies: promo.is_marketing_communication
+  violated: {not: promo.art7_1e_statement_present}
+  exceptions:
+    - *ex_art7_1_other_than
+    - use: art4-3a-offered-for-free
+    - use: art4-3b-validation-reward
+    - use: art4-3c-utility-token-existing-service
+    - use: art4-3d-limited-network
+    - use: art4-3-notification-wording
+    - use: art143-1-offer-ended-before-application
+    - use: art143-2a-marketing-published-before-application
+
+- id: eu.mica.art7.2.disseminated_before_white_paper
+  title: Marketing communication disseminated before the required white paper is published
+  cites: ["eurlex:32023R1114:art7(2)"]
+  status: draft
+  review: {by: null, at: null, notes: null}
+  notes: >
+    The fixture-era pack cited Art 8 for this and attached a "simultaneous non-EU offer"
+    carve-out that is not in the text. Art 7(2)'s "market soundings ... shall not be affected"
+    sentence and its "where ... required pursuant to Article 4 or 5" condition are encoded below.
+    Art 7(2) is Title II only (the provision says "a crypto-asset white paper is required
+    pursuant to Article 4 or 5").
+  applies: {all: [promo.is_marketing_communication, {eq: [product.kind, crypto_asset_other]}]}
+  violated: {not: white_paper.published}
+  exceptions:
+    - id: market-sounding
+      handles: ["eurlex:32023R1114:art7(2)#m712bca685d"]
+      status: encoded
+      when: promo.is_market_sounding
+    - use: art4-2a-fewer-than-150-per-member-state
+    - use: art4-2b-consideration-up-to-eur-1m
+    - use: art4-2c-qualified-investors-only
+    - use: art4-7-subsequent-offer-existing-white-paper
+    - id: art5-4-no-white-paper-required
+      cites: ["eurlex:32023R1114:art5(4)", "eurlex:32023R1114:art5(4)(a)",
+              "eurlex:32023R1114:art5(4)(b)"]
+      handles: ["eurlex:32023R1114:art5(4)#m420f3ff98a", "eurlex:32023R1114:art5(4)#m5398f3ef60",
+                "eurlex:32023R1114:art5(4)(a)#m2255c4b2dc", "eurlex:32023R1114:art5(4)(b)#md2b6d51d0a"]
+      status: encoded
+      when:
+        all:
+          - not: offer.public_offer_in_union
+          - product.admitted_on_other_eu_platform
+          - white_paper.existing_drawn_up_per_art6
+          - white_paper.existing_updated_per_art12
+          - white_paper.author_consent_in_writing
+    - use: art4-3a-offered-for-free
+    - use: art4-3b-validation-reward
+    - use: art4-3c-utility-token-existing-service
+    - use: art4-3d-limited-network
+    - use: art4-3-notification-wording
+    - use: art143-1-offer-ended-before-application
+    - use: art143-2a-marketing-published-before-application
+
+- id: eu.mica.art8.2.not_notified_on_request
+  title: Marketing communication not notified to the competent authority on request
+  cites: ["eurlex:32023R1114:art8(2)"]
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies: {all: [promo.is_marketing_communication, nca.requested_marketing_notification]}
+  violated: {not: promo.notified_to_nca}
+  exceptions:
+    - id: art-or-emt
+      handles: ["eurlex:32023R1114:art8(2)#m363cc8bd29"]
+      status: encoded
+      when: {in: [product.kind, [asset_referenced_token, e_money_token]]}
+    - use: art4-3a-offered-for-free
+    - use: art4-3b-validation-reward
+    - use: art4-3c-utility-token-existing-service
+    - use: art4-3d-limited-network
+    - use: art4-3-notification-wording
+    - use: art143-1-offer-ended-before-application
+    - use: art143-2-admitted-before-application
+
+- id: eu.mica.art8.4.notification_lacks_explanation
+  title: White paper notified without the Art 8(4) explanation of why the crypto-asset is not excluded, an EMT or an ART
+  cites: ["eurlex:32023R1114:art8(4)"]
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies: {all: [white_paper.notified, {eq: [product.kind, crypto_asset_other]}]}
+  violated: {not: white_paper.notification_includes_art8_4_explanation}
+  exceptions:
+    - id: explanation-content
+      handles: ["eurlex:32023R1114:art8(4)#ma1a88d2013"]
+      status: excluded
+      reason: >
+        detector false positive: "should not be considered to be" introduces what the explanation
+        must cover (points (a) to (c)); it is not a carve-out.
+    - use: art143-1-offer-ended-before-application
+    - use: art143-2-admitted-before-application
+
+- id: eu.mica.art8.5.notified_too_late
+  title: White paper notified fewer than 20 working days before publication
+  cites: ["eurlex:32023R1114:art8(5)"]
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies:
+    all:
+      - white_paper.notified
+      - white_paper.published
+      - {eq: [product.kind, crypto_asset_other]}
+  violated: {lt: [white_paper.notification_working_days_before_publication, 20]}
+  exceptions:
+    - use: art143-1-offer-ended-before-application
+    - use: art143-2-admitted-before-application
+
+- id: eu.mica.art9.1.white_paper_not_on_website
+  title: White paper not published on a publicly accessible website before the start date
+  cites: ["eurlex:32023R1114:art9(1)"]
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies: white_paper.drawn_up
+  violated: {not: white_paper.on_public_website_before_start}
+  exceptions:
+    - &ex_art9_1_other_than
+      id: art-or-emt
+      handles: ["eurlex:32023R1114:art9(1)#m9fa37bf5e6"]
+      status: encoded
+      when: {in: [product.kind, [asset_referenced_token, e_money_token]]}
+    - use: art143-1-offer-ended-before-application
+    - use: art143-2-admitted-before-application
+
+- id: eu.mica.art9.1.marketing_not_on_website
+  title: Marketing communication not published on the offeror's or applicant's website
+  cites: ["eurlex:32023R1114:art9(1)"]
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies: promo.is_marketing_communication
+  violated: {not: promo.published_on_website}
+  exceptions:
+    - *ex_art9_1_other_than
+    - use: art4-3a-offered-for-free
+    - use: art4-3b-validation-reward
+    - use: art4-3c-utility-token-existing-service
+    - use: art4-3d-limited-network
+    - use: art4-3-notification-wording
+    - use: art143-1-offer-ended-before-application
+    - use: art143-2a-marketing-published-before-application
+
+- id: eu.mica.art9.2.published_differs_from_notified
+  title: Published white paper differs from the notified version
+  cites: ["eurlex:32023R1114:art9(2)"]
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies:
+    all:
+      - white_paper.notified
+      - white_paper.published
+      - {eq: [product.kind, crypto_asset_other]}
+  violated: {not: white_paper.published_identical_to_notified}
+  exceptions:
+    - use: art143-1-offer-ended-before-application
+    - use: art143-2-admitted-before-application

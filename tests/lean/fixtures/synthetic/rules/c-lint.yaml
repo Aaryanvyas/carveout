@@ -1,0 +1,27 @@
+- id: syn.small-amount
+  title: Exclusive with syn.large-amount (int ranges)
+  cites: ["test:SYN.7"]
+  status: approved
+  applies: in_scope
+  violated: {lt: [amount, 100]}
+
+- id: syn.large-amount
+  title: Exclusive with syn.small-amount (int ranges)
+  cites: ["test:SYN.7"]
+  status: approved
+  applies: in_scope
+  violated: {all: [{ge: [amount, 100]}, {not: {eq: [kind, beta]}}]}
+
+- id: syn.dead
+  title: Can never fire (flag_a and not flag_a)
+  cites: ["test:SYN.8"]
+  status: approved
+  applies: {all: [flag_a, {not: flag_a}]}
+  violated: flag_b
+
+- id: syn.empty
+  title: Empty all (yes) and empty any (no) — never fires
+  cites: ["test:SYN.8"]
+  status: approved
+  applies: {all: []}
+  violated: {any: []}

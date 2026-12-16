@@ -1,0 +1,193 @@
+# One scenario per finding of the Lean audit of the old pack.
+
+- name: "bug a: no jurisdiction or targeting known -> escalate (scope unknown), not compliant"
+  require_approved: false
+  facts:
+    product.kind: qualifying_cryptoasset
+    client.category: retail_certified_hnw
+    promo.direct_offer: true
+  expect: {verdict: escalate, findings: {}}
+
+- name: "bug a': every gate fails but UK nexus unknown -> escalate, not compliant"
+  require_approved: false
+  facts:
+    product.kind: qualifying_cryptoasset
+    promo.direct_offer: true
+    client.category: retail_uncategorised
+    promo.headline_warning_present: false
+    promo.incentive_offered: true
+    promo.incentive_contingent_on_investment: true
+  expect: {verdict: escalate, findings: {}}
+
+- name: "bug b: UK-targeted promotion, client residency unset -> violations found"
+  require_approved: false
+  facts:
+    promo.targets_gb: true
+    product.kind: qualifying_cryptoasset
+    promo.direct_offer: true
+    client.category: retail_uncategorised
+    client.first_investment: true
+    promo.headline_warning_present: false
+    promo.warning_text_compliant: false
+    promo.incentive_offered: true
+    promo.incentive_contingent_on_investment: true
+    promo.fair_clear_not_misleading: false
+    client.personalised_warning_shown: false
+    client.personalised_warning_acknowledged: false
+    client.hours_since_personalised_warning: 0
+    client.appropriateness_assessed: false
+    client.appropriateness_passed: false
+    promo.communicator_authorised: false
+    promo.approved_by_authorised_person: false
+    promo.compliance_record_retained: false
+    promo.approval_traceable_to_smf16: false
+  expect:
+    verdict: violation
+    findings:
+      uk.cobs.4.12.4R.uncategorised_retail: violation
+      uk.cobs.4.12A.13R.missing_warning: violation
+      uk.cobs.4.12A.21R.personalised_warning: violation
+      uk.cobs.4.12A.22R.incentive: violation
+      uk.cobs.4.12B.appropriateness_not_assessed: violation
+      uk.cobs.22.6.2R.cooling_off: violation
+      uk.sysc.6.1.1R.record_retention: violation
+      uk.sup.10C.smf16_traceability: violation
+      uk.cobs.4.5A.3R.not_fair_clear: violation
+      uk.perg.8.37.unauthorised_communicator: escalate
+
+- name: "bug b': client in the UK, promotion targeting unset -> in scope"
+  require_approved: false
+  facts:
+    client.in_gb: true
+    product.kind: qualifying_cryptoasset
+    promo.direct_offer: true
+    client.category: retail_certified_hnw
+    client.categorisation_expired: false
+    client.first_investment: false
+    promo.headline_warning_present: false
+    promo.incentive_offered: false
+    promo.fair_clear_not_misleading: true
+    client.personalised_warning_shown: true
+    client.personalised_warning_acknowledged: true
+    client.appropriateness_assessed: true
+    client.appropriateness_passed: true
+    promo.communicator_authorised: true
+    promo.compliance_record_retained: true
+    promo.approval_traceable_to_smf16: true
+  expect:
+    verdict: violation
+    findings: {uk.cobs.4.12A.13R.missing_warning: violation}
+
+- name: "bug c: professional client does not trigger retail-only rules"
+  description: >
+    Old pack: is_retail and client_category were independent facts. Now one client.category enum;
+    retail-only rules (4.12.4R, 4.12A.21R, 4.12B, 22.6.2R) do not apply to a professional client
+    even when the consumer-journey facts all fail.
+  require_approved: false
+  facts:
+    promo.targets_gb: true
+    client.in_gb: true
+    product.kind: qualifying_cryptoasset
+    promo.direct_offer: true
+    client.category: professional
+    client.first_investment: true
+    client.hours_since_personalised_warning: 0
+    client.personalised_warning_shown: false
+    client.personalised_warning_acknowledged: false
+    client.appropriateness_assessed: false
+    client.appropriateness_passed: false
+    promo.headline_warning_present: true
+    promo.warning_text_compliant: true
+    promo.incentive_offered: false
+    promo.fair_clear_not_misleading: true
+    promo.communicator_authorised: true
+    promo.compliance_record_retained: true
+    promo.approval_traceable_to_smf16: true
+  expect: {verdict: compliant, findings: {}}
+
+- name: "bug c': uncategorised retail client does trigger them"
+  require_approved: false
+  facts:
+    promo.targets_gb: true
+    client.in_gb: true
+    product.kind: qualifying_cryptoasset
+    promo.direct_offer: true
+    client.category: retail_uncategorised
+    client.first_investment: true
+    client.hours_since_personalised_warning: 0
+    client.personalised_warning_shown: false
+    client.personalised_warning_acknowledged: false
+    client.appropriateness_assessed: false
+    promo.headline_warning_present: true
+    promo.warning_text_compliant: true
+    promo.incentive_offered: false
+    promo.fair_clear_not_misleading: true
+    promo.communicator_authorised: true
+    promo.compliance_record_retained: true
+    promo.approval_traceable_to_smf16: true
+  expect:
+    verdict: violation
+    findings:
+      uk.cobs.4.12.4R.uncategorised_retail: violation
+      uk.cobs.4.12A.21R.personalised_warning: violation
+      uk.cobs.4.12B.appropriateness_not_assessed: violation
+      uk.cobs.22.6.2R.cooling_off: violation
+
+- name: "bug d: US-security-only promotion to the UK is not_applicable (COBS 4.12A.13R does not fire)"
+  require_approved: false
+  facts:
+    promo.targets_gb: true
+    client.in_gb: true
+    product.kind: security
+    promo.direct_offer: true
+    client.category: retail_uncategorised
+    promo.headline_warning_present: false
+  expect: {verdict: not_applicable, findings: {}}
+
+- name: "bug e: fair/clear judgment absent -> escalate (no default true)"
+  require_approved: false
+  facts:
+    promo.targets_gb: true
+    client.in_gb: true
+    product.kind: qualifying_cryptoasset
+    promo.direct_offer: true
+    client.category: retail_certified_hnw
+    client.categorisation_expired: false
+    client.first_investment: false
+    promo.headline_warning_present: true
+    promo.warning_text_compliant: true
+    promo.incentive_offered: false
+    client.personalised_warning_shown: true
+    client.personalised_warning_acknowledged: true
+    client.appropriateness_assessed: true
+    client.appropriateness_passed: true
+    promo.communicator_authorised: true
+    promo.compliance_record_retained: true
+    promo.approval_traceable_to_smf16: true
+  expect:
+    verdict: escalate
+    findings: {uk.cobs.4.5A.3R.not_fair_clear: escalate}
+
+- name: "carve-out: personalised warning only required before a first investment"
+  require_approved: false
+  facts:
+    promo.targets_gb: true
+    client.in_gb: true
+    product.kind: qualifying_cryptoasset
+    promo.direct_offer: true
+    client.category: retail_certified_hnw
+    client.categorisation_expired: false
+    client.first_investment: false
+    promo.headline_warning_present: true
+    promo.warning_text_compliant: true
+    promo.incentive_offered: false
+    promo.fair_clear_not_misleading: true
+    client.personalised_warning_shown: false
+    client.personalised_warning_acknowledged: false
+    client.appropriateness_assessed: true
+    client.appropriateness_passed: true
+    promo.communicator_authorised: true
+    promo.compliance_record_retained: true
+    promo.approval_traceable_to_smf16: true
+  expect: {verdict: compliant, findings: {}}
+

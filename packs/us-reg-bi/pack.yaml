@@ -1,0 +1,92 @@
+pack: us-reg-bi
+version: 0.2.0
+title: "US Regulation Best Interest (17 CFR 240.15l-1)"
+description: >
+  Regulation Best Interest: the general best interest obligation in 240.15l-1(a)(1) and the four
+  component obligations of (a)(2) (disclosure, care, conflict of interest, compliance), scoped to
+  a recommendation by a broker, dealer or natural-person associated person to a retail customer
+  as defined in (b)(1). Cites the verbatim eCFR corpus (corpus/ecfr/17-CFR-240.15l-1.jsonl). All
+  rules are draft: nobody has done legal review. One check describes one recommendation.
+jurisdictions: [US]
+corpus: [ecfr/17-CFR-240.15l-1]
+
+# (a)(1) applies to a broker, dealer or natural-person associated person making a recommendation
+# of a securities transaction or investment strategy involving securities (including account
+# recommendations) to a retail customer; (b)(1) defines a retail customer. Any of these unknown
+# (and none known false) -> scope unknown -> escalate.
+scope:
+  all:
+    - rec.by_bd_or_associated_person
+    - rec.is_securities_recommendation
+    - customer.natural_person_or_legal_representative
+    - customer.uses_primarily_for_personal_family_household
+scope_cites:
+  - "ecfr:17-CFR-240.15l-1(a)(1)"
+  - "ecfr:17-CFR-240.15l-1(b)(1)"
+  - "ecfr:17-CFR-240.15l-1(b)(1)(i)"
+  - "ecfr:17-CFR-240.15l-1(b)(1)(ii)"
+
+facts:
+  # --- scope -----------------------------------------------------------------------------------
+  rec.by_bd_or_associated_person:
+    type: bool
+    doc: "The recommendation is made by a broker, a dealer, or a natural person who is an associated person of a broker or dealer (240.15l-1(a)(1), (b)(1)(i))."
+  rec.is_securities_recommendation:
+    type: bool
+    doc: "The communication is a recommendation of a securities transaction or of an investment strategy involving securities, including an account recommendation (240.15l-1(a)(1))."
+  customer.natural_person_or_legal_representative:
+    type: bool
+    doc: "The recipient is a natural person, or the legal representative of a natural person (240.15l-1(b)(1))."
+  customer.uses_primarily_for_personal_family_household:
+    type: bool
+    doc: "The recipient uses the recommendation primarily for personal, family, or household purposes (240.15l-1(b)(1)(ii))."
+  # --- (a)(1) general obligation ---------------------------------------------------------------
+  rec.best_interest:
+    type: bool
+    doc: "Reviewer judgment: at the time the recommendation is made the recommender acts in the retail customer's best interest without placing its own financial or other interest ahead of the customer's (240.15l-1(a)(1)). No default."
+  # --- (a)(2)(i) disclosure obligation ---------------------------------------------------------
+  disclosure.in_writing_at_or_before_recommendation:
+    type: bool
+    doc: "The disclosures required by (a)(2)(i) were provided to the retail customer in writing prior to or at the time of the recommendation."
+  disclosure.capacity:
+    type: bool
+    doc: "Full and fair disclosure that the recommender is acting as a broker, dealer or associated person with respect to the recommendation ((a)(2)(i)(A)(1))."
+  disclosure.fees_and_costs:
+    type: bool
+    doc: "Full and fair disclosure of the material fees and costs that apply to the retail customer's transactions, holdings and accounts ((a)(2)(i)(A)(2))."
+  disclosure.services_and_limitations:
+    type: bool
+    doc: "Full and fair disclosure of the type and scope of services provided, including any material limitations on the securities or strategies that may be recommended ((a)(2)(i)(A)(3))."
+  disclosure.conflicts:
+    type: bool
+    doc: "Full and fair disclosure of all material facts relating to conflicts of interest associated with the recommendation ((a)(2)(i)(B))."
+  # --- (a)(2)(ii) care obligation --------------------------------------------------------------
+  care.reasonable_basis_some_customers:
+    type: bool
+    doc: "Reasonable diligence, care and skill exercised to understand the risks, rewards and costs of the recommendation and to have a reasonable basis to believe it could be in the best interest of at least some retail customers ((a)(2)(ii)(A))."
+  care.reasonable_basis_this_customer:
+    type: bool
+    doc: "Reasonable basis to believe the recommendation is in the best interest of this retail customer based on their investment profile ((b)(2)) and the risks, rewards and costs, and does not place the recommender's interest ahead of the customer's ((a)(2)(ii)(B))."
+  rec.part_of_series:
+    type: bool
+    doc: "The recommendation is one of a series of recommended transactions ((a)(2)(ii)(C))."
+  care.series_not_excessive:
+    type: bool
+    doc: "Reasonable basis to believe the series of recommended transactions, taken together, is not excessive and is in the retail customer's best interest in light of their investment profile, and does not place the recommender's interest ahead of the customer's ((a)(2)(ii)(C))."
+  # --- (a)(2)(iii) conflict of interest obligation (firm policies and procedures) ------------
+  firm.pp_conflicts_disclose_or_eliminate:
+    type: bool
+    doc: "The broker or dealer establishes, maintains and enforces written policies and procedures reasonably designed to identify and at a minimum disclose (per (a)(2)(i)), or eliminate, all conflicts of interest associated with such recommendations ((a)(2)(iii)(A))."
+  firm.pp_conflicts_mitigate_associated_person_incentives:
+    type: bool
+    doc: "Written policies and procedures reasonably designed to identify and mitigate conflicts that create an incentive for an associated natural person to place the firm's or their own interest ahead of the retail customer's ((a)(2)(iii)(B))."
+  firm.pp_limitations_disclose_and_prevent:
+    type: bool
+    doc: "Written policies and procedures reasonably designed to identify and disclose material limitations on recommendable securities or strategies and associated conflicts ((a)(2)(iii)(C)(1)), and to prevent those limitations and conflicts from causing recommendations that place the firm's or associated person's interest ahead of the customer's ((a)(2)(iii)(C)(2))."
+  firm.pp_sales_contests_eliminate:
+    type: bool
+    doc: "Written policies and procedures reasonably designed to identify and eliminate sales contests, sales quotas, bonuses and non-cash compensation based on the sales of specific securities or types of securities within a limited period of time ((a)(2)(iii)(D))."
+  # --- (a)(2)(iv) compliance obligation --------------------------------------------------------
+  firm.pp_regbi_compliance:
+    type: bool
+    doc: "In addition to (a)(2)(iii), the broker or dealer establishes, maintains and enforces written policies and procedures reasonably designed to achieve compliance with Regulation Best Interest ((a)(2)(iv))."

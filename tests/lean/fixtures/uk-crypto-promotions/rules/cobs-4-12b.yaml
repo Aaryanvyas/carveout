@@ -1,0 +1,15 @@
+- id: uk.cobs.4.12B.appropriateness_missing
+  title: Appropriateness assessment not completed before investment
+  cites: ["fca:COBS 4.12B"]
+  status: approved
+  review: {by: fixture, at: "2026-12-14", notes: null}
+  applies: {not: {in: [client.category, [professional, eligible_counterparty]]}}
+  violated: {not: client.appropriateness_assessed}
+
+- id: uk.cobs.4.12B.appropriateness_failed
+  title: Investment progressed although the client failed the appropriateness assessment
+  cites: ["fca:COBS 4.12B"]
+  status: approved
+  review: {by: fixture, at: "2026-12-14", notes: null}
+  applies: {not: {in: [client.category, [professional, eligible_counterparty]]}}
+  violated: {all: [client.appropriateness_assessed, {not: client.appropriateness_passed}]}

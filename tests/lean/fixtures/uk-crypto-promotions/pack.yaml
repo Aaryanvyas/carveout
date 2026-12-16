@@ -1,0 +1,28 @@
+# Realistic fixture: UK cryptoasset financial promotions (COBS 4.12A / 4.12B / 22.6, PERG 8.37).
+# Transcribed for the Lean exporter tests from an earlier prototype's FCA rules.
+# Provision ids are illustrative; the corpus text in ../corpus is paraphrased, not the Handbook text.
+pack: uk-crypto-promotions
+version: 0.1.0
+title: UK cryptoasset financial promotions
+jurisdictions: [GB]
+corpus: [fca-handbook/COBS-4, fca-handbook/COBS-22, fca-handbook/PERG-8]
+scope: {all: [promo.targets_gb, {eq: [product.kind, qualifying_cryptoasset]}]}
+facts:
+  promo.targets_gb:      {type: bool, doc: "Promotion is communicated to persons in the UK"}
+  product.kind:          {type: enum, values: [qualifying_cryptoasset, security, fund, other]}
+  promo.direct_offer:    {type: bool, doc: "Promotion is a direct-offer financial promotion"}
+  client.category:
+    type: enum
+    values: [retail_uncategorised, restricted_investor, certified_hnw, certified_sophisticated,
+             self_certified_sophisticated, professional, eligible_counterparty]
+  promo.headline_warning_present: {type: bool, doc: "Prescribed risk warning is present, prominent, at the start"}
+  promo.warning_text_compliant:   {type: bool, doc: "Risk warning text matches the prescribed wording"}
+  promo.incentive_to_invest:      {type: bool, doc: "Monetary/non-monetary incentive contingent on investing"}
+  promo.communicator_authorised:  {type: bool, doc: "Communicated or approved by an authorised person / registered cryptoasset business"}
+  client.first_time_investor:     {type: bool, doc: "Client has not previously invested in an RMMI with the firm"}
+  client.personalised_warning_acknowledged: {type: bool}
+  client.appropriateness_assessed: {type: bool}
+  client.appropriateness_passed:   {type: bool}
+  client.hours_since_personalised_warning: {type: int, doc: "Whole hours elapsed since the personalised risk warning"}
+  client.categorisation_age_days:  {type: int, doc: "Days since the client's HNW/sophisticated categorisation"}
+  client.rmmi_share_bps:           {type: int, doc: "Planned RMMI investment as basis points of net investible assets"}

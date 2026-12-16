@@ -1,0 +1,15 @@
+- id: uk.cobs.4.12.4R.uncategorised_retail
+  title: Direct-offer RMMI promotion to an uncategorised retail client
+  cites: ["fca:COBS 4.12.4R"]
+  status: approved
+  review: {by: fixture, at: "2026-12-14", notes: null}
+  applies: promo.direct_offer
+  violated: {eq: [client.category, retail_uncategorised]}
+
+- id: uk.cobs.4.12.4R.restricted_investor_cap
+  title: Restricted Investor would exceed 10% of net investible assets
+  cites: ["fca:COBS 4.12.4R(2)"]
+  status: reviewed
+  review: {by: fixture, at: "2026-12-14", notes: "awaiting approval"}
+  applies: {eq: [client.category, restricted_investor]}
+  violated: {gt: [client.rmmi_share_bps, 1000]}

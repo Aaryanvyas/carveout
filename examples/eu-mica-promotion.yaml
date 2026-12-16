@@ -1,0 +1,77 @@
+# An EU public offer of a Title II crypto-asset (MiCA). Everything is in order except the
+# marketing communication: it does not say that a white paper has been published, and it gives
+# no website, telephone number or email for the offeror (MiCA Art 7(1)(d)).
+#
+# Derived from the `&offer` baseline in packs/eu-mica-crypto/scenarios/golden.yaml.
+#   uv run carveout check eu-mica-crypto --facts examples/eu-mica-promotion.yaml --no-require-approved
+# Delete the promo.states_white_paper_published_with_contacts line to see fail-closed escalation.
+offer.public_offer_in_union: true
+admission.sought_in_union: false
+product.kind: crypto_asset_other
+product.unique_non_fungible: false
+actor.excluded_by_art2_2: false
+actor.is_legal_person: true
+white_paper.drawn_up: true
+white_paper.notified: true
+white_paper.published: true
+white_paper.notification_working_days_before_publication: 25
+white_paper.notification_includes_art8_4_explanation: true
+white_paper.on_public_website_before_start: true
+white_paper.published_identical_to_notified: true
+white_paper.annex_i_information_complete: true
+white_paper.fair_clear_not_misleading: true
+white_paper.first_page_statement_present: true
+white_paper.contains_future_value_assertion: false
+white_paper.art6_5_statements_present: true
+white_paper.management_body_statement_present: true
+white_paper.summary_with_warnings_present: true
+white_paper.machine_readable: true
+white_paper.existing_published_per_art9: false
+# exemption facts, all definitely not met
+offer.max_offerees_in_one_member_state: 5000
+offer.offerees_acting_on_own_account: true
+offer.consideration_first_12m_eur_cents: 500000000
+offer.consideration_max_12m_period_eur_cents: 500000000
+offer.addressed_solely_to_qualified_investors: false
+product.holdable_only_by_qualified_investors: false
+offer.purchasers_pay_consideration: true
+offer.personal_data_required: false
+offer.offeror_receives_fees_or_benefits: false
+product.automatic_validation_reward: false
+product.is_utility_token: false
+product.use_limited_to_merchant_network: false
+offer.admission_intention_made_known: false
+offer.is_subsequent_offer: false
+product.admitted_on_other_eu_platform: false
+transition.offer_ended_before_2024_12_30: false
+transition.admitted_before_2024_12_30: false
+# marketing
+marketing.any_in_respect_of_asset: true
+marketing.all_published_per_art9: true
+promo.is_marketing_communication: true
+promo.is_market_sounding: false
+promo.identifiable_as_marketing: true
+promo.fair_clear_not_misleading: true
+promo.consistent_with_white_paper: true
+promo.states_white_paper_published_with_contacts: false
+promo.art7_1e_statement_present: true
+promo.published_on_website: true
+nca.requested_marketing_notification: false
+# purchase and withdrawal
+purchase.by_retail_holder: true
+purchase.from_offeror_or_placing_casp: true
+purchase.asset_admitted_to_trading_before_purchase: false
+withdrawal.requested: true
+withdrawal.days_after_agreement: 10
+withdrawal.after_subscription_period_end: false
+withdrawal.refused: false
+withdrawal.fees_or_costs_charged: false
+withdrawal.reasons_demanded: false
+withdrawal.days_to_reimburse: 7
+withdrawal.reimbursed_same_means: true
+withdrawal.holder_agreed_other_means: false
+# offeror obligations
+offeror.communications_fair_clear_not_misleading: true
+offeror.conflicts_managed_and_disclosed: true
+offeror.preferential_treatment_given: false
+offer.cancelled: false

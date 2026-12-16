@@ -1,0 +1,261 @@
+# 275.206(4)-1(b): "An advertisement may not include any testimonial or endorsement, and an
+# adviser may not provide compensation ... for a testimonial or endorsement, unless the
+# investment adviser complies with the conditions in paragraphs (b)(1) through (3) ..., subject to
+# the exemptions in paragraph (b)(4)."
+#
+# One rule per condition. Each rule's `violated` is the prohibited conduct (te.testimonial_or_
+# endorsement); the "unless" (marker m8544d17bd7) is encoded as that rule's `unless-...-met`
+# exception, so the union of the rules is "testimonial AND NOT (all conditions)". The (b)(4)
+# exemptions are attached only to the conditions they lift:
+#   (b)(4)(i)   no or de minimis compensation    -> (b)(2)(ii), (b)(3)
+#   (b)(4)(ii)  adviser affiliates               -> (b)(1), (b)(2)(ii)
+#   (b)(4)(iii) registered broker-dealers        -> (A) (b)(1) if a Reg BI recommendation;
+#                                                   (B) (b)(1)(ii)-(iii) if not to retail customers;
+#                                                   (C) (b)(3) if not statutorily disqualified
+#   (b)(4)(iv)  persons covered by Rule 506(d)   -> (b)(3)
+# Exception entries shared between rules are YAML anchors (&name / *name).
+
+- id: us.ia.mkt.b1i.testimonial_prominent_disclosures
+  title: Testimonial or endorsement without the clear and prominent (b)(1)(i) disclosures
+  cites:
+    - "ecfr:17-CFR-275.206(4)-1(b)"
+    - "ecfr:17-CFR-275.206(4)-1(b)(1)"
+    - "ecfr:17-CFR-275.206(4)-1(b)(1)(i)"
+    - "ecfr:17-CFR-275.206(4)-1(b)(1)(i)(A)"
+    - "ecfr:17-CFR-275.206(4)-1(b)(1)(i)(B)"
+    - "ecfr:17-CFR-275.206(4)-1(b)(1)(i)(C)"
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies: adviser.sec_registered_or_required
+  violated: te.testimonial_or_endorsement
+  exceptions:
+    - id: unless-b1i-met
+      # "or reasonably believes that the person ... discloses" (te.b1i_disclosures)
+      handles: ["ecfr:17-CFR-275.206(4)-1(b)#m8544d17bd7",
+                "ecfr:17-CFR-275.206(4)-1(b)(1)#mb799109e97"]
+      status: encoded
+      when: te.b1i_disclosures
+    - &ex_b4ii
+      id: b4ii-adviser-affiliate
+      cites: ["ecfr:17-CFR-275.206(4)-1(b)(4)(ii)"]
+      handles:
+        - "ecfr:17-CFR-275.206(4)-1(b)#m24d60727fa"
+        - "ecfr:17-CFR-275.206(4)-1(b)(4)(ii)#mb47a1914cd"
+        - "ecfr:17-CFR-275.206(4)-1(b)(4)(ii)#m992adf9a01"
+        - "ecfr:17-CFR-275.206(4)-1(b)(4)(ii)#m410877c72e"
+      status: encoded
+      reason: "(b)(4)(ii): affiliates need not comply with (b)(1) and (b)(2)(ii), provided the affiliation is apparent or disclosed and documented."
+      when:
+        all: [te.giver_is_adviser_affiliate, te.affiliation_apparent_or_disclosed,
+              te.affiliate_status_documented]
+    - &ex_b4iiiA
+      id: b4iiiA-bd-regbi-recommendation
+      cites: ["ecfr:17-CFR-275.206(4)-1(b)(4)(iii)", "ecfr:17-CFR-275.206(4)-1(b)(4)(iii)(A)"]
+      handles:
+        - "ecfr:17-CFR-275.206(4)-1(b)#m24d60727fa"
+        - "ecfr:17-CFR-275.206(4)-1(b)(4)(iii)#m5015cd9036"
+        - "ecfr:17-CFR-275.206(4)-1(b)(4)(iii)#mb589fb080a"
+        - "ecfr:17-CFR-275.206(4)-1(b)(4)(iii)(A)#me2184636d8"
+        - "ecfr:17-CFR-275.206(4)-1(b)(4)(iii)(A)#mea2cec0b7d"
+      status: encoded
+      reason: "(b)(4)(iii)(A): a registered broker-dealer's testimonial or endorsement that is a Reg BI recommendation need not comply with (b)(1)."
+      when: {all: [te.giver_is_registered_bd, te.is_regbi_recommendation]}
+    - id: fp-other-than-current-client
+      handles: ["ecfr:17-CFR-275.206(4)-1(b)(1)(i)(A)#m3ec33e3029"]
+      status: excluded
+      reason: >
+        detector false positive: "a person other than a current client or investor" describes
+        who gives an endorsement (the content of the required disclosure), not a carve-out.
+
+- id: us.ia.mkt.b1ii_iii.compensation_terms_and_conflicts
+  title: Testimonial or endorsement without disclosure of compensation terms and material conflicts ((b)(1)(ii)-(iii))
+  cites:
+    - "ecfr:17-CFR-275.206(4)-1(b)"
+    - "ecfr:17-CFR-275.206(4)-1(b)(1)(ii)"
+    - "ecfr:17-CFR-275.206(4)-1(b)(1)(iii)"
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies: adviser.sec_registered_or_required
+  violated: te.testimonial_or_endorsement
+  exceptions:
+    - id: unless-b1ii-b1iii-met
+      handles: ["ecfr:17-CFR-275.206(4)-1(b)#m8544d17bd7"]
+      status: encoded
+      when: te.b1ii_b1iii_disclosures
+    - *ex_b4ii
+    - *ex_b4iiiA
+    - id: b4iiiB-bd-non-retail-audience
+      cites: ["ecfr:17-CFR-275.206(4)-1(b)(4)(iii)", "ecfr:17-CFR-275.206(4)-1(b)(4)(iii)(B)"]
+      handles:
+        - "ecfr:17-CFR-275.206(4)-1(b)#m24d60727fa"
+        - "ecfr:17-CFR-275.206(4)-1(b)(4)(iii)#m5015cd9036"
+        - "ecfr:17-CFR-275.206(4)-1(b)(4)(iii)#mb589fb080a"
+        - "ecfr:17-CFR-275.206(4)-1(b)(4)(iii)(B)#m1def631671"
+      status: encoded
+      reason: "(b)(4)(iii)(B): a registered broker-dealer's testimonial or endorsement provided to a person that is not a Reg BI retail customer need not comply with (b)(1)(ii)-(iii)."
+      when: {all: [te.giver_is_registered_bd, te.audience_not_retail_customers]}
+
+- id: us.ia.mkt.b2i.no_reasonable_basis
+  title: Testimonial or endorsement without a reasonable basis for believing it complies with the rule
+  cites:
+    - "ecfr:17-CFR-275.206(4)-1(b)"
+    - "ecfr:17-CFR-275.206(4)-1(b)(2)"
+    - "ecfr:17-CFR-275.206(4)-1(b)(2)(i)"
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies: adviser.sec_registered_or_required
+  violated: te.testimonial_or_endorsement
+  exceptions:
+    - id: unless-b2i-met
+      handles: ["ecfr:17-CFR-275.206(4)-1(b)#m8544d17bd7"]
+      status: encoded
+      when: te.b2i_reasonable_basis
+    - id: no-b4-exemption-reaches-b2i
+      handles:
+        - "ecfr:17-CFR-275.206(4)-1(b)#m24d60727fa"
+      status: excluded
+      reason: >
+        None of the (b)(4) exemptions lifts (b)(2)(i): (i) lifts (b)(2)(ii) and (b)(3); (ii)
+        lifts (b)(1) and (b)(2)(ii); (iii) lifts (b)(1), (b)(1)(ii)-(iii) and (b)(3); (iv) lifts
+        (b)(3). The "subject to the exemptions in (b)(4)" markers therefore have nothing to
+        defeat here.
+
+- id: us.ia.mkt.b2ii.no_written_agreement
+  title: Testimonial or endorsement without a written agreement on scope and compensation
+  cites:
+    - "ecfr:17-CFR-275.206(4)-1(b)"
+    - "ecfr:17-CFR-275.206(4)-1(b)(2)"
+    - "ecfr:17-CFR-275.206(4)-1(b)(2)(ii)"
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies: adviser.sec_registered_or_required
+  violated: te.testimonial_or_endorsement
+  exceptions:
+    - id: unless-b2ii-met
+      handles: ["ecfr:17-CFR-275.206(4)-1(b)#m8544d17bd7"]
+      status: encoded
+      when: te.b2ii_written_agreement
+    - &ex_b4i
+      id: b4i-no-or-de-minimis-compensation
+      cites: ["ecfr:17-CFR-275.206(4)-1(b)(4)(i)", "ecfr:17-CFR-275.206(4)-1(e)(2)"]
+      handles:
+        - "ecfr:17-CFR-275.206(4)-1(b)#m24d60727fa"
+        - "ecfr:17-CFR-275.206(4)-1(b)(4)(i)#m9b71302094"
+        - "ecfr:17-CFR-275.206(4)-1(b)(4)(i)#m6a87321294"
+      status: encoded
+      reason: "(b)(4)(i) with (e)(2): no compensation, or $1,000 or less in the preceding 12 months, lifts (b)(2)(ii) and (b)(3)."
+      when: {le: [te.compensation_usd_cents_12m, 100000]}
+    - *ex_b4ii
+
+# (b)(3) is split by ground of ineligibility ((e)(9): a disqualifying Commission action (e)(3) or
+# a disqualifying event (e)(4)) because the (e)(4)(vi) carve-out reaches only disqualifying events.
+
+- id: us.ia.mkt.b3.ineligible_commission_action
+  title: Adviser compensates a promoter it knows or should know is subject to a disqualifying Commission action
+  cites:
+    - "ecfr:17-CFR-275.206(4)-1(b)"
+    - "ecfr:17-CFR-275.206(4)-1(b)(3)"
+    - "ecfr:17-CFR-275.206(4)-1(e)(3)"
+    - "ecfr:17-CFR-275.206(4)-1(e)(9)"
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies: adviser.sec_registered_or_required
+  violated: te.testimonial_or_endorsement
+  exceptions:
+    - id: unless-b3-met
+      # "in the exercise of reasonable care should know"
+      handles: ["ecfr:17-CFR-275.206(4)-1(b)#m8544d17bd7",
+                "ecfr:17-CFR-275.206(4)-1(b)(3)#me211e144ef"]
+      status: encoded
+      reason: "(b)(3) is met unless the adviser compensates the person while knowing or, with reasonable care, should know the person is ineligible."
+      when:
+        not:
+          all:
+            - gt: [te.compensation_usd_cents_12m, 0]
+            - te.giver_disqualifying_commission_action
+            - te.adviser_knew_or_should_have_known
+    - *ex_b4i
+    - &ex_b4iiiC
+      id: b4iiiC-bd-not-statutorily-disqualified
+      cites: ["ecfr:17-CFR-275.206(4)-1(b)(4)(iii)", "ecfr:17-CFR-275.206(4)-1(b)(4)(iii)(C)"]
+      handles:
+        - "ecfr:17-CFR-275.206(4)-1(b)#m24d60727fa"
+        - "ecfr:17-CFR-275.206(4)-1(b)(4)(iii)#m5015cd9036"
+        - "ecfr:17-CFR-275.206(4)-1(b)(4)(iii)#mb589fb080a"
+        - "ecfr:17-CFR-275.206(4)-1(b)(4)(iii)(C)#madccbbd5d6"
+      status: encoded
+      reason: "(b)(4)(iii)(C): a registered broker-dealer not subject to statutory disqualification need not comply with (b)(3)."
+      when: {all: [te.giver_is_registered_bd, {not: te.bd_statutorily_disqualified}]}
+    - &ex_b4iv
+      id: b4iv-rule-506d-covered-person
+      cites: ["ecfr:17-CFR-275.206(4)-1(b)(4)(iv)"]
+      handles:
+        - "ecfr:17-CFR-275.206(4)-1(b)#m24d60727fa"
+        - "ecfr:17-CFR-275.206(4)-1(b)(4)(iv)#med5e081ce8"
+        - "ecfr:17-CFR-275.206(4)-1(b)(4)(iv)#mcd6d9edced"
+      status: encoded
+      reason: "(b)(4)(iv): a person covered by Rule 506(d) for a Rule 506 offering whose involvement would not disqualify it need not comply with (b)(3)."
+      when: te.giver_506d_covered_not_disqualifying
+    - &ex_pre2021
+      id: b3-pre-2021-matters
+      handles: ["ecfr:17-CFR-275.206(4)-1(b)(3)#m7fa38814ae"]
+      status: encoded
+      reason: >
+        (b)(3), second sentence: matters that occurred before May 4, 2021 do not disqualify if
+        they would not have disqualified the person under 275.206(4)-3(a)(1)(ii) as then in
+        effect. That rule's text is not in the corpus, so the second limb is a fact supplied by
+        counsel; unknown escalates.
+      when: {all: [te.matters_all_before_2021_05_04, te.matters_not_disqualifying_under_former_206_4_3]}
+
+- id: us.ia.mkt.b3.ineligible_disqualifying_event
+  title: Adviser compensates a promoter it knows or should know is subject to a disqualifying event
+  cites:
+    - "ecfr:17-CFR-275.206(4)-1(b)"
+    - "ecfr:17-CFR-275.206(4)-1(b)(3)"
+    - "ecfr:17-CFR-275.206(4)-1(e)(4)"
+    - "ecfr:17-CFR-275.206(4)-1(e)(9)"
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies: adviser.sec_registered_or_required
+  violated: te.testimonial_or_endorsement
+  exceptions:
+    - id: unless-b3-met
+      # "in the exercise of reasonable care should know"
+      handles: ["ecfr:17-CFR-275.206(4)-1(b)#m8544d17bd7",
+                "ecfr:17-CFR-275.206(4)-1(b)(3)#me211e144ef"]
+      status: encoded
+      reason: "(b)(3) is met unless the adviser compensates the person while knowing or, with reasonable care, should know the person is ineligible."
+      when:
+        not:
+          all:
+            - gt: [te.compensation_usd_cents_12m, 0]
+            - te.giver_disqualifying_event
+            - te.adviser_knew_or_should_have_known
+    - id: e4vi-event-subject-to-relief-order
+      cites:
+        - "ecfr:17-CFR-275.206(4)-1(e)(4)(vi)"
+        - "ecfr:17-CFR-275.206(4)-1(e)(4)(vi)(A)"
+        - "ecfr:17-CFR-275.206(4)-1(e)(4)(vi)(B)"
+        - "ecfr:17-CFR-275.206(4)-1(e)(4)(vi)(B)(1)"
+        - "ecfr:17-CFR-275.206(4)-1(e)(4)(vi)(B)(2)"
+      handles:
+        - "ecfr:17-CFR-275.206(4)-1(e)(4)(vi)#mb11b0856b3"
+        - "ecfr:17-CFR-275.206(4)-1(e)(4)(vi)#m767f3f28be"
+        - "ecfr:17-CFR-275.206(4)-1(e)(4)(vi)(A)#m5e7abbe5bf"
+        - "ecfr:17-CFR-275.206(4)-1(e)(4)(vi)(B)#m1d5aa33ce9"
+        - "ecfr:17-CFR-275.206(4)-1(e)(4)(vi)(B)#m067e740f8d"
+        - "ecfr:17-CFR-275.206(4)-1(e)(4)(vi)(B)(1)#m58af236824"
+        - "ecfr:17-CFR-275.206(4)-1(e)(4)(vi)(B)(2)#mb69eb7b18a"
+      status: encoded
+      reason: >
+        (e)(4)(vi): an event is not a disqualifying event for a person also subject to a 9(c)
+        order or a non-disqualifying Commission order or opinion with respect to it, provided the
+        person complies with its terms and, for ten years, the advertisement carries the
+        prescribed statement. Encoded as "every event is so covered"; mixed cases should be
+        evaluated one event at a time.
+      when:
+        all: [te.event_relief_order, te.relief_order_terms_complied, te.relief_order_statement_included]
+    - *ex_b4i
+    - *ex_b4iiiC
+    - *ex_b4iv
+    - *ex_pre2021

@@ -1,0 +1,167 @@
+# Golden scenarios for the 506(b)/(c) conditions. Rules are draft: require_approved: false
+# where a scenario asserts violation or compliant. `null` means unknown.
+
+- name: "506(c): verified natural person with $2m net worth -> compliant"
+  require_approved: false
+  facts: &c
+    offering.exemption_claimed: rule_506c
+    purchaser.is_natural_person: true
+    purchaser.accredited_category: none
+    purchaser.net_worth_usd_cents: 200000000
+    purchaser.income_min_2y_usd_cents: 10000000
+    purchaser.joint_income_min_2y_usd_cents: 12000000
+    purchaser.expects_same_income_current_year: true
+    issuer.reasonably_believes_accredited: false
+    issuer.knows_purchaser_not_accredited: false
+    verify.reasonable_steps: true
+    verify.method: net_worth_documents
+    badactor.event_type: none
+    badactor.pre2013_matter_would_disqualify: false
+  expect: {verdict: compliant, findings: {}}
+
+- name: "506(c): default require_approved -> escalate"
+  facts: *c
+  expect: {verdict: escalate, findings: {}}
+
+- name: "scope: Regulation A offering -> not_applicable"
+  require_approved: false
+  facts: {<<: *c, offering.exemption_claimed: other}
+  expect: {verdict: not_applicable, findings: {}}
+
+- name: "scope: exemption relied on unknown -> escalate"
+  require_approved: false
+  facts: {<<: *c, offering.exemption_claimed: null}
+  expect: {verdict: escalate, findings: {}}
+
+# --- 506(c)(2)(i) all purchasers accredited (501(a)) --------------------------------------------
+
+- name: "506c2i: $900k net worth, $100k income -> not accredited"
+  require_approved: false
+  facts: {<<: *c, purchaser.net_worth_usd_cents: 90000000}
+  expect: {verdict: violation, findings: {us.regd.506c2i.non_accredited_purchaser: violation}}
+- name: "506c2i: net worth of exactly $1,000,000 does not 'exceed' $1,000,000"
+  require_approved: false
+  facts: {<<: *c, purchaser.net_worth_usd_cents: 100000000}
+  expect: {verdict: violation, findings: {us.regd.506c2i.non_accredited_purchaser: violation}}
+- name: "506c2i: $250k individual income both years with expectation -> accredited under (a)(6)"
+  require_approved: false
+  facts: {<<: *c, purchaser.net_worth_usd_cents: 50000000, purchaser.income_min_2y_usd_cents: 25000000,
+          verify.method: irs_income_forms}
+  expect: {verdict: compliant, findings: {}}
+- name: "506c2i: $350k joint income with spousal equivalent -> accredited under (a)(6)"
+  require_approved: false
+  facts: {<<: *c, purchaser.net_worth_usd_cents: 50000000, purchaser.joint_income_min_2y_usd_cents: 35000000,
+          verify.method: irs_income_forms}
+  expect: {verdict: compliant, findings: {}}
+- name: "506c2i: income test met in past years but no reasonable expectation this year"
+  require_approved: false
+  facts: {<<: *c, purchaser.net_worth_usd_cents: 50000000, purchaser.income_min_2y_usd_cents: 25000000,
+          purchaser.expects_same_income_current_year: false}
+  expect: {verdict: violation, findings: {us.regd.506c2i.non_accredited_purchaser: violation}}
+- name: "506c2i: LLC with $6m total assets ((a)(3)) -> accredited, verified by reasonable steps"
+  require_approved: false
+  facts: {<<: *c, purchaser.is_natural_person: false, purchaser.accredited_category: a3_entity_over_5m,
+          purchaser.net_worth_usd_cents: null, verify.method: other}
+  expect: {verdict: compliant, findings: {}}
+- name: "506c2i: issuer reasonably believed the purchaser was accredited -> within the definition"
+  require_approved: false
+  facts: {<<: *c, purchaser.net_worth_usd_cents: 90000000, issuer.reasonably_believes_accredited: true}
+  expect: {verdict: compliant, findings: {}}
+- name: "506c2i: net worth unknown, income below thresholds -> escalate"
+  require_approved: false
+  facts: {<<: *c, purchaser.net_worth_usd_cents: null}
+  expect: {verdict: escalate, findings: {us.regd.506c2i.non_accredited_purchaser: escalate}}
+
+# --- 506(c)(2)(ii) verification ------------------------------------------------------------------
+
+- name: "506c2ii: self-certification only, no reasonable steps"
+  require_approved: false
+  facts: {<<: *c, verify.reasonable_steps: false, verify.method: none}
+  expect: {verdict: violation, findings: {us.regd.506c2ii.accreditation_not_verified: violation}}
+- name: "506c2ii: reasonableness not judged, but a deemed method (IRS forms) was used -> compliant"
+  require_approved: false
+  facts: {<<: *c, verify.reasonable_steps: null, verify.method: irs_income_forms}
+  expect: {verdict: compliant, findings: {}}
+- name: "506c2ii: deemed method used but the issuer knows the purchaser is not accredited"
+  require_approved: false
+  facts: {<<: *c, verify.reasonable_steps: false, verify.method: third_party_confirmation,
+          issuer.knows_purchaser_not_accredited: true}
+  expect: {verdict: violation, findings: {us.regd.506c2ii.accreditation_not_verified: violation}}
+- name: "506c2ii: method (E) representation within five years of prior verification -> compliant"
+  require_approved: false
+  facts: {<<: *c, verify.reasonable_steps: null, verify.method: prior_verification_representation,
+          verify.prior_verification_within_5_years: true}
+  expect: {verdict: compliant, findings: {}}
+- name: "506c2ii: method (E) representation more than five years after prior verification"
+  require_approved: false
+  facts: {<<: *c, verify.reasonable_steps: false, verify.method: prior_verification_representation,
+          verify.prior_verification_within_5_years: false}
+  expect: {verdict: violation, findings: {us.regd.506c2ii.accreditation_not_verified: violation}}
+- name: "506c2ii: deemed methods are for natural persons only"
+  require_approved: false
+  facts: {<<: *c, purchaser.is_natural_person: false, purchaser.accredited_category: a9_entity_investments_over_5m,
+          verify.reasonable_steps: false, verify.method: irs_income_forms}
+  expect: {verdict: violation, findings: {us.regd.506c2ii.accreditation_not_verified: violation}}
+- name: "506c2ii: reasonableness unknown and no deemed method -> escalate"
+  require_approved: false
+  facts: {<<: *c, verify.reasonable_steps: null, verify.method: other}
+  expect: {verdict: escalate, findings: {us.regd.506c2ii.accreditation_not_verified: escalate}}
+
+# --- 506(b) ---------------------------------------------------------------------------------------
+
+- name: "506(b): 20 counted purchasers, sophisticated non-accredited purchaser -> compliant"
+  require_approved: false
+  facts: &b
+    offering.exemption_claimed: rule_506b
+    offering.purchasers_counted_90d: 20
+    purchaser.is_natural_person: true
+    purchaser.accredited_category: none
+    purchaser.net_worth_usd_cents: 50000000
+    purchaser.income_min_2y_usd_cents: 10000000
+    purchaser.joint_income_min_2y_usd_cents: 15000000
+    purchaser.expects_same_income_current_year: true
+    issuer.reasonably_believes_accredited: false
+    purchaser.sophisticated: true
+    issuer.reasonably_believes_35_or_fewer: false
+    issuer.reasonably_believes_sophisticated: false
+    badactor.event_type: none
+    badactor.pre2013_matter_would_disqualify: false
+  expect: {verdict: compliant, findings: {}}
+
+- name: "506b2i: 36 non-accredited purchasers"
+  require_approved: false
+  facts: {<<: *b, offering.purchasers_counted_90d: 36}
+  expect: {verdict: violation, findings: {us.regd.506b2i.purchaser_limit: violation}}
+- name: "506b2i: exactly 35 -> within the limit"
+  require_approved: false
+  facts: {<<: *b, offering.purchasers_counted_90d: 35}
+  expect: {verdict: compliant, findings: {}}
+- name: "506b2i: 36 counted but the issuer reasonably believed there were no more than 35"
+  require_approved: false
+  facts: {<<: *b, offering.purchasers_counted_90d: 36, issuer.reasonably_believes_35_or_fewer: true}
+  expect: {verdict: compliant, findings: {}}
+- name: "506b2i: 36 counted, issuer's reasonable belief not established -> escalate"
+  require_approved: false
+  facts: {<<: *b, offering.purchasers_counted_90d: 36, issuer.reasonably_believes_35_or_fewer: null}
+  expect: {verdict: escalate, findings: {us.regd.506b2i.purchaser_limit: escalate}}
+- name: "506b2i: count unknown -> escalate"
+  require_approved: false
+  facts: {<<: *b, offering.purchasers_counted_90d: null}
+  expect: {verdict: escalate, findings: {us.regd.506b2i.purchaser_limit: escalate}}
+
+- name: "506b2ii: unsophisticated non-accredited purchaser without a purchaser representative"
+  require_approved: false
+  facts: {<<: *b, purchaser.sophisticated: false}
+  expect: {verdict: violation, findings: {us.regd.506b2ii.unsophisticated_purchaser: violation}}
+- name: "506b2ii: issuer reasonably believed the purchaser was sophisticated"
+  require_approved: false
+  facts: {<<: *b, purchaser.sophisticated: false, issuer.reasonably_believes_sophisticated: true}
+  expect: {verdict: compliant, findings: {}}
+- name: "506b2ii: accredited purchaser need not be sophisticated"
+  require_approved: false
+  facts: {<<: *b, purchaser.net_worth_usd_cents: 150000000, purchaser.sophisticated: false}
+  expect: {verdict: compliant, findings: {}}
+- name: "506b2ii: accredited status unknown and not sophisticated -> escalate"
+  require_approved: false
+  facts: {<<: *b, purchaser.net_worth_usd_cents: null, purchaser.sophisticated: false}
+  expect: {verdict: escalate, findings: {us.regd.506b2ii.unsophisticated_purchaser: escalate}}

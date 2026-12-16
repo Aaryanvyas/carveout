@@ -1,0 +1,532 @@
+# Golden scenarios. Rules are draft: require_approved: false where asserting violation/compliant.
+# &advice: an authorised EU CASP giving independent advice, every fact compliant and every
+# carve-out fact definitely not met; variants switch the service kind. `fact: null` = unknown.
+
+- name: advice baseline is compliant
+  require_approved: false
+  facts: &advice
+    action.directed_at_union: true
+    product.kind: crypto_asset_other
+    product.unique_non_fungible: false
+    actor.excluded_by_art2_2: false
+    service.provided: true
+    service.kind: advice
+    firm.is_casp: true
+    firm.authorised_casp_for_service: true
+    firm.art60_entitled_for_service: false
+    firm.suggests_casp_status: true
+    firm.third_country_firm: false
+    firm.provided_services_under_national_law_before_2024_12_30: false
+    product.offers_exempt_under_art4_3: false
+    casp.acted_in_best_interests: true
+    casp.client_information_fair_clear_not_misleading: true
+    promo.is_marketing_communication: false
+    casp.misled_client_on_advantages: false
+    casp.risk_warning_given: true
+    product.white_paper_exists: true
+    casp.white_paper_hyperlinks_provided: true
+    casp.pricing_policies_prominent_on_website: true
+    casp.holds_client_crypto_assets: false
+    casp.received_client_funds: false
+    suitability.assessed: true
+    service.recommends_or_begins_portfolio_management: true
+    suitability.client_information_obtained: true
+    suitability.assessed_unsuitable: false
+    suitability.months_since_last_assessment: 6
+    suitability.art81_9_warnings_given: true
+    advice.basis_disclosed_in_good_time: true
+    advice.presented_as_independent: true
+    advice.third_party_benefits_accepted_retained: false
+  expect: {verdict: compliant, findings: {}}
+
+- name: portfolio management baseline is compliant
+  require_approved: false
+  facts: &pm
+    <<: *advice
+    service.kind: portfolio_management
+    pm.third_party_benefits_accepted_retained: false
+    pm.months_since_last_periodic_statement: 2
+  expect: {verdict: compliant, findings: {}}
+
+- name: custody baseline is compliant
+  require_approved: false
+  facts: &custody
+    <<: *advice
+    service.kind: custody_administration
+    casp.holds_client_crypto_assets: true
+    casp.client_crypto_asset_safeguards: true
+    casp.used_client_crypto_assets_own_account: false
+    custody.agreement_with_art75_1_terms: true
+    custody.segregated_on_ledger: true
+    custody.means_of_access_identified: true
+    custody.legally_segregated: true
+    custody.operationally_segregated: true
+  expect: {verdict: compliant, findings: {}}
+
+- name: exchange with client funds baseline is compliant
+  require_approved: false
+  facts: &funds
+    <<: *advice
+    service.kind: exchange_for_funds
+    casp.received_client_funds: true
+    client_funds.are_e_money_tokens: false
+    firm.is_emi_pi_or_credit_institution: false
+    client_funds.business_days_until_placed: 1
+    client_funds.account_separately_identifiable: true
+  expect: {verdict: compliant, findings: {}}
+
+# ------------------------------------------------------------------------------- scope
+- name: scope - not directed at the Union is not_applicable
+  require_approved: false
+  facts: {<<: *advice, action.directed_at_union: false}
+  expect: {verdict: not_applicable, findings: {}}
+
+- name: scope - Art 2(2)(a) intra-group-only provider is not_applicable
+  require_approved: false
+  facts: {<<: *advice, actor.excluded_by_art2_2: true}
+  expect: {verdict: not_applicable, findings: {}}
+
+- name: scope - Union nexus unknown escalates
+  require_approved: false
+  facts: {<<: *advice, action.directed_at_union: null}
+  expect: {verdict: escalate, findings: {}}
+
+# ------------------------------------------------------------------------------- Art 59
+- name: Art 59(1) service provided without authorisation
+  require_approved: false
+  facts: &unauthorised
+    <<: *advice
+    firm.is_casp: false
+    firm.authorised_casp_for_service: false
+    firm.suggests_casp_status: false
+  expect: {verdict: violation, findings: {eu.mica.art59.1.unauthorised_service: violation}}
+
+- name: Art 59(1)(b) Art 60 financial entity may provide the service
+  require_approved: false
+  facts: {<<: *advice, firm.authorised_casp_for_service: false, firm.art60_entitled_for_service: true}
+  expect: {verdict: compliant, findings: {}}
+
+- name: Art 59(1) authorisation status unknown escalates
+  require_approved: false
+  facts: {<<: *unauthorised, firm.authorised_casp_for_service: null}
+  expect: {verdict: escalate, findings: {eu.mica.art59.1.unauthorised_service: escalate}}
+
+- name: Art 61 reverse solicitation by a Union client of a third-country firm
+  require_approved: false
+  facts: &reverse
+    <<: *unauthorised
+    firm.third_country_firm: true
+    client.exclusive_own_initiative: true
+    firm.solicited_union_clients: false
+    service.new_type_marketed_to_client: false
+  expect: {verdict: compliant, findings: {}}
+
+- name: Art 61(1) solicitation in the Union defeats exclusive initiative
+  require_approved: false
+  facts: {<<: *reverse, firm.solicited_union_clients: true}
+  expect: {verdict: violation, findings: {eu.mica.art59.1.unauthorised_service: violation}}
+
+- name: Art 61(2) marketing new types of crypto-assets to the client
+  require_approved: false
+  facts: {<<: *reverse, service.new_type_marketed_to_client: true}
+  expect: {verdict: violation, findings: {eu.mica.art59.1.unauthorised_service: violation}}
+
+- name: Art 61 solicitation unknown escalates
+  require_approved: false
+  facts: {<<: *reverse, firm.solicited_union_clients: null}
+  expect: {verdict: escalate, findings: {eu.mica.art59.1.unauthorised_service: escalate}}
+
+- name: Art 143(3) firm still in its national transitional period
+  require_approved: false
+  facts: &transitional
+    <<: *unauthorised
+    firm.provided_services_under_national_law_before_2024_12_30: true
+    firm.art63_decision_made: false
+    firm.transitional_period_ended: false
+    casp.risk_warning_given: false
+  expect: {verdict: compliant, findings: {}}
+
+- name: Art 143(3) transitional period ended (1 July 2026 at the latest)
+  require_approved: false
+  facts: {<<: *transitional, firm.transitional_period_ended: true}
+  expect:
+    verdict: violation
+    findings:
+      eu.mica.art59.1.unauthorised_service: violation
+      eu.mica.art66.3.no_risk_warning: violation
+
+- name: Art 143(3) authorisation refused ends the transitional regime
+  require_approved: false
+  facts: {<<: *transitional, firm.art63_decision_made: true}
+  expect:
+    verdict: violation
+    findings:
+      eu.mica.art59.1.unauthorised_service: violation
+      eu.mica.art66.3.no_risk_warning: violation
+
+- name: Art 4(5) custody for a crypto-asset whose offers are exempt under Art 4(3)
+  require_approved: false
+  facts: &art4_5
+    <<: *custody
+    firm.is_casp: false
+    firm.authorised_casp_for_service: false
+    firm.suggests_casp_status: false
+    product.offers_exempt_under_art4_3: true
+    product.has_non_exempt_offer: false
+    product.admitted_to_trading_platform: false
+  expect: {verdict: compliant, findings: {}}
+
+- name: Art 4(5)(b) exemption lost once the crypto-asset is admitted to a trading platform
+  require_approved: false
+  facts: {<<: *art4_5, product.admitted_to_trading_platform: true}
+  expect: {verdict: violation, findings: {eu.mica.art59.1.unauthorised_service: violation}}
+
+- name: Art 4(5)(a) exemption lost where a non-exempt offer of the same crypto-asset exists
+  require_approved: false
+  facts: {<<: *art4_5, product.has_non_exempt_offer: true}
+  expect: {verdict: violation, findings: {eu.mica.art59.1.unauthorised_service: violation}}
+
+- name: Art 4(5) does not cover advice
+  require_approved: false
+  facts:
+    <<: *unauthorised
+    product.offers_exempt_under_art4_3: true
+    product.has_non_exempt_offer: false
+    product.admitted_to_trading_platform: false
+  expect: {verdict: violation, findings: {eu.mica.art59.1.unauthorised_service: violation}}
+
+- name: Art 59(5) non-CASP holds itself out as a CASP
+  require_approved: false
+  facts: &holding_out {<<: *unauthorised, firm.suggests_casp_status: true}
+  expect:
+    verdict: violation
+    findings:
+      eu.mica.art59.1.unauthorised_service: violation
+      eu.mica.art59.5.holding_out_as_casp: violation
+
+- name: Art 59(5) holding out without providing a service
+  require_approved: false
+  facts: {<<: *holding_out, service.provided: false, promo.is_marketing_communication: true, promo.identified_as_marketing: true}
+  expect: {verdict: violation, findings: {eu.mica.art59.5.holding_out_as_casp: violation}}
+
+- name: Art 59(5) unknown escalates
+  require_approved: false
+  facts: {<<: *unauthorised, firm.suggests_casp_status: null}
+  expect: {verdict: violation, findings: {eu.mica.art59.1.unauthorised_service: violation, eu.mica.art59.5.holding_out_as_casp: escalate}}
+
+- name: Art 59(5) unknown, authorised via Art 60 -> escalate only
+  require_approved: false
+  facts: {<<: *advice, firm.is_casp: null, firm.suggests_casp_status: true}
+  expect: {verdict: escalate, findings: {eu.mica.art59.5.holding_out_as_casp: escalate}}
+
+# ------------------------------------------------------------------------------- Art 66
+- name: Art 66(1) not in the client's best interests
+  require_approved: false
+  facts: {<<: *advice, casp.acted_in_best_interests: false}
+  expect: {verdict: violation, findings: {eu.mica.art66.1.not_best_interests: violation}}
+
+- name: Art 66(1) unknown escalates
+  require_approved: false
+  facts: {<<: *advice, casp.acted_in_best_interests: null}
+  expect: {verdict: escalate, findings: {eu.mica.art66.1.not_best_interests: escalate}}
+
+- name: Art 66(2) client information misleading
+  require_approved: false
+  facts: {<<: *advice, casp.client_information_fair_clear_not_misleading: false}
+  expect: {verdict: violation, findings: {eu.mica.art66.2.information_not_fair_clear: violation}}
+
+- name: Art 66(2) client information unknown escalates
+  require_approved: false
+  facts: {<<: *advice, casp.client_information_fair_clear_not_misleading: null}
+  expect: {verdict: escalate, findings: {eu.mica.art66.2.information_not_fair_clear: escalate}}
+
+- name: Art 66(2) marketing not identified as such
+  require_approved: false
+  facts: &casp_promo {<<: *advice, promo.is_marketing_communication: true, promo.identified_as_marketing: false}
+  expect: {verdict: violation, findings: {eu.mica.art66.2.marketing_not_identified: violation}}
+
+- name: Art 66(2) marketing identified as such
+  require_approved: false
+  facts: {<<: *casp_promo, promo.identified_as_marketing: true}
+  expect: {verdict: compliant, findings: {}}
+
+- name: Art 66(2) marketing identification unknown escalates
+  require_approved: false
+  facts: {<<: *casp_promo, promo.identified_as_marketing: null}
+  expect: {verdict: escalate, findings: {eu.mica.art66.2.marketing_not_identified: escalate}}
+
+- name: Art 66(2) client misled on advantages
+  require_approved: false
+  facts: {<<: *advice, casp.misled_client_on_advantages: true}
+  expect: {verdict: violation, findings: {eu.mica.art66.2.misled_on_advantages: violation}}
+
+- name: Art 66(2) misleading unknown escalates
+  require_approved: false
+  facts: {<<: *advice, casp.misled_client_on_advantages: null}
+  expect: {verdict: escalate, findings: {eu.mica.art66.2.misled_on_advantages: escalate}}
+
+- name: Art 66(3) no risk warning
+  require_approved: false
+  facts: {<<: *advice, casp.risk_warning_given: false}
+  expect: {verdict: violation, findings: {eu.mica.art66.3.no_risk_warning: violation}}
+
+- name: Art 66(3) risk warning unknown escalates
+  require_approved: false
+  facts: {<<: *advice, casp.risk_warning_given: null}
+  expect: {verdict: escalate, findings: {eu.mica.art66.3.no_risk_warning: escalate}}
+
+- name: Art 66(3) exchange without white paper hyperlinks
+  require_approved: false
+  facts: {<<: *funds, casp.white_paper_hyperlinks_provided: false}
+  expect: {verdict: violation, findings: {eu.mica.art66.3.no_white_paper_hyperlinks: violation}}
+
+- name: Art 66(3) hyperlinks not required for custody
+  require_approved: false
+  facts: {<<: *custody, casp.white_paper_hyperlinks_provided: false}
+  expect: {verdict: compliant, findings: {}}
+
+- name: Art 66(3) hyperlinks unknown escalates
+  require_approved: false
+  facts: {<<: *advice, casp.white_paper_hyperlinks_provided: null}
+  expect: {verdict: escalate, findings: {eu.mica.art66.3.no_white_paper_hyperlinks: escalate}}
+
+- name: Art 66(4) pricing policy not on the website
+  require_approved: false
+  facts: {<<: *advice, casp.pricing_policies_prominent_on_website: false}
+  expect: {verdict: violation, findings: {eu.mica.art66.4.pricing_policy_not_public: violation}}
+
+- name: Art 66(4) unknown escalates
+  require_approved: false
+  facts: {<<: *advice, casp.pricing_policies_prominent_on_website: null}
+  expect: {verdict: escalate, findings: {eu.mica.art66.4.pricing_policy_not_public: escalate}}
+
+# ------------------------------------------------------------------------------- Art 70
+- name: Art 70(1) client crypto-assets used for own account
+  require_approved: false
+  facts: {<<: *custody, casp.used_client_crypto_assets_own_account: true}
+  expect: {verdict: violation, findings: {eu.mica.art70.1.client_crypto_assets_not_safeguarded: violation}}
+
+- name: Art 70(1) safeguards unknown escalates
+  require_approved: false
+  facts: {<<: *custody, casp.client_crypto_asset_safeguards: null}
+  expect: {verdict: escalate, findings: {eu.mica.art70.1.client_crypto_assets_not_safeguarded: escalate}}
+
+- name: Art 70(3) client funds placed after two business days
+  require_approved: false
+  facts: &late_funds {<<: *funds, client_funds.business_days_until_placed: 2}
+  expect: {verdict: violation, findings: {eu.mica.art70.3.client_funds_not_placed: violation}}
+
+- name: Art 70(3) placement timing unknown escalates
+  require_approved: false
+  facts: {<<: *funds, client_funds.business_days_until_placed: null}
+  expect: {verdict: escalate, findings: {eu.mica.art70.3.client_funds_not_placed: escalate}}
+
+- name: Art 70(3) other-than carve-out - client funds are e-money tokens
+  require_approved: false
+  facts: {<<: *late_funds, client_funds.are_e_money_tokens: true, client_funds.account_separately_identifiable: false}
+  expect: {verdict: compliant, findings: {}}
+
+- name: Art 70(5) CASP is a credit institution
+  require_approved: false
+  facts: {<<: *late_funds, firm.is_emi_pi_or_credit_institution: true, client_funds.account_separately_identifiable: false}
+  expect: {verdict: compliant, findings: {}}
+
+- name: Art 70(5) institution type unknown escalates
+  require_approved: false
+  facts: {<<: *late_funds, firm.is_emi_pi_or_credit_institution: null}
+  expect: {verdict: escalate, findings: {eu.mica.art70.3.client_funds_not_placed: escalate}}
+
+- name: Art 70(3) client funds not separately identifiable
+  require_approved: false
+  facts: {<<: *funds, client_funds.account_separately_identifiable: false}
+  expect: {verdict: violation, findings: {eu.mica.art70.3.client_funds_not_segregated: violation}}
+
+- name: Art 70(3) segregation unknown escalates
+  require_approved: false
+  facts: {<<: *funds, client_funds.account_separately_identifiable: null}
+  expect: {verdict: escalate, findings: {eu.mica.art70.3.client_funds_not_segregated: escalate}}
+
+# ------------------------------------------------------------------------------- Art 75
+- name: Art 75(1) custody without the required agreement
+  require_approved: false
+  facts: {<<: *custody, custody.agreement_with_art75_1_terms: false}
+  expect: {verdict: violation, findings: {eu.mica.art75.1.no_custody_agreement: violation}}
+
+- name: Art 75(1) unknown escalates
+  require_approved: false
+  facts: {<<: *custody, custody.agreement_with_art75_1_terms: null}
+  expect: {verdict: escalate, findings: {eu.mica.art75.1.no_custody_agreement: escalate}}
+
+- name: Art 75(7) custody assets not segregated on the ledger
+  require_approved: false
+  facts: {<<: *custody, custody.segregated_on_ledger: false}
+  expect: {verdict: violation, findings: {eu.mica.art75.7.custody_not_segregated: violation}}
+
+- name: Art 75(7) operational segregation unknown escalates
+  require_approved: false
+  facts: {<<: *custody, custody.operationally_segregated: null}
+  expect: {verdict: escalate, findings: {eu.mica.art75.7.custody_not_segregated: escalate}}
+
+# ------------------------------------------------------------------------------- Art 81
+- name: Art 81(1) advice without a suitability assessment
+  require_approved: false
+  facts: {<<: *advice, suitability.assessed: false}
+  expect: {verdict: violation, findings: {eu.mica.art81.1.suitability_not_assessed: violation}}
+
+- name: Art 81(1) unknown escalates
+  require_approved: false
+  facts: {<<: *advice, suitability.assessed: null}
+  expect: {verdict: escalate, findings: {eu.mica.art81.1.suitability_not_assessed: escalate}}
+
+- name: Art 81(1) not required for custody
+  require_approved: false
+  facts: {<<: *custody, suitability.assessed: false}
+  expect: {verdict: compliant, findings: {}}
+
+- name: Art 81(11) recommendation although assessed unsuitable
+  require_approved: false
+  facts: {<<: *advice, suitability.assessed_unsuitable: true}
+  expect: {verdict: violation, findings: {eu.mica.art81.11.recommended_despite_unsuitable: violation}}
+
+- name: Art 81(11) portfolio management begun without client information
+  require_approved: false
+  facts: {<<: *pm, suitability.client_information_obtained: false}
+  expect: {verdict: violation, findings: {eu.mica.art81.11.recommended_despite_unsuitable: violation}}
+
+- name: Art 81(11) unsuitable but nothing recommended
+  require_approved: false
+  facts: {<<: *advice, suitability.assessed_unsuitable: true, service.recommends_or_begins_portfolio_management: false}
+  expect: {verdict: compliant, findings: {}}
+
+- name: Art 81(11) suitability outcome unknown escalates
+  require_approved: false
+  facts: {<<: *advice, suitability.assessed_unsuitable: null}
+  expect: {verdict: escalate, findings: {eu.mica.art81.11.recommended_despite_unsuitable: escalate}}
+
+- name: Art 81(12) suitability last reviewed 25 months ago
+  require_approved: false
+  facts: {<<: *advice, suitability.months_since_last_assessment: 25}
+  expect: {verdict: violation, findings: {eu.mica.art81.12.suitability_review_overdue: violation}}
+
+- name: Art 81(12) suitability reviewed exactly 24 months ago
+  require_approved: false
+  facts: {<<: *advice, suitability.months_since_last_assessment: 24}
+  expect: {verdict: compliant, findings: {}}
+
+- name: Art 81(12) unknown escalates
+  require_approved: false
+  facts: {<<: *advice, suitability.months_since_last_assessment: null}
+  expect: {verdict: escalate, findings: {eu.mica.art81.12.suitability_review_overdue: escalate}}
+
+- name: Art 81(9) warnings not given (portfolio management)
+  require_approved: false
+  facts: {<<: *pm, suitability.art81_9_warnings_given: false}
+  expect: {verdict: violation, findings: {eu.mica.art81.9.risk_warnings_missing: violation}}
+
+- name: Art 81(9) unknown escalates
+  require_approved: false
+  facts: {<<: *advice, suitability.art81_9_warnings_given: null}
+  expect: {verdict: escalate, findings: {eu.mica.art81.9.risk_warnings_missing: escalate}}
+
+- name: Art 81(2) basis of advice not disclosed
+  require_approved: false
+  facts: {<<: *advice, advice.basis_disclosed_in_good_time: false}
+  expect: {verdict: violation, findings: {eu.mica.art81.2.advice_basis_not_disclosed: violation}}
+
+- name: Art 81(2) unknown escalates
+  require_approved: false
+  facts: {<<: *advice, advice.basis_disclosed_in_good_time: null}
+  expect: {verdict: escalate, findings: {eu.mica.art81.2.advice_basis_not_disclosed: escalate}}
+
+- name: Art 81(2) does not apply to portfolio management
+  require_approved: false
+  facts: {<<: *pm, advice.basis_disclosed_in_good_time: false}
+  expect: {verdict: compliant, findings: {}}
+
+- name: Art 81(3)(b) independent adviser retains a third-party commission
+  require_approved: false
+  facts: &indep_benefit
+    <<: *advice
+    advice.third_party_benefits_accepted_retained: true
+    advice.benefits_only_minor_non_monetary: false
+    advice.minor_benefits_clearly_disclosed: true
+  expect: {verdict: violation, findings: {eu.mica.art81.3b.independent_advice_inducement: violation}}
+
+- name: Art 81(3) minor non-monetary benefit clearly disclosed is permitted
+  require_approved: false
+  facts: {<<: *indep_benefit, advice.benefits_only_minor_non_monetary: true}
+  expect: {verdict: compliant, findings: {}}
+
+- name: Art 81(3) minor non-monetary benefit not disclosed
+  require_approved: false
+  facts: {<<: *indep_benefit, advice.benefits_only_minor_non_monetary: true, advice.minor_benefits_clearly_disclosed: false}
+  expect: {verdict: violation, findings: {eu.mica.art81.3b.independent_advice_inducement: violation}}
+
+- name: Art 81(3) whether the benefit is minor unknown escalates
+  require_approved: false
+  facts: {<<: *indep_benefit, advice.benefits_only_minor_non_monetary: null}
+  expect: {verdict: escalate, findings: {eu.mica.art81.3b.independent_advice_inducement: escalate}}
+
+- name: Art 81(6) non-independent adviser, inducement not disclosed beforehand
+  require_approved: false
+  facts: &non_indep
+    <<: *advice
+    advice.presented_as_independent: false
+    advice.third_party_benefits_accepted_retained: true
+    advice.inducement_enhances_quality: true
+    advice.inducement_not_impairing_best_interests: true
+    advice.inducement_disclosed_before_service: false
+  expect: {verdict: violation, findings: {eu.mica.art81.6.non_independent_inducement_conditions: violation}}
+
+- name: Art 81(6) non-independent adviser, inducement meets the conditions
+  require_approved: false
+  facts: {<<: *non_indep, advice.inducement_disclosed_before_service: true}
+  expect: {verdict: compliant, findings: {}}
+
+- name: Art 81(6) best-interests impact unknown escalates
+  require_approved: false
+  facts: {<<: *non_indep, advice.inducement_disclosed_before_service: true, advice.inducement_not_impairing_best_interests: null}
+  expect: {verdict: escalate, findings: {eu.mica.art81.6.non_independent_inducement_conditions: escalate}}
+
+- name: Art 81(5) portfolio manager retains an issuer's payment
+  require_approved: false
+  facts: {<<: *pm, pm.third_party_benefits_accepted_retained: true}
+  expect: {verdict: violation, findings: {eu.mica.art81.5.portfolio_management_inducement: violation}}
+
+- name: Art 81(5) unknown escalates
+  require_approved: false
+  facts: {<<: *pm, pm.third_party_benefits_accepted_retained: null}
+  expect: {verdict: escalate, findings: {eu.mica.art81.5.portfolio_management_inducement: escalate}}
+
+- name: Art 81(14) last periodic statement 4 months ago
+  require_approved: false
+  facts: &stale_statement
+    <<: *pm
+    pm.months_since_last_periodic_statement: 4
+    pm.client_online_access: false
+  expect: {verdict: violation, findings: {eu.mica.art81.14.periodic_statement_overdue: violation}}
+
+- name: Art 81(14) statement exactly 3 months ago
+  require_approved: false
+  facts: {<<: *stale_statement, pm.months_since_last_periodic_statement: 3}
+  expect: {verdict: compliant, findings: {}}
+
+- name: Art 81(14) online access with evidence of a valuation viewed this quarter
+  require_approved: false
+  facts: {<<: *stale_statement, pm.client_online_access: true, pm.evidence_client_accessed_valuation_in_quarter: true}
+  expect: {verdict: compliant, findings: {}}
+
+- name: Art 81(14) online access but no evidence of access
+  require_approved: false
+  facts: {<<: *stale_statement, pm.client_online_access: true, pm.evidence_client_accessed_valuation_in_quarter: false}
+  expect: {verdict: violation, findings: {eu.mica.art81.14.periodic_statement_overdue: violation}}
+
+- name: Art 81(14) online access, evidence unknown escalates
+  require_approved: false
+  facts: {<<: *stale_statement, pm.client_online_access: true}
+  expect: {verdict: escalate, findings: {eu.mica.art81.14.periodic_statement_overdue: escalate}}
+
+# ------------------------------------------------------------------------------- default approval
+- name: default require_approved - compliant facts escalate (rules are draft)
+  facts: *advice
+  expect: {verdict: escalate, findings: {}}

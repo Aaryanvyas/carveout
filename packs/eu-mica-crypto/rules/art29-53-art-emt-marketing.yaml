@@ -1,0 +1,22 @@
+# Redemption-right statement in ART (Art 29(2)) and EMT (Art 53(2)) marketing communications.
+# Replaces the fixture-era "eu.mica.art53.art_no_risk_warning" rule: Art 53 is about EMT
+# marketing, and neither Art 29 nor Art 53 prescribes the "value may fluctuate / no compensation
+# scheme / may not redeem at par" risk warning that rule checked.
+
+- id: eu.mica.art29.2.art_no_redemption_statement
+  title: ART marketing communication lacks the right-of-redemption statement
+  cites: ["eurlex:32023R1114:art29(2)"]
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies: {all: [promo.is_marketing_communication, {eq: [product.kind, asset_referenced_token]}]}
+  violated: {not: promo.redemption_statement_present}
+  exceptions: []
+
+- id: eu.mica.art53.2.emt_no_redemption_statement
+  title: EMT marketing communication lacks the right-of-redemption-at-par statement
+  cites: ["eurlex:32023R1114:art53(2)"]
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies: {all: [promo.is_marketing_communication, {eq: [product.kind, e_money_token]}]}
+  violated: {not: promo.redemption_statement_present}
+  exceptions: []

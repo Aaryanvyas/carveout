@@ -1,0 +1,16 @@
+# Art 143(3): a firm still providing crypto-asset services under national law in the transitional
+# period is not yet a CASP under MiCA. Shared by every rule of this pack (`- use: <id>`).
+
+- id: art143-3-transitional-national-regime
+  cites: ["eurlex:32023R1114:art143(3)"]
+  # first subparagraph (national-law providers before 30 December 2024, until 1 July 2026 or the
+  # Art 63 decision) and the second (Member States may not apply or shorten the regime): the
+  # latter is folded into firm.transitional_period_ended.
+  handles: ["eurlex:32023R1114:art143(3)#me00113d466", "eurlex:32023R1114:art143(3)#m494cfc3042",
+            "eurlex:32023R1114:art143(3)#m3adde2d75f"]
+  status: encoded
+  when:
+    all:
+      - firm.provided_services_under_national_law_before_2024_12_30
+      - not: firm.art63_decision_made
+      - not: firm.transitional_period_ended

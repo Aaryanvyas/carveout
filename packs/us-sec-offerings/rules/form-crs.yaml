@@ -1,0 +1,12 @@
+- id: us.formcrs.not_delivered
+  title: Form CRS not delivered to a retail investor
+  cites: ["ecfr:17-CFR-240.17a-14"]
+  status: draft
+  review: {by: null, at: null, notes: null}
+  notes: The cited text covers investment advisers as well as broker-dealers (the old pack only BDs).
+  applies:
+    all:
+      - any: [firm.broker_dealer, firm.investment_adviser]
+      - {eq: [client.sec_category, retail]}
+  violated: {not: client.form_crs_delivered}
+  exceptions: []

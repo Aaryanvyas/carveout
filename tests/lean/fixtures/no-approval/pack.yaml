@@ -1,0 +1,9 @@
+# No scope; mixed rule statuses. Tested with require_approved true and false (a check-time option).
+pack: no-approval
+version: 0.0.1
+title: Pack without approval gating or scope
+facts:
+  x: {type: bool}
+  y: {type: bool}
+  level: {type: enum, values: [low, mid, high]}
+  n: {type: int}

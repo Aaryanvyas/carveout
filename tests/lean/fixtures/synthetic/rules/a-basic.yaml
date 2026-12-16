@@ -1,0 +1,40 @@
+- id: syn.bool-eq
+  title: Bare fact, eq on a bool fact, encoded exception on an enum eq
+  cites: ["test:SYN.1"]
+  status: approved
+  applies: flag_a
+  violated: {eq: [flag_b, false]}
+  exceptions:
+    - id: alpha-carve-out
+      cites: ["test:SYN.1"]
+      handles: ["test:SYN.1#m1"]
+      status: encoded
+      when: {eq: [kind, alpha]}
+
+- id: syn.enum-in
+  title: Enum in, int ge, marked exception (can only escalate)
+  cites: ["test:SYN.2"]
+  status: approved
+  applies: {in: [kind, [beta, gamma]]}
+  violated: {ge: [amount, 1000]}
+  exceptions:
+    - id: pending-exemption
+      handles: ["test:SYN.2#m1"]
+      status: marked
+      reason: "Exemption known but not yet encoded"
+
+- id: syn.cmp
+  title: gt/lt range, le, excluded and encoded (not) exceptions
+  cites: ["test:SYN.3"]
+  status: approved
+  applies: {all: [{gt: [age, 17]}, {lt: [age, 65]}]}
+  violated: {le: [amount, 0]}
+  exceptions:
+    - id: out-of-scope-carve-out
+      handles: ["test:SYN.3#m1"]
+      status: excluded
+      reason: "Deliberately out of scope for this pack"
+    - id: not-flag-a
+      handles: ["test:SYN.3#m2"]
+      status: encoded
+      when: {not: flag_a}

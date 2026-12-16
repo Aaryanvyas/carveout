@@ -1,0 +1,70 @@
+# MiCA Art 5: admission to trading of crypto-assets other than ARTs or EMTs.
+#
+# Art 5(2) (admission on the operator's initiative) and Art 5(3) (written agreement that the
+# operator complies with points (b) to (g)) shift who must comply, not whether the requirement
+# exists. The white_paper.* facts therefore count a white paper drawn up, notified or published by
+# the operator under such an agreement, and these rules assess the admission, not a named person.
+# Art 143(1) concerns offers that ended, so it is not an exception here; Art 143(2) is.
+
+- id: eu.mica.art5.1bcd.white_paper_missing
+  title: Admission to trading sought without a white paper drawn up, notified and published
+  cites:
+    - "eurlex:32023R1114:art5(1)"
+    - "eurlex:32023R1114:art5(1)(b)"
+    - "eurlex:32023R1114:art5(1)(c)"
+    - "eurlex:32023R1114:art5(1)(d)"
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies: admission.sought_in_union
+  violated:
+    not: {all: [white_paper.drawn_up, white_paper.notified, white_paper.published]}
+  exceptions:
+    - &ex_art5_1_other_than
+      id: art-or-emt
+      handles: ["eurlex:32023R1114:art5(1)#m352b8048b6"]
+      status: encoded
+      when: {in: [product.kind, [asset_referenced_token, e_money_token]]}
+    - &ex_art5_1_unless
+      id: unless-introduces-requirements
+      handles: ["eurlex:32023R1114:art5(1)#m33568267f5"]
+      status: excluded
+      reason: >
+        detector false positive: "unless that person:" introduces the requirements in points (a)
+        to (g); the failure of the cited point is this rule's violated condition, not a carve-out.
+    - id: art5-4-already-admitted-existing-white-paper
+      cites: ["eurlex:32023R1114:art5(4)", "eurlex:32023R1114:art5(4)(a)",
+              "eurlex:32023R1114:art5(4)(b)"]
+      handles: ["eurlex:32023R1114:art5(4)#m420f3ff98a", "eurlex:32023R1114:art5(4)#m5398f3ef60",
+                "eurlex:32023R1114:art5(4)(a)#m2255c4b2dc", "eurlex:32023R1114:art5(4)(b)#md2b6d51d0a"]
+      status: encoded
+      when:
+        all:
+          - product.admitted_on_other_eu_platform
+          - white_paper.existing_drawn_up_per_art6
+          - white_paper.existing_updated_per_art12
+          - white_paper.author_consent_in_writing
+    - use: art143-2-admitted-before-application
+
+- id: eu.mica.art5.1a.applicant_not_legal_person
+  title: Admission to trading sought by a person who is not a legal person
+  cites: ["eurlex:32023R1114:art5(1)", "eurlex:32023R1114:art5(1)(a)"]
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies: admission.sought_in_union
+  violated: {not: actor.is_legal_person}
+  exceptions:
+    - *ex_art5_1_other_than
+    - *ex_art5_1_unless
+    - use: art143-2-admitted-before-application
+
+- id: eu.mica.art5.1f.marketing_not_published
+  title: Admission to trading whose marketing communications are not published under Art 9
+  cites: ["eurlex:32023R1114:art5(1)", "eurlex:32023R1114:art5(1)(f)"]
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies: {all: [admission.sought_in_union, marketing.any_in_respect_of_asset]}
+  violated: {not: marketing.all_published_per_art9}
+  exceptions:
+    - *ex_art5_1_other_than
+    - *ex_art5_1_unless
+    - use: art143-2-admitted-before-application

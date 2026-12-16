@@ -1,0 +1,21 @@
+- id: syn.any-not
+  title: any/not, int eq; reviewed (not approved)
+  cites: ["test:SYN.4"]
+  status: reviewed
+  applies: {any: [flag_a, {not: flag_b}]}
+  violated: {eq: [amount, 42]}
+
+- id: syn.draft-int-in
+  title: int in, enum eq on a quoted value; draft
+  cites: ["test:SYN.5"]
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies: {in: [amount, [1, 2, 3, -7]]}
+  violated: {eq: [kind, "yes"]}
+
+- id: syn.bool-in
+  title: in on a bool fact, nested not/any
+  cites: ["test:SYN.6"]
+  status: approved
+  applies: {in: [flag_b, [true]]}
+  violated: {not: {any: [flag_a, {eq: [region, us]}]}}

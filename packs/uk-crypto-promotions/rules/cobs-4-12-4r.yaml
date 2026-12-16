@@ -1,0 +1,25 @@
+- id: uk.cobs.4.12.4R.uncategorised_retail
+  title: Direct-offer RMMI promotion to an uncategorised retail client
+  cites: ["fca:COBS 4.12.4R"]
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies:
+    all:
+      - {eq: [product.kind, qualifying_cryptoasset]}
+      - promo.direct_offer
+      - in: [client.category, [retail_uncategorised, retail_restricted_investor, retail_certified_hnw,
+                               retail_certified_sophisticated, retail_self_certified_sophisticated]]
+  violated: {eq: [client.category, retail_uncategorised]}
+  exceptions: []
+
+- id: uk.cobs.4.12.4R2.restricted_investor_cap
+  title: Restricted Investor over the 10% net-investible-assets cap
+  cites: ["fca:COBS 4.12.4R(2)"]
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies:
+    all:
+      - {eq: [product.kind, qualifying_cryptoasset]}
+      - {eq: [client.category, retail_restricted_investor]}
+  violated: {gt: [client.rmmi_share_of_net_assets_bps, 1000]}
+  exceptions: []

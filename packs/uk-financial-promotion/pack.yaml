@@ -1,0 +1,432 @@
+pack: uk-financial-promotion
+version: 0.1.0
+title: UK financial promotion restriction (FSMA 2000 s21) and Financial Promotion Order 2005 exemptions
+description: >
+  The s21(1)(a) FSMA 2000 restriction on communicating, in the course of business, an invitation
+  or inducement to engage in investment activity, with its s21(2)/(2A) authorised-communicator and
+  approval gateways, the s21(3) territorial limit, and the exemptions in the Financial Services and
+  Markets Act 2000 (Financial Promotion) Order 2005 (SI 2005/1529, "FPO") made under s21(5)/(6).
+  Cited against the verbatim legislation.gov.uk corpus (OGL-3.0, as_of 2026-07-15).
+  Every rule is draft: nobody has done legal review. See README.md for scope, the encoded / marked /
+  excluded FPO articles, and how marked articles (with `when`) escalate without blocking definite
+  findings.
+  SCOPE: communications relating to controlled activities in FPO Schedule 1 paragraphs 3 to 11 (and
+  the controlled investments they relate to). Out of scope (pack verdict not_applicable):
+  communications relating, wholly or partly, to accepting deposits (Sch 1 para 1), any insurance
+  activity within Sch 1 para 2 (relevant insurance activity and qualifying contracts of insurance,
+  so FPO arts 10 and 21-26 never matter), or controlled claims management activity (s21(1)(b),
+  FPO Part VII).
+jurisdictions: [GB]
+corpus:
+  - legislation-uk/ukpga-2000-8-section-21
+  - legislation-uk/uksi-2005-1529
+corpus_roots: [../../corpus]
+
+scope:
+  eq: [comm.subject_matter, sch1_paras_3_to_11]
+scope_cites:
+  - "legislation-uk:ukpga/2000/8/section/21(1)(a)"
+  - "legislation-uk:uksi/2005/1529/article/4(1)"
+  - "legislation-uk:uksi/2005/1529/article/27(b)"
+scope_handles:
+  - id: part-vi-paras-3-to-11
+    handles: ["legislation-uk:uksi/2005/1529/article/27(b)#m5449b18b06"]
+    status: encoded
+    reason: >
+      Heading-driven 'exemption' marker: art 27(b) says FPO Part VI applies to communications
+      relating to controlled activities in Sch 1 paras 3 to 11. Encoded by the scope
+      (comm.subject_matter = sch1_paras_3_to_11).
+
+# Conventions. Every fact is three-valued: absent or null means unknown, and nothing has a default.
+# Facts phrased "believed on reasonable grounds" take the communicator's reasonable belief at the
+# time the communication is made, as the FPO does. Money is integer GBP pence. Durations that the
+# FPO measures in months are whole calendar months elapsed (see fpo.a48.statement_months_since_signed).
+facts:
+  # ------------------------------------------------------------------ s21 FSMA 2000
+  comm.subject_matter:
+    type: enum
+    values: [sch1_paras_3_to_11, deposits_or_insurance, claims_management, no_controlled_activity]
+    doc: >
+      What the communication relates to (pack scope). sch1_paras_3_to_11: engaging in investment
+      activity (s21(8)) in relation to controlled activities in FPO Sch 1 paras 3-11 and the
+      controlled investments in paras 12-27 only. deposits_or_insurance: relates (wholly or partly)
+      to accepting deposits (Sch 1 para 1) or to Sch 1 para 2 insurance activity.
+      claims_management: relates (wholly or partly) to controlled claims management activity
+      (s21(1)(b), Sch 1 para 11A). no_controlled_activity: none of these.
+  comm.in_course_of_business:
+    type: bool
+    doc: "The communicator (A, including a person who causes the communication: s21(13), FPO art 6(d)) communicates in the course of business (s21(1))"
+  comm.is_invitation_or_inducement:
+    type: bool
+    doc: "The communication is an invitation or inducement to engage in investment activity (s21(1)(a), (8): entering or offering to enter into a controlled-activity agreement, or exercising rights under a controlled investment)"
+  comm.form:
+    type: enum
+    values: [non_real_time, solicited_real_time, unsolicited_real_time]
+    doc: >
+      FPO arts 7-8. Real time = made in a personal visit, telephone conversation or other
+      interactive dialogue (art 7(1)); otherwise non-real time (letters, e-mail, publications, web
+      sites: art 7(2)-(5)). A real time communication is solicited only if the call, visit or
+      dialogue was initiated by, or expressly requested by, the recipient and it was clear it would
+      concern the kind of investment or activity actually discussed (art 8(1), (3)); silence or
+      agreeing to standard terms is not an express request unless the recipient clearly signified
+      willingness (art 8(3)(a)); a close relative or joint investor present is treated as having
+      solicited it too (art 8(4)).
+  communicator.is_authorised:
+    type: bool
+    doc: "The communicator (A) is an authorised person (s21(2)(a))"
+  approval.content_approved_by_authorised_person:
+    type: bool
+    doc: "The content of the communication is approved for the purposes of s21 by an authorised person (s21(2)(b))"
+  approval.approver_has_s55na_permission:
+    type: bool
+    doc: "Giving the approval is permitted under s55NA FSMA (the approver holds FCA permission to approve financial promotions of this kind) (s21(2A)(a))"
+  approval.within_s55nb_exemption:
+    type: bool
+    doc: "Giving the approval falls within an exemption in regulations under s55NB FSMA (for example approval of the approver's own or a group member's communications) (s21(2A)(b))"
+  comm.originates_outside_uk:
+    type: bool
+    doc: "The communication originates (is made or directed from a place) outside the United Kingdom (s21(3); FPO arts 12(2)(a), 12(3))"
+  comm.capable_of_effect_in_uk:
+    type: bool
+    doc: "The communication is capable of having an effect in the United Kingdom (s21(3))"
+  comm.relates_to_qualifying_cryptoasset:
+    type: bool
+    doc: >
+      The communication relates (wholly or partly) to a qualifying cryptoasset as defined in FPO
+      art 2(1). The corpus carries two wordings of that definition: the one in force at as_of
+      (Sch 1 para 26F) and a prospective one (RAO art 88F, with transferability deemed met if the
+      communication describes the asset as transferable). Use the definition in force on the
+      communication date.
+  comm.relates_only_to_qualifying_cryptoassets:
+    type: bool
+    doc: "The communication relates only to one or more qualifying cryptoassets (FPO art 73ZA(1))"
+  fpo.unencoded_exemption_claimed:
+    type: bool
+    doc: >
+      The communicator relies on, or a reviewer considers possibly applicable, an FPO exemption
+      that this pack marks but does not encode (the `marked` exceptions of rule
+      uk.fsma.s21.financial_promotion_restriction; see README.md). It is a conjunct of every
+      marked article's `when`: true (or unknown) leaves the marked articles unknown, so a breach
+      escalates naming them (some are also ruled out by facts they need, e.g. art 28A needs an
+      unsolicited real time communication); false asserts that none of them applies, so a breach
+      can be a definite violation. Unknown escalates.
+  fpo.a12.made_only_to_recipients_outside_uk:
+    type: bool
+    doc: "The communication is made (addressed to particular persons: art 6(b)) only to persons who receive it outside the United Kingdom (art 12(1)(a))"
+  fpo.a12.directed_only_at_persons_outside_uk:
+    type: bool
+    doc: >
+      Reviewer judgement that the communication is directed (addressed to persons generally: art
+      6(c)) only at persons outside the United Kingdom (art 12(1)(b)), weighing the art 12(4)
+      factors (art 12(3)(c)) and art 12(5)-(6) (also directed at investment professionals or
+      high net worth persons, with the adapted indications). The deemed cases of art 12(3)(a)-(b)
+      are encoded separately from the fpo.a12.cond_* facts.
+  fpo.a12.cond_a_indication_directed_outside_uk:
+    type: bool
+    doc: "Art 12(4)(a): accompanied by an indication that it is directed only at persons outside the UK"
+  fpo.a12.cond_b_indication_not_to_be_acted_on_in_uk:
+    type: bool
+    doc: "Art 12(4)(b): accompanied by an indication that it must not be acted upon by persons in the UK"
+  fpo.a12.cond_c_not_referred_to_from_uk_communication:
+    type: bool
+    doc: "Art 12(4)(c): not referred to in, or directly accessible from, any other communication made to or directed at persons in the UK by the person directing it"
+  fpo.a12.cond_d_systems_prevent_uk_engagement:
+    type: bool
+    doc: "Art 12(4)(d): proper systems and procedures prevent UK recipients (other than those to whom it might otherwise lawfully have been made) engaging in the investment activity with the person directing it, a close relative or a group member"
+  fpo.a12.business_carried_on_only_outside_uk:
+    type: bool
+    doc: "Art 12(2)(b): made for the purposes of a business carried on outside the UK and not carried on in the UK"
+
+  # ------------------------------------------------------------------ art 13 customers
+  fpo.a13.customer_to_supplier:
+    type: bool
+    doc: "Art 13: made by or on behalf of a customer to one other person (the supplier) to obtain information about, or to acquire, a controlled investment or a controlled service from that supplier"
+
+  # ------------------------------------------------------------------ art 14 follow-ups
+  fpo.a14.first_comm_exempt_by_indications:
+    type: bool
+    doc: "Art 14(1): an earlier communication by the same person was exempt because, under another FPO provision, it carried certain indications or information"
+  fpo.a14.same_person_as_first:
+    type: bool
+    doc: "Art 14(2)(b), (3): made by, or on behalf of, the person who made the first communication (a person acting on behalf of another only where the first communication was made by that other person)"
+  fpo.a14.to_recipient_of_first:
+    type: bool
+    doc: "Art 14(2)(c): made to a recipient of the first communication"
+  fpo.a14.same_activity_and_investment:
+    type: bool
+    doc: "Art 14(2)(d): relates to the same controlled activity and the same controlled investment as the first communication"
+  fpo.a14.months_since_first_received:
+    type: int
+    doc: "Art 14(2)(e): whole calendar months elapsed from the day the recipient received the first communication to the day of this one (within 12 months = fewer than 12)"
+
+  # ------------------------------------------------------------------ art 15 introductions
+  fpo.a15.introduction_to_authorised_or_exempt_person:
+    type: bool
+    doc: "Art 15(1): made with a view to introducing the recipient to an authorised person who carries on the controlled activity concerned, or to an exempt person for whom that activity is a regulated activity in respect of which it is exempt"
+  fpo.a15.introducee_carries_on_excluded_activity:
+    type: bool
+    doc: "Art 15(1A): the introduction is to a person carrying on credit broking (Sch 1 para 4B), operating an electronic lending system (4C), relevant consumer credit within 15(1A)(ba), agreeing to do any of those (para 11) or claims management (11A)"
+  fpo.a15.introducer_connected_to_introducee:
+    type: bool
+    doc: "Art 15(2)(a): the introducer is a close relative of, or a member of the same group as, the person introduced to"
+  fpo.a15.reward_from_other_than_recipient:
+    type: bool
+    doc: "Art 15(2)(b): the introducer receives a pecuniary reward or other advantage for the introduction from someone other than the recipient"
+  fpo.a15.recipient_not_seeking_advice:
+    type: bool
+    doc: "Art 15(2)(c): clearly the recipient is not seeking and has not sought advice from the introducer on the merits (or, having sought it, the introducer declined and recommended an authorised person)"
+
+  # ------------------------------------------------------------------ art 16 exempt persons
+  fpo.a16.made_by_exempt_person:
+    type: bool
+    doc: "Art 16(1)(b): made or directed by an exempt person"
+  fpo.a16.for_exempt_business:
+    type: bool
+    doc: "Art 16(1)(c): for the purposes of that exempt person's business of carrying on a controlled activity that is also a regulated activity in relation to which it is exempt"
+
+  # ------------------------------------------------------------------ art 17 generic, 17A caused
+  fpo.a17.identifies_provider_or_activity_person:
+    type: bool
+    doc: "Art 17: the communication identifies (directly or indirectly) a person who provides the controlled investment, or any person as carrying on a controlled activity in relation to it (or a controlled claims management activity)"
+  fpo.a17a.caused_by_unauthorised_made_by_authorised:
+    type: bool
+    doc: "Art 17A(1): caused to be made or directed by an unauthorised person and made or directed by an authorised person"
+  fpo.a17a.authorised_person_prepared_content:
+    type: bool
+    doc: "Art 17A(2)(a): the authorised person prepared the content of the communication"
+
+  # ------------------------------------------------------------------ art 19 investment professionals
+  fpo.a19.made_only_to_investment_professionals:
+    type: bool
+    doc: "Art 19(1)(a), (5), (6): made only to recipients believed on reasonable grounds to be investment professionals (authorised or relevant exempt persons, persons whose business involves the activity, governments, local authorities, international organisations, and their directors/officers/employees acting as such), or also to others to whom it may lawfully be communicated"
+  fpo.a19.directed_only_at_investment_professionals:
+    type: bool
+    doc: "Art 19(1)(b), (3), (6): reviewer judgement that it may reasonably be regarded as directed only at investment professionals (the deemed case of art 19(2) is encoded from the cond_* facts)"
+  fpo.a19.cond_a_indication_professional_experience:
+    type: bool
+    doc: "Art 19(4)(a): indication that it is directed at persons with professional experience of investments and that the investment or activity is available only to them"
+  fpo.a19.cond_b_indication_others_should_not_rely:
+    type: bool
+    doc: "Art 19(4)(b): indication that persons without professional experience should not rely on it"
+  fpo.a19.cond_c_systems_prevent_others:
+    type: bool
+    doc: "Art 19(4)(c): proper systems and procedures prevent recipients other than investment professionals engaging in the investment activity with the communicator, a close relative or a group member"
+
+  # ------------------------------------------------------------------ art 28 one-off
+  fpo.a28.one_off:
+    type: bool
+    doc: "Art 28(1)-(2): reviewer judgement that the communication is a one off communication (the deemed case where all art 28(3) conditions hold is encoded from the cond_* facts)"
+  fpo.a28.cond_a_single_recipient_or_group:
+    type: bool
+    doc: "Art 28(3)(a): made only to one recipient, or one group expected to engage in the investment activity jointly"
+  fpo.a28.cond_b_tailored_to_recipient:
+    type: bool
+    doc: "Art 28(3)(b): the product or service was identified having regard to the recipient's particular circumstances"
+  fpo.a28.cond_c_not_marketing_campaign:
+    type: bool
+    doc: "Art 28(3)(c): not part of an organised marketing campaign"
+
+  # ------------------------------------------------------------------ art 45 group, 47 disseminators
+  fpo.a45.intra_group_body_corporate:
+    type: bool
+    doc: "Art 45: made by one body corporate in a group to another body corporate in the same group"
+  fpo.a47.made_only_to_publication_disseminators:
+    type: bool
+    doc: "Art 47: made only to recipients believed on reasonable grounds to receive it in the course of a business disseminating information on controlled activities through a publication (or their directors, officers or employees in that business), or others to whom it may lawfully be made"
+
+  # ------------------------------------------------------------------ arts 48 / 50A shared
+  fpo.para8_investments_only:
+    type: bool
+    doc: >
+      Arts 48(1)(c), 48(8), 50A(3)(b), 50A(8) (identical lists): relates only to shares or debt
+      instruments of an unlisted company, alternative finance investment bonds issued by one,
+      warrants/certificates over them, units in a scheme investing wholly or predominantly in them,
+      or options, futures or contracts for differences over them; and in each case the investor
+      cannot incur a liability beyond what they commit. Qualifying cryptoassets (Sch 1 para 26F)
+      are not in the list.
+  fpo.warning.accompanies_communication:
+    type: bool
+    doc: "Arts 48(4), 50A(4): the communication is accompanied by the prescribed warning (48(5)/50A(5)) and information (5A) presented as required by paragraph (6) (start of the communication, black bold bordered legible indelible text, not obscured)"
+  fpo.warning.not_reasonably_practicable:
+    type: bool
+    doc: "Arts 48(4), 50A(4): because of the nature of the communication, giving the warning and information with it is not reasonably practicable"
+  fpo.warning.oral_warning_at_start:
+    type: bool
+    doc: "Arts 48(4)(a), 50A(4)(a): the paragraph (5) warning was given orally at the beginning, with an indication that it will follow in legible form and that the recipient should consider any decision carefully before receiving it"
+  fpo.warning.business_days_to_written_warning:
+    type: int
+    doc: "Arts 48(4)(b), 50A(4)(b): business days (48(9)/50A(9): not Saturday, Sunday, Christmas Day, Good Friday or a UK bank holiday) from the day of the communication until the written warning and information (5), (5A), (6)(d)-(h) were sent"
+
+  # ------------------------------------------------------------------ art 48 certified HNW individuals
+  fpo.a48.statement_months_since_signed:
+    type: int
+    doc: >
+      Art 48(2)(a): whole calendar months elapsed from the day the recipient signed the Sch 5 Part 1
+      high net worth statement to the day the communication is made. Signed 2025-03-16,
+      communication 2026-03-15: 11 (within the twelve months ending with the communication day);
+      signed 2025-03-15: 12 (outside). Absent statement: leave unknown and set
+      fpo.a48.statement_complies false.
+  fpo.a48.statement_complies_sch5_part1:
+    type: bool
+    doc: "Art 48(2)(a), (3): the recipient is an individual who completed and signed a statement complying with Sch 5 Part 1 (a defect in form or wording is harmless only if it does not alter the meaning and the bold words are in bold)"
+  fpo.a48.statement_indicates_hnw:
+    type: bool
+    doc: "Art 48(2)(b): the completed statement indicates that the individual meets the conditions to be classified as high net worth"
+  fpo.a48.indications_present:
+    type: bool
+    doc: "Art 48(7): accompanied by indications that it is exempt on the high net worth ground, of the requirements to qualify, and that anyone in doubt should consult a specialist authorised person"
+
+  # ------------------------------------------------------------------ art 49 HNW companies etc.
+  fpo.a49.made_only_to_hnw_entities:
+    type: bool
+    doc: "Art 49(1)(a): made only to recipients believed on reasonable grounds to be art 49(2) persons (qualifying bodies corporate, associations, partnerships, high value trust trustees, their directors/officers/employees acting as such, or others to whom it may lawfully be made)"
+  fpo.a49.directed_only_at_hnw_entities:
+    type: bool
+    doc: "Art 49(1)(b), (3)(b): reviewer judgement that it may reasonably be regarded as directed only at art 49(2) persons (the deemed case of art 49(3)(a) is encoded from the cond_* facts)"
+  fpo.a49.cond_a_indication_description_and_availability:
+    type: bool
+    doc: "Art 49(4)(a): indicates the description of persons it is directed at and that the investment or activity is available only to them"
+  fpo.a49.cond_b_indication_others_should_not_act:
+    type: bool
+    doc: "Art 49(4)(b): indicates that persons of any other description should not act upon it"
+  fpo.a49.cond_c_systems_prevent_others:
+    type: bool
+    doc: "Art 49(4)(c): proper systems and procedures prevent other recipients engaging in the investment activity with the communicator, a close relative or a group member"
+  fpo.a49.made_to_single_recipient:
+    type: bool
+    doc: "The communication is made to one recipient, described by the fpo.a49.recipient_* facts (used for the art 49(2)(a)-(c) threshold tests)"
+  fpo.a49.recipient_kind:
+    type: enum
+    values: [body_corporate, unincorporated_association_or_partnership, high_value_trust_trustee, other]
+    doc: "Art 49(2)(a)-(c): what the single recipient is"
+  fpo.a49.recipient_large_membership:
+    type: bool
+    doc: "Art 49(2)(a)(i): the body corporate has more than 20 members or is a subsidiary undertaking of an undertaking with more than 20 members"
+  fpo.a49.recipient_capital_or_net_assets_pence:
+    type: int
+    doc: "Art 49(2)(a)-(b), (5), (7): body corporate: the greater of called-up share capital and net assets, of it or of an undertaking in its group; association or partnership: net assets. GBP pence"
+  fpo.a49.trust_value_pence:
+    type: int
+    doc: "Art 49(6): aggregate value of the trust's cash and investments before liabilities: the higher of its current value and its highest value in the year before the communication was first made. GBP pence"
+
+  # ------------------------------------------------------------------ art 50 certified sophisticated
+  fpo.a50.certificate_by_authorised_person:
+    type: bool
+    doc: "Art 50(1)(a): the recipient holds a written certificate signed by an authorised person that they are sufficiently knowledgeable to understand the risks of the description of investment concerned"
+  fpo.a50.certificate_current:
+    type: bool
+    doc: "Art 50(4): the certificate was signed and dated not more than three years before the communication"
+  fpo.a50.statement_signed_in_prescribed_terms:
+    type: bool
+    doc: "Art 50(1)(b), (1A): the recipient signed the art 50(1)(b) statement (a wording defect is harmless only if it does not alter the meaning)"
+  fpo.a50.statement_months_since_signed:
+    type: int
+    doc: "Art 50(1)(b): whole calendar months elapsed since the statement was signed (as fpo.a48.statement_months_since_signed)"
+  fpo.a50.invites_engagement_with_certifier:
+    type: bool
+    doc: "Art 50(2)(b): invites or induces the recipient to engage in investment activity with the authorised person who signed the certificate"
+  fpo.a50.relates_only_to_certified_description:
+    type: bool
+    doc: "Art 50(2)(c): relates only to a description of investment for which the investor is certified"
+  fpo.a50.indications_present:
+    type: bool
+    doc: "Art 50(3)(a)-(e): accompanied by all the prescribed indications"
+
+  # ------------------------------------------------------------------ art 50A self-certified sophisticated
+  fpo.a50a.statement_months_since_signed:
+    type: int
+    doc: "Art 50A(1)(a): whole calendar months elapsed since the Sch 5 Part 2 statement was signed (as fpo.a48.statement_months_since_signed)"
+  fpo.a50a.statement_complies_sch5_part2:
+    type: bool
+    doc: "Art 50A(1)(a), (2): the recipient is an individual who completed and signed a statement complying with Sch 5 Part 2 (defect rule as in art 48(3))"
+  fpo.a50a.statement_indicates_sophisticated:
+    type: bool
+    doc: "Art 50A(1)(b): the completed statement indicates that the individual meets the conditions to be self-certified sophisticated"
+  fpo.a50a.indications_present:
+    type: bool
+    doc: "Art 50A(7): accompanied by indications that it is exempt on the self-certified sophisticated investor ground, of the requirements to qualify, and that anyone in doubt should consult a specialist authorised person"
+
+  # ------------------------------------------------------------------ art 51 associations
+  fpo.a51.to_hnw_or_sophisticated_association:
+    type: bool
+    doc: "Art 51(1)(a): made to an association, or a member of one, whose membership is believed on reasonable grounds to be wholly or predominantly art 48 HNW individuals, art 49(2)(a)-(d) persons, or art 50/50A sophisticated investors"
+  fpo.a51.no_liability_beyond_commitment:
+    type: bool
+    doc: "Art 51(1)(b): relates only to investments under which a person cannot incur a liability beyond what they commit"
+
+  # ------------------------------------------------------------------ art 62 sale of body corporate
+  fpo.a62.communicator_eligible:
+    type: bool
+    doc: "Art 62(1), (4): communicated by or on behalf of a body corporate, a partnership, a single individual or a group of connected individuals"
+  fpo.a62.share_deal_not_oeic:
+    type: bool
+    doc: "Art 62(2)(a): relates to a transaction to acquire or dispose of shares in a body corporate other than an open-ended investment company (or one entered into for that purpose)"
+  fpo.a62.resulting_voting_shares_bps:
+    type: int
+    doc: "Art 62(3)(a)-(b), (5): the voting shares transferred, together with any the acquirer already holds, as a share of all voting shares, in basis points (50% = 5000)"
+  fpo.a62.all_parties_eligible:
+    type: bool
+    doc: "Art 62(3)(c): every party to the acquisition or disposal is a body corporate, a partnership, a single individual or a group of connected individuals"
+  fpo.a62.object_is_day_to_day_control:
+    type: bool
+    doc: "Art 62(2)(b)(ii): the object of the transaction may reasonably be regarded as acquiring day to day control of the body corporate"
+
+  # ------------------------------------------------------------------ art 69 admitted securities
+  fpo.a69.issuer_body_corporate_not_oeic:
+    type: bool
+    doc: "Art 69(2)(b): communicated by a body corporate (A) other than an open-ended investment company"
+  fpo.a69.relates_only_to_group_relevant_investments:
+    type: bool
+    doc: "Art 69(1), (2)(c), (4): relates only to relevant investments (Sch 1 paras 14, 15, 15A, and 17-18 over them) issued or to be issued by A or a body corporate in its group"
+  fpo.a69.group_investments_on_relevant_market:
+    type: bool
+    doc: "Art 69(1)-(2): relevant investments issued by A or that group body corporate are permitted to be traded on a relevant market (relevant UK market, Sch 3 Part I market, or Sch 3 Part III exchange market)"
+  fpo.a69.is_or_includes_invitation:
+    type: bool
+    doc: "Art 69(3)(a), (5): the communication is, or is accompanied by, an invitation to engage in investment activity (s21(8))"
+  fpo.a69.inducement_re_other_investments:
+    type: bool
+    doc: "Art 69(3)(b): is, or is accompanied by, an inducement relating to an investment not issued by A or its group"
+  fpo.a69.refers_to_past_price_or_yield:
+    type: bool
+    doc: "Art 69(3)(c), (5): an inducement refers to past prices of, or the yield on, relevant investments (earnings, dividend or nominal interest are not yield)"
+  fpo.a69.past_performance_warning:
+    type: bool
+    doc: "Art 69(3)(c): the inducement indicates that past performance cannot be relied on as a guide to future performance"
+
+  # ------------------------------------------------------------------ arts 70, 71 listing / prospectus
+  fpo.a70.in_listing_or_prospectus_document:
+    type: bool
+    doc: "Art 70(1)(a)-(d): included in listing particulars, supplementary listing particulars, a prospectus or supplementary prospectus published under regulated market admission rules, or another document required or permitted to be published by listing rules or regulated market admission rules"
+  fpo.a70.is_poatr_advertisement:
+    type: bool
+    doc: "Art 70(1)(d): the document is an advertisement as defined in regulation 3 of the Public Offers and Admissions to Trading Regulations 2024"
+  fpo.a71.relates_to_prospectus:
+    type: bool
+    doc: "Art 71(1), (2)(b): relates to a prospectus or supplementary prospectus published under regulated market admission rules"
+  fpo.a71.only_permitted_contents:
+    type: bool
+    doc: "Art 71(1)(a)-(e): the only reason it is an invitation or inducement is that it states the offeror's name, address or contact details, the nature, nominal value, number and price of the transferable securities, that the prospectus is or will be available (and when), or how to obtain it"
+
+  # ------------------------------------------------------------------ art 73ZA cryptoasset registered persons
+  fpo.a73za.by_registered_person:
+    type: bool
+    doc: "Art 73ZA(1)(a): communicated by the registered person"
+  fpo.a73za.on_behalf_of_registered_person:
+    type: bool
+    doc: "Art 73ZA(1)(b): communicated on behalf of the registered person"
+  fpo.a73za.registered_person_prepared_content:
+    type: bool
+    doc: "Art 73ZA(1)(b)(ii): the registered person prepared the content"
+  fpo.a73za.in_breach_of_55l_or_137s:
+    type: bool
+    doc: "Art 73ZA(2): the registered person makes, directs or causes it in breach of an FCA requirement under s55L or a direction under s137S (as applied by the 2023 amendment order)"
+  fpo.a73za.registered_person_is_exchange_or_wallet_provider:
+    type: bool
+    doc: "Art 73ZA(3)(a): the person is a cryptoasset exchange provider or custodian wallet provider (MLR 2017 reg 14A)"
+  fpo.a73za.registered_person_on_fca_register:
+    type: bool
+    doc: "Art 73ZA(3)(b): included on the FCA register under MLR 2017 reg 54(1A)"
+  fpo.a73za.registered_person_is_authorised:
+    type: bool
+    doc: "Art 73ZA(3)(c): the person is an authorised person (then it is not a registered person)"

@@ -1,0 +1,264 @@
+# Golden scenarios. Rules are draft: require_approved: false where asserting violation/compliant.
+# &base: an issuer holding inside information that it disclosed properly, an insider who does not
+# deal, recommend or disclose, and trading/dissemination/opinion behaviour that is not abusive.
+
+- name: baseline is compliant
+  require_approved: false
+  facts: &base
+    product.admitted_or_admission_requested: true
+    product.kind: crypto_asset_other
+    product.unique_non_fungible: false
+    actor.excluded_by_art2_2: false
+    info.precise: true
+    info.not_public: true
+    info.relates_to_issuer_or_crypto_asset: true
+    info.likely_significant_price_effect: true
+    info.client_pending_order: false
+    actor.is_issuer_offeror_or_applicant: true
+    info.directly_concerns_actor: true
+    info.disclosed_to_public_asap: true
+    disclosure.of_inside_information: true
+    disclosure.combined_with_marketing: false
+    disclosure.removed_from_website_within_5_years: false
+    delay.disclosure_was_delayed: false
+    person.possesses_information: true
+    person.insider_by_position: true
+    trade.uses_information: false
+    person.recommended_or_induced: false
+    person.disclosed_to_other_person: false
+    conduct.trade_order_or_behaviour: true
+    conduct.false_or_misleading_signal: false
+    conduct.secures_abnormal_price: false
+    conduct.affects_price: true
+    conduct.fictitious_device_or_deception: false
+    conduct.disseminated_information: true
+    conduct.information_false_signal_or_abnormal_price: false
+    conduct.voiced_opinion_via_media: true
+    conduct.previously_took_position: true
+    conduct.profited_from_opinion: true
+    conduct.conflict_disclosed_simultaneously: true
+  expect: {verdict: compliant, findings: {}}
+
+# ------------------------------------------------------------------------------- scope
+- name: scope - crypto-asset neither admitted nor subject to an admission request
+  require_approved: false
+  facts: {<<: *base, product.admitted_or_admission_requested: false}
+  expect: {verdict: not_applicable, findings: {}}
+
+- name: scope - admission status unknown escalates
+  require_approved: false
+  facts: {<<: *base, product.admitted_or_admission_requested: null}
+  expect: {verdict: escalate, findings: {}}
+
+# ------------------------------------------------------------------------------- Art 88
+- name: Art 88(1) inside information not disclosed, no permitted delay
+  require_approved: false
+  facts: &not_disclosed
+    <<: *base
+    info.disclosed_to_public_asap: false
+    delay.prejudice_to_legitimate_interests: true
+    delay.not_likely_to_mislead: false
+    delay.confidentiality_ensured: true
+  expect: {verdict: violation, findings: {eu.mica.art88.1.inside_information_not_disclosed: violation}}
+
+- name: Art 88(2) delay meeting all three conditions
+  require_approved: false
+  facts: {<<: *not_disclosed, delay.not_likely_to_mislead: true}
+  expect: {verdict: compliant, findings: {}}
+
+- name: Art 88(2) delay, confidentiality unknown escalates
+  require_approved: false
+  facts: {<<: *not_disclosed, delay.not_likely_to_mislead: true, delay.confidentiality_ensured: null}
+  expect: {verdict: escalate, findings: {eu.mica.art88.1.inside_information_not_disclosed: escalate}}
+
+- name: Art 87(4) no likely significant price effect - not inside information
+  require_approved: false
+  facts: {<<: *not_disclosed, info.likely_significant_price_effect: false}
+  expect: {verdict: compliant, findings: {}}
+
+- name: Art 87 price effect unknown escalates
+  require_approved: false
+  facts: {<<: *not_disclosed, info.likely_significant_price_effect: null}
+  expect: {verdict: escalate, findings: {eu.mica.art88.1.inside_information_not_disclosed: escalate}}
+
+- name: Art 88(1) information that does not directly concern the issuer
+  require_approved: false
+  facts: {<<: *not_disclosed, info.directly_concerns_actor: false}
+  expect: {verdict: compliant, findings: {}}
+
+- name: Art 88(1) disclosure combined with marketing
+  require_approved: false
+  facts: {<<: *base, disclosure.combined_with_marketing: true}
+  expect: {verdict: violation, findings: {eu.mica.art88.1.disclosure_combined_with_marketing: violation}}
+
+- name: Art 88(1) combination with marketing unknown escalates
+  require_approved: false
+  facts: {<<: *base, disclosure.combined_with_marketing: null}
+  expect: {verdict: escalate, findings: {eu.mica.art88.1.disclosure_combined_with_marketing: escalate}}
+
+- name: Art 88(1) inside information removed from the website within five years
+  require_approved: false
+  facts: {<<: *base, disclosure.removed_from_website_within_5_years: true}
+  expect: {verdict: violation, findings: {eu.mica.art88.1.not_kept_on_website: violation}}
+
+- name: Art 88(1) website retention unknown escalates
+  require_approved: false
+  facts: {<<: *base, disclosure.removed_from_website_within_5_years: null}
+  expect: {verdict: escalate, findings: {eu.mica.art88.1.not_kept_on_website: escalate}}
+
+- name: Art 88 duties do not apply to a person who is not issuer, offeror or applicant
+  require_approved: false
+  facts:
+    <<: *base
+    actor.is_issuer_offeror_or_applicant: false
+    info.disclosed_to_public_asap: false
+    disclosure.combined_with_marketing: true
+    disclosure.removed_from_website_within_5_years: true
+  expect: {verdict: compliant, findings: {}}
+
+- name: Art 88(3) delayed disclosure, competent authority not informed
+  require_approved: false
+  facts: &delayed
+    <<: *base
+    delay.disclosure_was_delayed: true
+    delay.nca_informed_with_explanation: false
+    member_state.explanation_only_on_request: false
+  expect: {verdict: violation, findings: {eu.mica.art88.3.delay_not_explained: violation}}
+
+- name: Art 88(3) Member State option - record only on request, none made
+  require_approved: false
+  facts: {<<: *delayed, member_state.explanation_only_on_request: true, nca.requested_delay_explanation: false}
+  expect: {verdict: compliant, findings: {}}
+
+- name: Art 88(3) Member State option - competent authority requested it
+  require_approved: false
+  facts: {<<: *delayed, member_state.explanation_only_on_request: true, nca.requested_delay_explanation: true}
+  expect: {verdict: violation, findings: {eu.mica.art88.3.delay_not_explained: violation}}
+
+- name: Art 88(3) notification unknown escalates
+  require_approved: false
+  facts: {<<: *delayed, delay.nca_informed_with_explanation: null}
+  expect: {verdict: escalate, findings: {eu.mica.art88.3.delay_not_explained: escalate}}
+
+# ------------------------------------------------------------------------------- Art 89
+- name: Art 89(2) insider deals on inside information
+  require_approved: false
+  facts: {<<: *base, trade.uses_information: true}
+  expect: {verdict: violation, findings: {eu.mica.art89.2.insider_dealing: violation}}
+
+- name: Art 89(5) second subpara - outsider who knows it is inside information
+  require_approved: false
+  facts: {<<: *base, trade.uses_information: true, person.insider_by_position: false, person.knows_or_ought_to_know_inside: true}
+  expect: {verdict: violation, findings: {eu.mica.art89.2.insider_dealing: violation}}
+
+- name: Art 89(5) outsider who neither knows nor ought to know
+  require_approved: false
+  facts: {<<: *base, trade.uses_information: true, person.insider_by_position: false, person.knows_or_ought_to_know_inside: false}
+  expect: {verdict: compliant, findings: {}}
+
+- name: Art 89(5) outsider, knowledge unknown escalates
+  require_approved: false
+  facts: {<<: *base, trade.uses_information: true, person.insider_by_position: false}
+  expect: {verdict: escalate, findings: {eu.mica.art89.2.insider_dealing: escalate}}
+
+- name: Art 89(2) dealing on information already public
+  require_approved: false
+  facts: {<<: *base, trade.uses_information: true, info.not_public: false}
+  expect: {verdict: compliant, findings: {}}
+
+- name: Art 89(2) dealing unknown escalates
+  require_approved: false
+  facts: {<<: *base, trade.uses_information: null}
+  expect: {verdict: escalate, findings: {eu.mica.art89.2.insider_dealing: escalate}}
+
+- name: Art 89(3) insider recommends a purchase
+  require_approved: false
+  facts: {<<: *base, person.recommended_or_induced: true}
+  expect: {verdict: violation, findings: {eu.mica.art89.3.recommend_or_induce: violation}}
+
+- name: Art 89(3) recommendation unknown escalates
+  require_approved: false
+  facts: {<<: *base, person.recommended_or_induced: null}
+  expect: {verdict: escalate, findings: {eu.mica.art89.3.recommend_or_induce: escalate}}
+
+- name: Art 87(1)(b) client pending-order information used by the executing broker
+  require_approved: false
+  facts: {<<: *base, info.not_public: false, info.client_pending_order: true, trade.uses_information: true}
+  expect: {verdict: violation, findings: {eu.mica.art89.2.insider_dealing: violation}}
+
+# ------------------------------------------------------------------------------- Art 90
+- name: Art 90(1) inside information disclosed to a friend
+  require_approved: false
+  facts: &disclosed {<<: *base, person.disclosed_to_other_person: true, disclosure.in_normal_exercise_of_duties: false}
+  expect: {verdict: violation, findings: {eu.mica.art90.1.unlawful_disclosure: violation}}
+
+- name: Art 90(1) disclosure in the normal exercise of duties
+  require_approved: false
+  facts: {<<: *disclosed, disclosure.in_normal_exercise_of_duties: true}
+  expect: {verdict: compliant, findings: {}}
+
+- name: Art 90(1) normal exercise unknown escalates
+  require_approved: false
+  facts: {<<: *disclosed, disclosure.in_normal_exercise_of_duties: null}
+  expect: {verdict: escalate, findings: {eu.mica.art90.1.unlawful_disclosure: escalate}}
+
+# ------------------------------------------------------------------------------- Art 91
+- name: Art 91(2)(a) wash trades giving false signals
+  require_approved: false
+  facts: &wash {<<: *base, conduct.false_or_misleading_signal: true, conduct.legitimate_reasons: false}
+  expect: {verdict: violation, findings: {eu.mica.art91.2a.false_signals_or_abnormal_price: violation}}
+
+- name: Art 91(2)(a) carried out for legitimate reasons
+  require_approved: false
+  facts: {<<: *wash, conduct.legitimate_reasons: true}
+  expect: {verdict: compliant, findings: {}}
+
+- name: Art 91(2)(a) legitimate reasons unknown escalates
+  require_approved: false
+  facts: {<<: *wash, conduct.legitimate_reasons: null}
+  expect: {verdict: escalate, findings: {eu.mica.art91.2a.false_signals_or_abnormal_price: escalate}}
+
+- name: Art 91(2)(b) price-affecting behaviour with a fictitious device
+  require_approved: false
+  facts: {<<: *base, conduct.fictitious_device_or_deception: true}
+  expect: {verdict: violation, findings: {eu.mica.art91.2b.fictitious_device: violation}}
+
+- name: Art 91(2)(b) deception with no likely price effect
+  require_approved: false
+  facts: {<<: *base, conduct.fictitious_device_or_deception: true, conduct.affects_price: false}
+  expect: {verdict: compliant, findings: {}}
+
+- name: Art 91(2)(b) unknown escalates
+  require_approved: false
+  facts: {<<: *base, conduct.fictitious_device_or_deception: null}
+  expect: {verdict: escalate, findings: {eu.mica.art91.2b.fictitious_device: escalate}}
+
+- name: Art 91(2)(c) spreading a false rumour knowingly
+  require_approved: false
+  facts: &rumour {<<: *base, conduct.information_false_signal_or_abnormal_price: true, conduct.knew_or_ought_to_know_false: true}
+  expect: {verdict: violation, findings: {eu.mica.art91.2c.false_information: violation}}
+
+- name: Art 91(2)(c) false information, neither knew nor ought to have known
+  require_approved: false
+  facts: {<<: *rumour, conduct.knew_or_ought_to_know_false: false}
+  expect: {verdict: compliant, findings: {}}
+
+- name: Art 91(2)(c) knowledge unknown escalates
+  require_approved: false
+  facts: {<<: *rumour, conduct.knew_or_ought_to_know_false: null}
+  expect: {verdict: escalate, findings: {eu.mica.art91.2c.false_information: escalate}}
+
+- name: Art 91(3)(c) scalping without disclosing the position
+  require_approved: false
+  facts: {<<: *base, conduct.conflict_disclosed_simultaneously: false}
+  expect: {verdict: violation, findings: {eu.mica.art91.3c.undisclosed_position_opinion: violation}}
+
+- name: Art 91(3)(c) disclosure unknown escalates
+  require_approved: false
+  facts: {<<: *base, conduct.conflict_disclosed_simultaneously: null}
+  expect: {verdict: escalate, findings: {eu.mica.art91.3c.undisclosed_position_opinion: escalate}}
+
+# ------------------------------------------------------------------------------- default approval
+- name: default require_approved - compliant facts escalate (rules are draft)
+  facts: *base
+  expect: {verdict: escalate, findings: {}}

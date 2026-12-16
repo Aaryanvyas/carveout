@@ -1,0 +1,54 @@
+- id: uk.cobs.4.12A.13R.missing_warning
+  title: Cryptoasset promotion must carry the prescribed risk warning
+  cites: ["fca:COBS 4.12A.13R"]
+  status: approved
+  review: {by: fixture, at: "2026-12-14", notes: null}
+  applies: {all: []}
+  violated: {not: promo.headline_warning_present}
+  exceptions:
+    - id: excl-professional
+      cites: ["fca:COBS 4.12A.5R"]
+      handles: ["fca:COBS 4.12A.13R#m1"]
+      status: encoded
+      when: {in: [client.category, [professional, eligible_counterparty]]}
+    - id: non-uk-only
+      handles: ["fca:COBS 4.12A.13R#m2"]
+      status: excluded
+      reason: "Overseas-persons carve-out is outside this pack's scope (UK-targeted promotions only)"
+
+- id: uk.cobs.4.12A.13R.warning_not_compliant
+  title: Risk warning present but not in the prescribed form
+  cites: ["fca:COBS 4.12A.13R"]
+  status: approved
+  review: {by: fixture, at: "2026-12-14", notes: null}
+  applies: promo.headline_warning_present
+  violated: {not: promo.warning_text_compliant}
+  exceptions:
+    - id: excl-professional
+      cites: ["fca:COBS 4.12A.5R"]
+      handles: ["fca:COBS 4.12A.13R#m1"]
+      status: encoded
+      when: {in: [client.category, [professional, eligible_counterparty]]}
+    - id: non-uk-only
+      handles: ["fca:COBS 4.12A.13R#m2"]
+      status: excluded
+      reason: "Overseas-persons carve-out is outside this pack's scope (UK-targeted promotions only)"
+
+- id: uk.cobs.4.12A.21R.personalised_warning
+  title: First-time retail investor must acknowledge a personalised risk warning
+  cites: ["fca:COBS 4.12A.21R"]
+  status: approved
+  review: {by: fixture, at: "2026-12-14", notes: null}
+  applies:
+    all:
+      - client.first_time_investor
+      - {not: {in: [client.category, [professional, eligible_counterparty]]}}
+  violated: {not: client.personalised_warning_acknowledged}
+
+- id: uk.cobs.4.12A.22R.incentive_ban
+  title: No incentive to invest in a qualifying cryptoasset
+  cites: ["fca:COBS 4.12A.22R"]
+  status: approved
+  review: {by: fixture, at: "2026-12-14", notes: null}
+  applies: {not: {in: [client.category, [professional, eligible_counterparty]]}}
+  violated: promo.incentive_to_invest

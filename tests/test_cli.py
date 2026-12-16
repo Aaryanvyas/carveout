@@ -1,0 +1,140 @@
+import json
+
+import pytest
+import yaml
+from typer.testing import CliRunner
+
+from carveout.cli import app
+
+from .conftest import PACKS
+
+runner = CliRunner()
+UK = str(PACKS / "uk-crypto-promotions")
+
+
+@pytest.fixture
+def uk_facts(uk_pack):
+    sc = next(s for s in uk_pack.scenarios if s.name.startswith("S03 UK"))
+    return sc.facts
+
+
+def write(tmp_path, facts):
+    f = tmp_path / "facts.yaml"
+    f.write_text(yaml.safe_dump(facts))
+    return str(f)
+
+
+def test_lint_ok_and_json():
+    r = runner.invoke(app, ["lint", UK])
+    assert r.exit_code == 0, r.output
+    assert "0 error(s) - OK" in r.output
+    r = runner.invoke(app, ["lint", "uk-crypto-promotions", "--json"])
+    assert r.exit_code == 0 and json.loads(r.output)["ok"] is True
+
+
+def test_lint_failure_exit_code(tmp_path):
+    pk = tmp_path / "bad"
+    (pk / "rules").mkdir(parents=True)
+    (pk / "pack.yaml").write_text(
+        yaml.safe_dump(
+            {"pack": "bad", "version": "0", "title": "t", "facts": {"a": {"type": "bool"}}}
+        )
+    )
+    (pk / "rules" / "r.yaml").write_text(
+        yaml.safe_dump(
+            [{"id": "r1", "title": "t", "cites": ["x:1"], "applies": "a", "violated": "a"}]
+        )
+    )
+    r = runner.invoke(app, ["lint", str(pk)])
+    assert r.exit_code == 1
+    assert "r.yaml: r1: [L2] citation 'x:1' does not resolve" in r.output
+
+
+def test_check_exit_codes(tmp_path, uk_facts):
+    f = write(tmp_path, uk_facts)
+    r = runner.invoke(app, ["check", UK, "--facts", f, "--no-require-approved"])
+    assert r.exit_code == 3, r.output
+    assert "verdict: VIOLATION" in r.output and "restricted_investor_cap" in r.output
+    r = runner.invoke(app, ["check", UK, "--facts", f])
+    assert r.exit_code == 4 and "verdict: ESCALATE" in r.output
+    r = runner.invoke(app, ["check", UK, "--facts", f, "--json", "--no-require-approved"])
+    rec = json.loads(r.output)
+    assert rec["verdict"] == "violation" and len(rec["decision_id"]) == 64
+    na = write(tmp_path, {"promo.targets_gb": True, "product.kind": "security"})
+    r = runner.invoke(app, ["check", UK, "-f", na])
+    assert r.exit_code == 5 and "NOT_APPLICABLE" in r.output
+
+
+def test_check_compliant_exits_zero(tmp_path, uk_pack):
+    sc = next(s for s in uk_pack.scenarios if s.name.startswith("S05 UK"))
+    r = runner.invoke(app, ["check", UK, "-f", write(tmp_path, sc.facts), "--no-require-approved"])
+    assert r.exit_code == 0 and "verdict: COMPLIANT" in r.output
+
+
+def test_check_escalate_lists_unknowns(tmp_path):
+    f = write(tmp_path, {"product.kind": "qualifying_cryptoasset"})
+    r = runner.invoke(app, ["check", UK, "-f", f])
+    assert r.exit_code == 4 and "scope unknown" in r.output
+
+
+def test_check_bad_input(tmp_path):
+    r = runner.invoke(app, ["check", UK, "-f", write(tmp_path, {"nope": 1})])
+    assert r.exit_code == 1 and "invalid facts" in r.output
+    bad = tmp_path / "list.yaml"
+    bad.write_text("- 1\n")
+    assert runner.invoke(app, ["check", UK, "-f", str(bad)]).exit_code == 1
+    assert runner.invoke(app, ["check", UK, "-f", str(tmp_path / "missing.yaml")]).exit_code == 1
+    assert runner.invoke(app, ["check", "no-such-pack", "-f", str(bad)]).exit_code == 1
+    empty = tmp_path / "empty.yaml"
+    empty.write_text("")
+    assert runner.invoke(app, ["check", UK, "-f", str(empty)]).exit_code == 4
+
+
+def test_explain():
+    r = runner.invoke(app, ["explain", UK, "uk.perg.8.37.unauthorised_communicator"])
+    assert r.exit_code == 0, r.output
+    assert "fca:PERG 8.37" in r.output
+    assert "s21-not-breached-per-uk-financial-promotion [encoded]" in r.output
+    assert "verdict(uk-financial-promotion) = compliant" in r.output
+    assert "sha256" in r.output
+    r = runner.invoke(app, ["explain", UK, "uk.cobs.4.12A.13R.missing_warning", "--json"])
+    assert json.loads(r.output)["cites"][0]["resolved"] is True
+    assert runner.invoke(app, ["explain", UK, "no.such.rule"]).exit_code == 1
+
+
+def test_report():
+    r = runner.invoke(app, ["report", UK])
+    assert r.exit_code == 0, r.output
+    assert "Rules: 14" in r.output and "marked" in r.output and "unhandled: 0" in r.output
+    rep = json.loads(runner.invoke(app, ["report", UK, "--json", "--no-scenarios"]).output)
+    assert rep["scenarios"] is None and rep["unhandled_markers"] == []
+
+
+def test_packs_listing():
+    r = runner.invoke(app, ["packs"])
+    assert "uk-crypto-promotions" in r.output
+    assert any(
+        p["id"] == "uk-crypto-promotions"
+        for p in json.loads(runner.invoke(app, ["packs", "--json"]).output)
+    )
+
+
+def test_check_shows_delegated_decisions(tmp_path, uk_pack):
+    sc = next(
+        s for s in uk_pack.scenarios if s.name.startswith("delegation: MLR-registered business")
+    )
+    r = runner.invoke(app, ["check", UK, "-f", write(tmp_path, sc.facts), "--no-require-approved"])
+    assert r.exit_code == 0, r.output
+    assert "delegated: uk-financial-promotion 0.1.0 -> compliant" in r.output
+
+
+def test_export_lean_without_build(tmp_path):
+    out = tmp_path / "lean"
+    r = runner.invoke(app, ["export-lean", UK, str(out), "--json"])
+    assert r.exit_code == 0, r.output
+    summary = json.loads(r.output)
+    assert summary["subpacks"] == ["uk-financial-promotion"]
+    pack_lean = (out / "CarveoutPack" / "Pack.lean").read_text()
+    assert "«pack:uk-financial-promotion»" in pack_lean
+    assert (out / "Carveout" / "Theorems.lean").is_file() and (out / "lakefile.toml").is_file()
+    assert runner.invoke(app, ["export-lean", "no-such-pack", str(out)]).exit_code == 1

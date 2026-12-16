@@ -1,0 +1,164 @@
+pack: eu-mica-crypto
+version: 0.2.0
+title: "EU MiCA Title II: offers, admission to trading and marketing of crypto-assets"
+description: >
+  Regulation (EU) 2023/1114 (MiCA), Title II (crypto-assets other than asset-referenced tokens
+  (ARTs) and e-money tokens (EMTs)): Art 4 offers to the public and the Art 4(2)/(3)/(4)/(7)/(8)
+  exemptions and their limits, Art 5 admission to trading and the Art 5(4) exemption, Art 6 white
+  paper content, Art 7 marketing communications, Art 8 notification, Art 9 publication, Art 13
+  right of withdrawal, Art 14 obligations of offerors; plus the redemption-right statement that
+  Art 29(2) (ARTs) and Art 53(2) (EMTs) require in marketing communications. Transitional
+  carve-outs of Art 143(1) and (2) are encoded on every rule they reach.
+  Cites the verbatim EUR-Lex corpus (corpus/eurlex/32023R1114.jsonl, consolidated 2024-01-09).
+  Every rule is draft: nobody has done legal review. Recitals are not cited as rules.
+  CASP conduct (Title V) is in eu-mica-casp; market abuse (Title VI) in eu-mica-market-abuse.
+  Citation fixes against the fixture-era pack: authorisation is Art 59 (not 60, which covers
+  certain financial entities); suitability is Art 81 (Art 72 is conflicts of interest); Art 67
+  is prudential requirements (client information is Art 66); Art 53 is EMT marketing, and
+  neither Art 29 nor Art 53 prescribes the "value may fluctuate / no compensation scheme" risk
+  warning the old ART rule checked; the "simultaneous non-EU offer" carve-out the old pack put
+  on Art 8 is not in the text.
+jurisdictions: [EU]
+corpus: [eurlex/32023R1114]
+corpus_roots: [../../corpus]
+
+# Art 2(1): MiCA applies to persons engaged in the offer to the public and admission to trading
+# of crypto-assets in the Union. Art 2(2) excludes certain persons, Art 2(3) unique non-fungible
+# crypto-assets, Art 2(4) crypto-assets that are financial instruments, deposits, funds etc.
+scope:
+  all:
+    - any: [offer.public_offer_in_union, admission.sought_in_union]
+    - in: [product.kind, [crypto_asset_other, asset_referenced_token, e_money_token]]
+    - not: product.unique_non_fungible
+    - not: actor.excluded_by_art2_2
+scope_cites:
+  - "eurlex:32023R1114:art2(1)"
+  - "eurlex:32023R1114:art2(2)"
+  - "eurlex:32023R1114:art2(3)"
+  - "eurlex:32023R1114:art2(4)"
+# How the scope accounts for the Art 2 exclusions (lint L1 over scope_cites).
+scope_handles:
+  - id: art2-2-excluded-persons
+    handles: ["eurlex:32023R1114:art2(2)#m0527cc1a2b", "eurlex:32023R1114:art2(2)#m5c6ff2db56"]
+    status: encoded
+    reason: "Encoded in the scope as NOT actor.excluded_by_art2_2 (the fact lists the Art 2(2) persons)."
+  - id: art2-3-unique-non-fungible
+    handles: ["eurlex:32023R1114:art2(3)#m659a07ac84", "eurlex:32023R1114:art2(3)#mb45e677eb3"]
+    status: encoded
+    reason: "Encoded in the scope as NOT product.unique_non_fungible."
+  - id: art2-4-excluded-instruments
+    handles: ["eurlex:32023R1114:art2(4)#m530b7ae4d2", "eurlex:32023R1114:art2(4)#m94cc6b7406"]
+    status: encoded
+    reason: >
+      Encoded in the scope: product.kind = excluded_by_art2_4 (financial instruments, deposits,
+      funds, securitisation positions, insurance and pension products...) is outside the
+      product.kind values the scope admits.
+
+# Conventions: bool facts are observable yes/no answers about the action under assessment (an
+# offer to the public, a request for admission to trading, a marketing communication, a purchase
+# or a withdrawal). Facts marked "Reviewer judgement" need a human or audited extractor; none has
+# a default. Money is integer euro cents (EUR equivalent where paid in another currency or in
+# crypto-assets). An absent fact is unknown, and unknown never yields compliant.
+facts:
+  # --- scope ---------------------------------------------------------------------------------
+  product.kind:
+    type: enum
+    values: [crypto_asset_other, asset_referenced_token, e_money_token, excluded_by_art2_4,
+             not_a_crypto_asset]
+    doc: >
+      MiCA classification of the crypto-asset. crypto_asset_other = Title II (neither ART nor
+      EMT); excluded_by_art2_4 = a financial instrument, deposit, fund (other than an EMT),
+      securitisation position, insurance or pension product etc. listed in Art 2(4).
+  product.unique_non_fungible: {type: bool, doc: "Art 2(3): the crypto-asset is unique and not fungible with other crypto-assets"}
+  actor.excluded_by_art2_2: {type: bool, doc: "Art 2(2): the person is one MiCA does not apply to (intra-group-only service provider, insolvency liquidator/administrator, ECB/central bank/public authority, EIB, EFSF/ESM, public international organisation)"}
+  offer.public_offer_in_union: {type: bool, doc: "The action is, or relates to, an offer to the public (Art 3(1)(12)) of the crypto-asset in the Union"}
+  admission.sought_in_union: {type: bool, doc: "The action is, or relates to, seeking admission of the crypto-asset to trading on a trading platform for crypto-assets in the Union (including admission on the operator's own initiative, Art 5(2))"}
+  actor.is_legal_person: {type: bool, doc: "The offeror / person seeking admission to trading is a legal person (Art 4(1)(a), 5(1)(a))"}
+
+  # --- white paper for this offer or admission --------------------------------------------------
+  white_paper.drawn_up: {type: bool, doc: "A crypto-asset white paper has been drawn up in respect of this offer or admission (for an admission, by the person seeking admission or, under a written Art 5(3) agreement, by the operator of the trading platform). A white paper drawn up for an exempt offer counts (Art 4(8))."}
+  white_paper.notified: {type: bool, doc: "That white paper has been notified to the competent authority of the home Member State under Art 8"}
+  white_paper.published: {type: bool, doc: "That white paper has been published under Art 9 (at the time of the action under assessment)"}
+  white_paper.notification_working_days_before_publication: {type: int, doc: "Working days between notification of the white paper (and the Art 8(4) explanation) and its publication date (Art 8(5))"}
+  white_paper.notification_includes_art8_4_explanation: {type: bool, doc: "The notification was accompanied by an explanation of why the crypto-asset is not excluded by Art 2(4), not an EMT and not an ART (Art 8(4))"}
+  white_paper.on_public_website_before_start: {type: bool, doc: "Published on the offeror's / applicant's publicly accessible website at a reasonable time in advance of, and before, the starting date of the offer or admission (Art 9(1))"}
+  white_paper.published_identical_to_notified: {type: bool, doc: "The published white paper is identical to the notified version (or the Art 12 modified version) (Art 9(2))"}
+  white_paper.annex_i_information_complete: {type: bool, doc: "Contains all the information listed in Art 6(1)(a)-(j) as specified in Annex I, and, where not drawn up by the offeror/applicant/operator, the identity of the drafter and the reason. Reviewer judgement."}
+  white_paper.fair_clear_not_misleading: {type: bool, doc: "Art 6(2): information fair, clear and not misleading, no material omissions, concise and comprehensible. Reviewer judgement."}
+  white_paper.first_page_statement_present: {type: bool, doc: "Contains the Art 6(3) 'not approved by any competent authority ... solely responsible' statement, clearly and prominently on the first page"}
+  white_paper.contains_future_value_assertion: {type: bool, doc: "Contains any assertion as regards the future value of the crypto-asset (Art 6(4))"}
+  white_paper.future_value_content_only_art6_5_statement: {type: bool, doc: "The only future-value content is the Art 6(5) statement (may lose value, may not be transferable/liquid, ...)"}
+  white_paper.art6_5_statements_present: {type: bool, doc: "Contains clear and unambiguous statements per Art 6(5)(a), (b), (c), (e) and (f)"}
+  white_paper.utility_token_statement_present: {type: bool, doc: "Contains the Art 6(5)(d) statement that a utility token may not be exchangeable against the promised good or service"}
+  white_paper.management_body_statement_present: {type: bool, doc: "Contains the Art 6(6) management body statement, after the Art 6(3) statement"}
+  white_paper.summary_with_warnings_present: {type: bool, doc: "Contains the Art 6(7) summary, after the Art 6(6) statement, with the warnings in Art 6(7)(a)-(d)"}
+  white_paper.machine_readable: {type: bool, doc: "Made available in a machine-readable format (Art 6(10))"}
+
+  # --- Art 4 exemptions and their limits ----------------------------------------------------------
+  offer.max_offerees_in_one_member_state: {type: int, doc: "Highest number of natural or legal persons to whom the offer is made in any single Member State (Art 4(2)(a): fewer than 150)"}
+  offer.offerees_acting_on_own_account: {type: bool, doc: "The persons to whom the offer is made act on their own account (Art 4(2)(a))"}
+  offer.consideration_first_12m_eur_cents: {type: int, doc: "Total consideration of the offer to the public in the Union over the 12 months starting with the beginning of the offer, in euro cents (EUR equivalent if in another currency or crypto-assets) (Art 4(2)(b): does not exceed EUR 1 000 000)"}
+  offer.consideration_max_12m_period_eur_cents: {type: int, doc: "Highest total consideration, in euro cents, of the offer in the Union over any 12-month period starting from the beginning of the initial offer (Art 4(3), third subparagraph)"}
+  offer.addressed_solely_to_qualified_investors: {type: bool, doc: "The offer is addressed solely to qualified investors (Art 3(1)(30)) (Art 4(2)(c))"}
+  product.holdable_only_by_qualified_investors: {type: bool, doc: "The crypto-asset can only be held by qualified investors (Art 4(2)(c))"}
+  offer.purchasers_pay_consideration: {type: bool, doc: "Purchasers pay a price or other consideration for the crypto-asset (Art 4(3)(a))"}
+  offer.personal_data_required: {type: bool, doc: "Purchasers are required to provide, or undertake to provide, personal data to the offeror in exchange for the crypto-asset (Art 4(3), second subparagraph: then not 'free')"}
+  offer.offeror_receives_fees_or_benefits: {type: bool, doc: "The offeror receives from prospective holders any fees, commissions, or monetary or non-monetary benefits in exchange for the crypto-asset (Art 4(3), second subparagraph: then not 'free')"}
+  product.automatic_validation_reward: {type: bool, doc: "The crypto-asset is automatically created as a reward for maintaining the distributed ledger or validating transactions (Art 4(3)(b))"}
+  product.is_utility_token: {type: bool, doc: "The crypto-asset is a utility token (Art 3(1)(9))"}
+  product.utility_good_or_service_in_operation: {type: bool, doc: "The good or service the utility token gives access to exists or is in operation (Art 4(3)(c), 4(6))"}
+  product.use_limited_to_merchant_network: {type: bool, doc: "The holder may use the crypto-asset only in exchange for goods and services in a limited network of merchants with contractual arrangements with the offeror (Art 4(3)(d))"}
+  nca.limited_network_exemption_refused: {type: bool, doc: "The competent authority has taken a decision that the activity does not qualify for the limited-network exemption (Art 4(3), fourth subparagraph)"}
+  offer.limited_network_notified_to_nca: {type: bool, doc: "The offeror sent the competent authority a notification describing the offer and explaining why it is exempt under Art 4(3)(d)"}
+  offer.admission_intention_made_known: {type: bool, doc: "The offeror, or a person acting on its behalf, has made known in any communication its intention to seek admission to trading of the crypto-asset (Art 4(4))"}
+  offer.is_subsequent_offer: {type: bool, doc: "The offer is a subsequent offer to the public of a crypto-asset already offered (Art 4(7))"}
+  white_paper.existing_published_per_art9: {type: bool, doc: "A white paper for the crypto-asset has already been published in accordance with Art 9 (Art 4(7))"}
+  white_paper.existing_drawn_up_per_art6: {type: bool, doc: "An existing white paper for the crypto-asset was drawn up in accordance with Art 6 (Art 5(4)(b))"}
+  white_paper.existing_updated_per_art12: {type: bool, doc: "That existing white paper is updated in accordance with Art 12 (Art 4(7), 5(4)(b))"}
+  white_paper.author_consent_in_writing: {type: bool, doc: "The person responsible for drawing up the existing white paper consents to its use in writing (Art 4(7), 5(4)(b))"}
+  offer.duration_exceeds_12_months_from_white_paper: {type: bool, doc: "The duration of the offer as described in the white paper exceeds 12 months from the date of publication of the white paper (Art 4(6))"}
+  product.admitted_on_other_eu_platform: {type: bool, doc: "The crypto-asset is already admitted to trading on another trading platform for crypto-assets in the Union (Art 5(4)(a))"}
+
+  # --- transitional (Art 143) ---------------------------------------------------------------------
+  transition.offer_ended_before_2024_12_30: {type: bool, doc: "The offer to the public ended before 30 December 2024 (Art 143(1))"}
+  transition.admitted_before_2024_12_30: {type: bool, doc: "The crypto-asset was admitted to trading before 30 December 2024 (Art 143(2))"}
+  transition.promo_published_after_2024_12_30: {type: bool, doc: "The marketing communication was published after 30 December 2024 (Art 143(2)(a))"}
+
+  # --- marketing communications ---------------------------------------------------------------
+  marketing.any_in_respect_of_asset: {type: bool, doc: "There are marketing communications in respect of the crypto-asset (Art 4(1)(f), 5(1)(f))"}
+  marketing.all_published_per_art9: {type: bool, doc: "All marketing communications in respect of the crypto-asset are published in accordance with Art 9"}
+  promo.is_marketing_communication: {type: bool, doc: "The action is the dissemination of a marketing communication relating to an offer to the public of the crypto-asset or its admission to trading"}
+  promo.is_market_sounding: {type: bool, doc: "The communication is a market sounding by the offeror, person seeking admission or operator (Art 7(2), second sentence)"}
+  promo.identifiable_as_marketing: {type: bool, doc: "Clearly identifiable as a marketing communication (Art 7(1)(a), 29(1)(a), 53(1)(a))"}
+  promo.fair_clear_not_misleading: {type: bool, doc: "Information is fair, clear and not misleading (Art 7(1)(b)). Reviewer judgement."}
+  promo.consistent_with_white_paper: {type: bool, doc: "Information is consistent with the white paper (Art 7(1)(c)). Reviewer judgement."}
+  promo.states_white_paper_published_with_contacts: {type: bool, doc: "Clearly states that a white paper has been published and clearly indicates the website address, telephone number and email address of the offeror / applicant / operator (Art 7(1)(d))"}
+  promo.art7_1e_statement_present: {type: bool, doc: "Contains the Art 7(1)(e) 'not reviewed or approved by any competent authority ... solely responsible' statement, clearly and prominently"}
+  promo.redemption_statement_present: {type: bool, doc: "Contains a clear and unambiguous statement that holders have a right of redemption against the issuer at any time (ART, Art 29(2)), and at par value (EMT, Art 53(2))"}
+  nca.requested_marketing_notification: {type: bool, doc: "The competent authority of the home or host Member State has requested notification of marketing communications (Art 8(2))"}
+  promo.notified_to_nca: {type: bool, doc: "This marketing communication was notified to the requesting competent authority"}
+  promo.published_on_website: {type: bool, doc: "Published on the offeror's / applicant's publicly accessible website before the starting date of the offer or admission (Art 9(1))"}
+
+  # --- Art 13 right of withdrawal ----------------------------------------------------------------
+  purchase.by_retail_holder: {type: bool, doc: "The purchaser is a retail holder: a natural person acting outside their trade, business, craft or profession (Art 3(1)(37))"}
+  purchase.from_offeror_or_placing_casp: {type: bool, doc: "Purchased directly from the offeror or from a CASP placing the crypto-assets on its behalf (Art 13(1))"}
+  purchase.asset_admitted_to_trading_before_purchase: {type: bool, doc: "The crypto-asset had been admitted to trading before the retail holder's purchase (Art 13(4))"}
+  withdrawal.requested: {type: bool, doc: "The retail holder has given notice of withdrawal from the purchase agreement"}
+  withdrawal.days_after_agreement: {type: int, doc: "Calendar days from the date of the purchase agreement to the withdrawal notice (Art 13(1): period of 14 calendar days)"}
+  withdrawal.after_subscription_period_end: {type: bool, doc: "The offer had an Art 10 time limit and the withdrawal notice came after the end of the subscription period (Art 13(5))"}
+  withdrawal.refused: {type: bool, doc: "The offeror / placing CASP refused or did not give effect to the withdrawal"}
+  withdrawal.fees_or_costs_charged: {type: bool, doc: "Fees or costs were charged for the withdrawal"}
+  withdrawal.reasons_demanded: {type: bool, doc: "The retail holder was required to give reasons for withdrawing"}
+  withdrawal.days_to_reimburse: {type: int, doc: "Days from when the offeror / placing CASP was informed of the withdrawal until all payments (including charges) were reimbursed; if not yet reimbursed, days elapsed so far (Art 13(2))"}
+  withdrawal.reimbursed_same_means: {type: bool, doc: "Reimbursement used the same means of payment as the initial transaction (Art 13(2))"}
+  withdrawal.holder_agreed_other_means: {type: bool, doc: "The retail holder expressly agreed to another means of reimbursement (Art 13(2))"}
+  withdrawal.holder_incurred_reimbursement_fees: {type: bool, doc: "The retail holder incurred fees or costs as a result of the reimbursement (Art 13(2))"}
+
+  # --- Art 14 obligations of offerors and persons seeking admission ---------------------------
+  offeror.communications_fair_clear_not_misleading: {type: bool, doc: "Communicates with holders and prospective holders in a fair, clear and not misleading manner (Art 14(1)(b)). Reviewer judgement."}
+  offeror.conflicts_managed_and_disclosed: {type: bool, doc: "Identifies, prevents, manages and discloses conflicts of interest (Art 14(1)(c)). Reviewer judgement."}
+  offeror.preferential_treatment_given: {type: bool, doc: "Specific holders receive preferential treatment (Art 14(2))"}
+  offeror.preferential_treatment_disclosed_in_white_paper: {type: bool, doc: "The preferential treatment and its reasons are disclosed in the white paper (Art 14(2))"}
+  offeror.preferential_treatment_disclosed_in_marketing: {type: bool, doc: "The preferential treatment and its reasons are disclosed in the marketing communications, or there are none (Art 14(2): 'where applicable')"}
+  offer.cancelled: {type: bool, doc: "The offer to the public has been cancelled (Art 14(3))"}
+  offer.days_from_cancellation_to_full_return: {type: int, doc: "Calendar days from cancellation until all funds collected from holders/prospective holders were returned; if not yet all returned, days elapsed so far (Art 14(3): no later than 25)"}

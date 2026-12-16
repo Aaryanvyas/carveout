@@ -1,0 +1,77 @@
+pack: uk-crypto-promotions
+version: 0.1.0
+title: UK cryptoasset financial promotions
+description: >
+  Ported from an earlier prototype's FCA cryptoasset pack, with the
+  Lean-audit fixes applied. Every rule is draft: nobody has done legal review. The corpus it cites
+  is a fixture of paraphrases (tests/fixtures/corpus, licence "fixture-paraphrase") until verbatim
+  ingestion lands; provision ids are inherited from the old pack and unverified.
+  Not ported (principle/guidance, no rule body in the old pack): FG23/3 Consumer Duty fair value.
+jurisdictions: [GB]
+corpus:
+  - fca-handbook/COBS-4
+  - fca-handbook/COBS-22
+  - fca-handbook/PERG-8
+  - fca-handbook/SYSC-6
+  - fca-handbook/SUP-10C
+  - legislation-uk/ukpga-2000-8-section-21
+# FCA Handbook provisions are still the paraphrase fixture (tests/fixtures/corpus) until FCA
+# ingestion lands; FSMA 2000 s21 is the verbatim legislation.gov.uk corpus (../../corpus).
+corpus_roots: [../../tests/fixtures/corpus, ../../corpus]
+
+# The UK regime bites on communications to persons in the UK (FSMA s21), whoever sends them, so
+# scope keys on the promotion's targeting OR the recipient being in the UK; either unknown (and
+# neither known true) means "scope unknown" -> escalate. Only qualifying cryptoassets are covered.
+scope:
+  all:
+    - any: [promo.targets_gb, client.in_gb]
+    - eq: [product.kind, qualifying_cryptoasset]
+scope_cites: ["legislation-uk:ukpga/2000/8/section/21(1)", "legislation-uk:ukpga/2000/8/section/21(3)"]
+scope_handles:
+  - id: s21-3-overseas-communications
+    handles: ["legislation-uk:ukpga/2000/8/section/21(3)#mde717b9861",
+              "legislation-uk:ukpga/2000/8/section/21(3)#m3d7d090606"]
+    status: encoded
+    reason: >
+      s21(3) (a communication originating outside the UK is caught only if capable of having an
+      effect in the UK) is folded into promo.targets_gb ("including communications from abroad
+      capable of having an effect in the UK") and client.in_gb.
+
+facts:
+  # --- territorial scope and product
+  promo.targets_gb: {type: bool, doc: "The promotion is communicated to persons in the UK (including communications from abroad capable of having an effect in the UK)"}
+  client.in_gb: {type: bool, doc: "The recipient client is in the UK"}
+  product.kind: {type: enum, values: [qualifying_cryptoasset, security, fund, other], doc: "What the promotion is for"}
+  promo.direct_offer: {type: bool, doc: "The promotion is a direct-offer financial promotion"}
+  # --- client categorisation: ONE enum (replaces the old independent is_retail + client_category)
+  client.category:
+    type: enum
+    values:
+      - retail_uncategorised
+      - retail_restricted_investor
+      - retail_certified_hnw
+      - retail_certified_sophisticated
+      - retail_self_certified_sophisticated
+      - professional
+      - eligible_counterparty
+    doc: "FCA client category; the retail_* values are the RMMI investor categories"
+  client.categorisation_expired: {type: bool, doc: "More than twelve months since the client's HNW/sophisticated categorisation (COBS 22.6.5R)"}
+  client.first_investment: {type: bool, doc: "The client has not previously invested in a qualifying cryptoasset / RMMI with the firm"}
+  client.rmmi_share_of_net_assets_bps: {type: int, doc: "Declared RMMI investment over the last twelve months as a share of net investible assets, in basis points (10% = 1000)"}
+  # --- promotion content (no defaults: absent means unknown)
+  promo.headline_warning_present: {type: bool, doc: "Prescribed risk warning is present, prominent and at the start"}
+  promo.warning_text_compliant: {type: bool, doc: "The risk warning uses the prescribed wording"}
+  promo.incentive_offered: {type: bool, doc: "The promotion offers a monetary or non-monetary incentive"}
+  promo.incentive_contingent_on_investment: {type: bool, doc: "The incentive is contingent on investing"}
+  promo.fair_clear_not_misleading: {type: bool, doc: "Reviewer judgment: fair, clear, not misleading and balanced (COBS 4.5A.3R). No default."}
+  # --- consumer journey
+  client.personalised_warning_shown: {type: bool, doc: "Personalised risk warning naming the client was presented"}
+  client.personalised_warning_acknowledged: {type: bool, doc: "The client positively acknowledged the personalised risk warning"}
+  client.hours_since_personalised_warning: {type: int, doc: "Whole hours since the personalised risk warning was presented (0 if it has not been presented)"}
+  client.appropriateness_assessed: {type: bool}
+  client.appropriateness_passed: {type: bool}
+  # --- communicator / governance
+  promo.communicator_authorised: {type: bool, doc: "The communicator is an FCA-authorised person"}
+  promo.approved_by_authorised_person: {type: bool, doc: "The promotion was approved by an authorised person (s21 approver)"}
+  promo.compliance_record_retained: {type: bool, doc: "Approval record (incl. appropriateness basis and categorisation evidence) retained"}
+  promo.approval_traceable_to_smf16: {type: bool, doc: "Approval is traceable to the SMF16 holder at the time of approval"}

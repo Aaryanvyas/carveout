@@ -1,0 +1,36 @@
+name: Rule or corpus accuracy
+description: A rule, exception or provision doesn't match the regulation
+labels: [accuracy]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Every rule in this repository is a draft and has had no legal review. Reports that cite
+        the provision text are the most useful kind.
+  - type: input
+    id: pack
+    attributes:
+      label: Pack and rule id
+      placeholder: e.g. us-rule-144 / us.144.d.holding_period
+    validations:
+      required: true
+  - type: input
+    id: provision
+    attributes:
+      label: Provision id
+      placeholder: e.g. ecfr:17-CFR-230.144(d)(1)(ii)
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What is wrong
+      description: Quote the relevant text and explain how the rule, exception or corpus differs from it.
+    validations:
+      required: true
+  - type: textarea
+    id: facts
+    attributes:
+      label: Facts that show it (optional)
+      description: A facts file and the verdict you get versus the verdict you expect.
+      render: yaml

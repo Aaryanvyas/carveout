@@ -1,0 +1,197 @@
+# 275.206(4)-1(d): "An investment adviser may not include in any advertisement: ..." Each rule's
+# `violated` is the inclusion; each "unless" is an encoded exception. The (d)(6)(iii) proviso
+# (hypothetical performance need not comply with (d)(2), (4) and (5)) is the shared
+# `hypothetical-proviso` exception of those three rules.
+
+- id: us.ia.mkt.d1.gross_without_net
+  title: Gross performance without net performance of equal prominence over the same period and methodology
+  cites:
+    - "ecfr:17-CFR-275.206(4)-1(d)"
+    - "ecfr:17-CFR-275.206(4)-1(d)(1)"
+    - "ecfr:17-CFR-275.206(4)-1(d)(1)(i)"
+    - "ecfr:17-CFR-275.206(4)-1(d)(1)(ii)"
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies: adviser.sec_registered_or_required
+  violated: perf.gross_presented
+  exceptions:
+    - id: unless-net-presented
+      cites: ["ecfr:17-CFR-275.206(4)-1(e)(10)"]
+      handles: ["ecfr:17-CFR-275.206(4)-1(d)(1)#me5559b0b35"]
+      status: encoded
+      when: {all: [perf.net_equal_prominence_comparable, perf.net_same_period_and_methodology]}
+
+- id: us.ia.mkt.d2.prescribed_periods
+  title: Portfolio performance without 1-, 5- and 10-year periods (or life of portfolio) ending at the latest calendar year-end
+  cites: ["ecfr:17-CFR-275.206(4)-1(d)", "ecfr:17-CFR-275.206(4)-1(d)(2)"]
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies: adviser.sec_registered_or_required
+  violated: perf.portfolio_results_presented
+  exceptions:
+    - id: other-than-private-fund
+      cites: ["ecfr:17-CFR-275.206(4)-1(e)(13)"]
+      handles: ["ecfr:17-CFR-275.206(4)-1(d)(2)#mdcea203b3d"]
+      status: encoded
+      reason: "(d)(2) applies to portfolios 'in each case other than any private fund'."
+      when: perf.only_private_fund_portfolios
+    - id: unless-prescribed-periods
+      handles:
+        - "ecfr:17-CFR-275.206(4)-1(d)(2)#mb174c8900f"
+        - "ecfr:17-CFR-275.206(4)-1(d)(2)#ma6ac52d0ec"
+      status: encoded
+      reason: >
+        "unless" 1-, 5- and 10-year periods are presented with equal prominence ending no earlier
+        than the latest calendar year-end; "except that" the life of the portfolio is substituted
+        for a prescribed period the portfolio did not exist for.
+      when:
+        all:
+          - perf.periods_equal_prominence_recent_year_end
+          - any: [perf.periods_1_5_10_presented, perf.life_substituted_for_missing_periods]
+    - &ex_hypo_proviso
+      id: hypothetical-proviso
+      cites: ["ecfr:17-CFR-275.206(4)-1(d)(6)(iii)"]
+      handles:
+        - "ecfr:17-CFR-275.206(4)-1(d)(6)(iii)#md57d596530"
+        - "ecfr:17-CFR-275.206(4)-1(d)(6)(iii)#mfd2a9269ce"
+      status: encoded
+      reason: "(d)(6)(iii) proviso: for hypothetical performance the adviser need not comply with (d)(2), (4) and (5)."
+      when: perf.all_hypothetical
+
+- id: us.ia.mkt.d3.sec_approval_claim
+  title: Statement that the Commission approved or reviewed the performance calculation or presentation
+  cites: ["ecfr:17-CFR-275.206(4)-1(d)", "ecfr:17-CFR-275.206(4)-1(d)(3)"]
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies: adviser.sec_registered_or_required
+  violated: perf.claims_sec_approval
+  exceptions: []
+
+- id: us.ia.mkt.d4.related_performance
+  title: Related performance that omits related portfolios without meeting the (d)(4) conditions
+  cites:
+    - "ecfr:17-CFR-275.206(4)-1(d)"
+    - "ecfr:17-CFR-275.206(4)-1(d)(4)"
+    - "ecfr:17-CFR-275.206(4)-1(d)(4)(i)"
+    - "ecfr:17-CFR-275.206(4)-1(d)(4)(ii)"
+  status: draft
+  review: {by: null, at: null, notes: null}
+  notes: (d)(4) and (d)(7)(iv) are classified as kind "definition" in the corpus; they are rules.
+  applies: adviser.sec_registered_or_required
+  violated: perf.related_presented
+  exceptions:
+    - id: unless-all-related-included
+      handles: ["ecfr:17-CFR-275.206(4)-1(d)(4)#mb62c83c85b"]
+      status: encoded
+      when: perf.related_includes_all
+    - id: permitted-exclusion
+      handles:
+        - "ecfr:17-CFR-275.206(4)-1(d)(4)#mb112caf9ae"
+        - "ecfr:17-CFR-275.206(4)-1(d)(4)#m431b4cf679"
+        - "ecfr:17-CFR-275.206(4)-1(d)(4)(i)#m8f5b547484"
+        - "ecfr:17-CFR-275.206(4)-1(d)(4)(ii)#mf5d4de258d"
+        - "ecfr:17-CFR-275.206(4)-1(d)(4)(ii)#m85819d3542"
+      status: encoded
+      reason: "Proviso: related portfolios may be excluded if (i) results are not materially higher and (ii) the (d)(2) periods are not altered."
+      when: {all: [perf.related_exclusion_not_materially_higher, perf.related_exclusion_preserves_periods]}
+    - *ex_hypo_proviso
+
+- id: us.ia.mkt.d5.extracted_performance
+  title: Extracted performance without providing or offering the total portfolio's results
+  cites: ["ecfr:17-CFR-275.206(4)-1(d)", "ecfr:17-CFR-275.206(4)-1(d)(5)", "ecfr:17-CFR-275.206(4)-1(e)(6)"]
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies: adviser.sec_registered_or_required
+  violated: perf.extracted_presented
+  exceptions:
+    - id: unless-total-portfolio-provided
+      handles: ["ecfr:17-CFR-275.206(4)-1(d)(5)#ma58d3d62c3"]
+      status: encoded
+      when: perf.total_portfolio_provided_or_offered
+    - *ex_hypo_proviso
+
+- id: us.ia.mkt.d6.hypothetical
+  title: Hypothetical performance without the (d)(6) policies, criteria and risk information
+  cites:
+    - "ecfr:17-CFR-275.206(4)-1(d)"
+    - "ecfr:17-CFR-275.206(4)-1(d)(6)"
+    - "ecfr:17-CFR-275.206(4)-1(d)(6)(i)"
+    - "ecfr:17-CFR-275.206(4)-1(d)(6)(ii)"
+    - "ecfr:17-CFR-275.206(4)-1(d)(6)(iii)"
+    - "ecfr:17-CFR-275.206(4)-1(e)(8)"
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies: adviser.sec_registered_or_required
+  violated: perf.hypothetical_presented
+  exceptions:
+    - id: unless-d6-conditions-met
+      handles: ["ecfr:17-CFR-275.206(4)-1(d)(6)#m72d4ce4a28"]
+      status: encoded
+      when: {all: [perf.hypo_pp_relevance, perf.hypo_criteria_assumptions, perf.hypo_risks_limitations]}
+    - id: proviso-relieves-other-paragraphs
+      handles:
+        - "ecfr:17-CFR-275.206(4)-1(d)(6)(iii)#md57d596530"
+        - "ecfr:17-CFR-275.206(4)-1(d)(6)(iii)#mfd2a9269ce"
+      status: excluded
+      reason: >
+        The (d)(6)(iii) proviso relieves hypothetical performance from (d)(2), (4) and (5), not
+        from (d)(6) itself; it is encoded as the `hypothetical-proviso` exception of rules
+        us.ia.mkt.d2, d4 and d5.
+    - id: e8iiA-interactive-tool
+      cites:
+        - "ecfr:17-CFR-275.206(4)-1(e)(8)(ii)"
+        - "ecfr:17-CFR-275.206(4)-1(e)(8)(ii)(A)"
+        - "ecfr:17-CFR-275.206(4)-1(e)(8)(ii)(A)(1)"
+        - "ecfr:17-CFR-275.206(4)-1(e)(8)(ii)(A)(2)"
+        - "ecfr:17-CFR-275.206(4)-1(e)(8)(ii)(A)(3)"
+        - "ecfr:17-CFR-275.206(4)-1(e)(8)(ii)(A)(4)"
+      handles:
+        - "ecfr:17-CFR-275.206(4)-1(e)(8)(ii)#m464f3163ff"
+        - "ecfr:17-CFR-275.206(4)-1(e)(8)(ii)#m1d625a4954"
+        - "ecfr:17-CFR-275.206(4)-1(e)(8)(ii)(A)#m08b282aff8"
+        - "ecfr:17-CFR-275.206(4)-1(e)(8)(ii)(A)#m75877ae866"
+        - "ecfr:17-CFR-275.206(4)-1(e)(8)(ii)(A)(1)#m7135540a77"
+        - "ecfr:17-CFR-275.206(4)-1(e)(8)(ii)(A)(2)#md8976e0c6b"
+        - "ecfr:17-CFR-275.206(4)-1(e)(8)(ii)(A)(3)#m6348b81044"
+        - "ecfr:17-CFR-275.206(4)-1(e)(8)(ii)(A)(4)#m5f0b5a5b1e"
+      status: encoded
+      reason: "(e)(8)(ii)(A): interactive analysis tool output is not hypothetical performance, provided the adviser makes the (1)-(4) disclosures."
+      when: {all: [perf.hypo_only_interactive_tool, perf.interactive_tool_conditions]}
+    - id: e8iiB-compliant-predecessor
+      cites: ["ecfr:17-CFR-275.206(4)-1(e)(8)(ii)(B)", "ecfr:17-CFR-275.206(4)-1(d)(7)"]
+      handles: ["ecfr:17-CFR-275.206(4)-1(e)(8)(ii)(B)#mc76c5dff5d", "ecfr:17-CFR-275.206(4)-1(d)(7)#m2d48d846f7"]
+      status: encoded
+      reason: "(e)(8)(ii)(B): predecessor performance displayed in compliance with (d)(7) is not hypothetical performance; the (d)(7) 'unless' conditions are encoded as the second conjunct."
+      when:
+        all:
+          - perf.hypo_only_predecessor
+          - &d7_met
+            all:
+              - pred.personnel_manage_at_adviser
+              - pred.accounts_sufficiently_similar
+              - any: [pred.all_similar_accounts_advertised, pred.exclusion_not_higher_and_periods_preserved]
+              - pred.disclosures
+
+- id: us.ia.mkt.d7.predecessor
+  title: Predecessor performance without the (d)(7) personnel, similarity, completeness and disclosure conditions
+  cites:
+    - "ecfr:17-CFR-275.206(4)-1(d)"
+    - "ecfr:17-CFR-275.206(4)-1(d)(7)"
+    - "ecfr:17-CFR-275.206(4)-1(d)(7)(i)"
+    - "ecfr:17-CFR-275.206(4)-1(d)(7)(ii)"
+    - "ecfr:17-CFR-275.206(4)-1(d)(7)(iii)"
+    - "ecfr:17-CFR-275.206(4)-1(d)(7)(iv)"
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies: adviser.sec_registered_or_required
+  violated: perf.predecessor_presented
+  exceptions:
+    - id: unless-d7-conditions-met
+      handles:
+        - "ecfr:17-CFR-275.206(4)-1(d)(7)#m2d48d846f7"
+        - "ecfr:17-CFR-275.206(4)-1(d)(7)(iii)#mf6892c3ecf"
+        - "ecfr:17-CFR-275.206(4)-1(d)(7)(iii)#m3a2d8ff9cf"
+        - "ecfr:17-CFR-275.206(4)-1(d)(7)(iii)#mef501455aa"
+      status: encoded
+      reason: "(d)(7)(i)-(iv); within (iii), omitted similar accounts are allowed 'unless' omitting them would raise performance materially or alter the (d)(2) periods."
+      when: *d7_met

@@ -1,0 +1,160 @@
+# MiCA Art 4: offers to the public of crypto-assets other than ARTs or EMTs.
+#
+# The Art 4(2) exemptions lift only Art 4(1) points (b), (c), (d) and (f); the Art 4(3) cases take
+# the offer out of Title II altogether. Both are lost where the offeror makes known its intention
+# to seek admission to trading (Art 4(4)) or where a white paper is nevertheless drawn up (Art 4(8):
+# "this Title shall apply"). They are also not relied on when admission to trading is actually
+# sought: Art 5 governs admission and has no such exemption (conservative: the rules fire more).
+# Rule-local entries shared within this file are YAML anchors (&name, *name); the Art 4(2)/(3)/(7)
+# and Art 143 entries are pack-level shared exceptions (exceptions/*.yaml, `use:`).
+
+- id: eu.mica.art4.1bcd.white_paper_missing
+  title: Offer to the public without a white paper drawn up, notified and published
+  cites:
+    - "eurlex:32023R1114:art4(1)"
+    - "eurlex:32023R1114:art4(1)(b)"
+    - "eurlex:32023R1114:art4(1)(c)"
+    - "eurlex:32023R1114:art4(1)(d)"
+  status: draft
+  review: {by: null, at: null, notes: null}
+  notes: >
+    Points (b), (c) and (d) are encoded together because every exemption that lifts one lifts all
+    three (Art 4(2), 4(3), 4(7)). The white_paper.* facts describe this offer's white paper as at
+    the time of the offer.
+  applies: offer.public_offer_in_union
+  violated:
+    not: {all: [white_paper.drawn_up, white_paper.notified, white_paper.published]}
+  exceptions:
+    - &ex_art4_1_other_than
+      id: art-or-emt
+      handles: ["eurlex:32023R1114:art4(1)#me1678e62b1"]
+      status: encoded
+      when: {in: [product.kind, [asset_referenced_token, e_money_token]]}
+    - &ex_art4_1_unless
+      id: unless-introduces-requirements
+      handles: ["eurlex:32023R1114:art4(1)#m493a0611db"]
+      status: excluded
+      reason: >
+        detector false positive: "unless that person:" introduces the requirements in points (a)
+        to (g) that the offeror must meet; the failure of the cited point is this rule's violated
+        condition, not a carve-out from it.
+    - use: art4-2a-fewer-than-150-per-member-state
+    - use: art4-2b-consideration-up-to-eur-1m
+    - use: art4-2c-qualified-investors-only
+    - use: art4-3a-offered-for-free
+    - use: art4-3b-validation-reward
+    - use: art4-3c-utility-token-existing-service
+    - use: art4-3d-limited-network
+    - use: art4-3-notification-wording
+    - use: art4-7-subsequent-offer-existing-white-paper
+    - use: art143-1-offer-ended-before-application
+    - use: art143-2-admitted-before-application
+
+- id: eu.mica.art4.1a.offeror_not_legal_person
+  title: Offer to the public made by a person who is not a legal person
+  cites: ["eurlex:32023R1114:art4(1)", "eurlex:32023R1114:art4(1)(a)"]
+  status: draft
+  review: {by: null, at: null, notes: null}
+  notes: Art 4(2) does not lift point (a); the Art 4(3) cases take the offer out of Title II.
+  applies: offer.public_offer_in_union
+  violated: {not: actor.is_legal_person}
+  exceptions:
+    - *ex_art4_1_other_than
+    - *ex_art4_1_unless
+    - use: art4-3a-offered-for-free
+    - use: art4-3b-validation-reward
+    - use: art4-3c-utility-token-existing-service
+    - use: art4-3d-limited-network
+    - use: art4-3-notification-wording
+    - use: art143-1-offer-ended-before-application
+    - use: art143-2-admitted-before-application
+
+- id: eu.mica.art4.1f.marketing_not_published
+  title: Offer to the public whose marketing communications are not published under Art 9
+  cites: ["eurlex:32023R1114:art4(1)", "eurlex:32023R1114:art4(1)(f)"]
+  status: draft
+  review: {by: null, at: null, notes: null}
+  notes: >
+    Point (e) (marketing drafted in accordance with Art 7) is covered by the Art 7 rules; point
+    (g) (Art 14) by the Art 14 rules.
+  applies: {all: [offer.public_offer_in_union, marketing.any_in_respect_of_asset]}
+  violated: {not: marketing.all_published_per_art9}
+  exceptions:
+    - *ex_art4_1_other_than
+    - *ex_art4_1_unless
+    - use: art4-2a-fewer-than-150-per-member-state
+    - use: art4-2b-consideration-up-to-eur-1m
+    - use: art4-2c-qualified-investors-only
+    - use: art4-3a-offered-for-free
+    - use: art4-3b-validation-reward
+    - use: art4-3c-utility-token-existing-service
+    - use: art4-3d-limited-network
+    - use: art4-3-notification-wording
+    - use: art143-1-offer-ended-before-application
+    - use: art143-2-admitted-before-application
+
+- id: eu.mica.art4.3.limited_network_not_notified
+  title: Limited-network offer above EUR 1 000 000 in a 12-month period not notified
+  cites: ["eurlex:32023R1114:art4(3)"]
+  status: draft
+  review: {by: null, at: null, notes: null}
+  notes: >
+    Art 4(3), third subparagraph. Fires for an offer in the circumstances of point (d) whatever
+    else the offeror does (for example drawing up a white paper, which under Art 4(8) brings the
+    offer back into Title II); a reviewer may decide the notification is then moot.
+  applies:
+    all:
+      - offer.public_offer_in_union
+      - product.use_limited_to_merchant_network
+      - gt: [offer.consideration_max_12m_period_eur_cents, 100000000]
+  violated: {not: offer.limited_network_notified_to_nca}
+  exceptions:
+    - id: art-or-emt
+      handles: ["eurlex:32023R1114:art4(3)#md46252104d"]
+      status: encoded
+      when: {in: [product.kind, [asset_referenced_token, e_money_token]]}
+    - id: title-exemption-is-the-premise
+      handles: ["eurlex:32023R1114:art4(3)#m20dd6c8cce", "eurlex:32023R1114:art4(3)#mf7cf58650f"]
+      status: excluded
+      reason: >
+        detector false positive: the "This Title shall not apply ... where" exemption is the
+        premise of this notification duty (the offer relies on point (d)); it carves nothing out
+        of the duty itself.
+    - id: free-offer-deeming
+      handles: ["eurlex:32023R1114:art4(3)#m425b356d9a"]
+      status: excluded
+      reason: >
+        detector false positive: the deeming that an offer against personal data or fees is not
+        "free" narrows point (a); it is not a carve-out from the point (d) notification duty
+        (it is encoded in the art4-3a exceptions of the other Art 4 rules).
+    - id: notification-content
+      handles: ["eurlex:32023R1114:art4(3)#m93b25f406f"]
+      status: excluded
+      reason: >
+        detector false positive: "exempt from this Title pursuant to ... point (d)" is the content
+        the notification must explain, not a carve-out.
+    - use: art143-1-offer-ended-before-application
+    - use: art143-2-admitted-before-application
+
+- id: eu.mica.art4.6.utility_offer_exceeds_12_months
+  title: Utility-token offer for a not-yet-available service lasting more than 12 months
+  cites: ["eurlex:32023R1114:art4(6)"]
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies:
+    all:
+      - offer.public_offer_in_union
+      - product.is_utility_token
+      - not: product.utility_good_or_service_in_operation
+  violated: offer.duration_exceeds_12_months_from_white_paper
+  exceptions:
+    - id: art-or-emt
+      handles: ["eurlex:32023R1114:art4(6)#m00d30cda00"]
+      status: encoded
+      when: {in: [product.kind, [asset_referenced_token, e_money_token]]}
+    - use: art4-3a-offered-for-free
+    - use: art4-3b-validation-reward
+    - use: art4-3d-limited-network
+    - use: art4-3-notification-wording
+    - use: art143-1-offer-ended-before-application
+    - use: art143-2-admitted-before-application

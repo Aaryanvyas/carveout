@@ -1,0 +1,1051 @@
+# Golden scenarios. Rules are draft, so assertions of violation/compliant use
+# require_approved: false; default-approval.yaml checks the fail-closed default.
+#
+# &offer is a fully compliant offer to the public in the Union of a Title II crypto-asset with a
+# white paper, a marketing communication, a retail purchase and a timely withdrawal, with every
+# exemption fact definitely false, so that a single override isolates one rule. `fact: null`
+# makes a fact unknown.
+
+- name: offer baseline is compliant
+  require_approved: false
+  facts: &offer
+    offer.public_offer_in_union: true
+    admission.sought_in_union: false
+    product.kind: crypto_asset_other
+    product.unique_non_fungible: false
+    actor.excluded_by_art2_2: false
+    actor.is_legal_person: true
+    white_paper.drawn_up: true
+    white_paper.notified: true
+    white_paper.published: true
+    white_paper.notification_working_days_before_publication: 25
+    white_paper.notification_includes_art8_4_explanation: true
+    white_paper.on_public_website_before_start: true
+    white_paper.published_identical_to_notified: true
+    white_paper.annex_i_information_complete: true
+    white_paper.fair_clear_not_misleading: true
+    white_paper.first_page_statement_present: true
+    white_paper.contains_future_value_assertion: false
+    white_paper.art6_5_statements_present: true
+    white_paper.management_body_statement_present: true
+    white_paper.summary_with_warnings_present: true
+    white_paper.machine_readable: true
+    white_paper.existing_published_per_art9: false
+    # exemption facts, all definitely not met
+    offer.max_offerees_in_one_member_state: 5000
+    offer.offerees_acting_on_own_account: true
+    offer.consideration_first_12m_eur_cents: 500000000
+    offer.consideration_max_12m_period_eur_cents: 500000000
+    offer.addressed_solely_to_qualified_investors: false
+    product.holdable_only_by_qualified_investors: false
+    offer.purchasers_pay_consideration: true
+    offer.personal_data_required: false
+    offer.offeror_receives_fees_or_benefits: false
+    product.automatic_validation_reward: false
+    product.is_utility_token: false
+    product.use_limited_to_merchant_network: false
+    offer.admission_intention_made_known: false
+    offer.is_subsequent_offer: false
+    product.admitted_on_other_eu_platform: false
+    transition.offer_ended_before_2024_12_30: false
+    transition.admitted_before_2024_12_30: false
+    # marketing
+    marketing.any_in_respect_of_asset: true
+    marketing.all_published_per_art9: true
+    promo.is_marketing_communication: true
+    promo.is_market_sounding: false
+    promo.identifiable_as_marketing: true
+    promo.fair_clear_not_misleading: true
+    promo.consistent_with_white_paper: true
+    promo.states_white_paper_published_with_contacts: true
+    promo.art7_1e_statement_present: true
+    promo.published_on_website: true
+    nca.requested_marketing_notification: false
+    # purchase and withdrawal
+    purchase.by_retail_holder: true
+    purchase.from_offeror_or_placing_casp: true
+    purchase.asset_admitted_to_trading_before_purchase: false
+    withdrawal.requested: true
+    withdrawal.days_after_agreement: 10
+    withdrawal.after_subscription_period_end: false
+    withdrawal.refused: false
+    withdrawal.fees_or_costs_charged: false
+    withdrawal.reasons_demanded: false
+    withdrawal.days_to_reimburse: 7
+    withdrawal.reimbursed_same_means: true
+    withdrawal.holder_agreed_other_means: false
+    # offeror obligations
+    offeror.communications_fair_clear_not_misleading: true
+    offeror.conflicts_managed_and_disclosed: true
+    offeror.preferential_treatment_given: false
+    offer.cancelled: false
+  expect: {verdict: compliant, findings: {}}
+
+# ------------------------------------------------------------------------------- scope
+- name: scope - financial instrument (Art 2(4)) is not_applicable
+  require_approved: false
+  facts: {<<: *offer, product.kind: excluded_by_art2_4}
+  expect: {verdict: not_applicable, findings: {}}
+
+- name: scope - unique non-fungible crypto-asset (Art 2(3)) is not_applicable
+  require_approved: false
+  facts: {<<: *offer, product.unique_non_fungible: true}
+  expect: {verdict: not_applicable, findings: {}}
+
+- name: scope - Art 2(2) excluded person is not_applicable
+  require_approved: false
+  facts: {<<: *offer, actor.excluded_by_art2_2: true}
+  expect: {verdict: not_applicable, findings: {}}
+
+- name: scope - neither offer nor admission in the Union is not_applicable
+  require_approved: false
+  facts: {<<: *offer, offer.public_offer_in_union: false}
+  expect: {verdict: not_applicable, findings: {}}
+
+- name: scope - product classification unknown escalates
+  require_approved: false
+  facts: {<<: *offer, product.kind: null}
+  expect: {verdict: escalate, findings: {}}
+
+# ------------------------------------------------------------------------------- Art 4(1)
+- name: Art 4(1)(b)-(d) no white paper at all
+  require_approved: false
+  facts: &no_wp
+    <<: *offer
+    white_paper.drawn_up: false
+    white_paper.notified: false
+    white_paper.published: false
+  expect:
+    verdict: violation
+    findings:
+      eu.mica.art4.1bcd.white_paper_missing: violation
+      eu.mica.art7.1d.white_paper_not_stated_published: escalate
+      eu.mica.art7.2.disseminated_before_white_paper: violation
+
+- name: Art 4(1)(c) white paper not notified
+  require_approved: false
+  facts: {<<: *offer, white_paper.notified: false}
+  expect:
+    verdict: violation
+    findings: {eu.mica.art4.1bcd.white_paper_missing: violation}
+
+- name: Art 4(1)(c) notification unknown escalates
+  require_approved: false
+  facts: {<<: *offer, white_paper.notified: null}
+  expect:
+    verdict: escalate
+    findings: {eu.mica.art4.1bcd.white_paper_missing: escalate}
+
+- name: Art 4(1)(a) offeror not a legal person
+  require_approved: false
+  facts: {<<: *offer, actor.is_legal_person: false}
+  expect:
+    verdict: violation
+    findings: {eu.mica.art4.1a.offeror_not_legal_person: violation}
+
+- name: Art 4(1)(a) legal personality unknown escalates
+  require_approved: false
+  facts: {<<: *offer, actor.is_legal_person: null}
+  expect:
+    verdict: escalate
+    findings: {eu.mica.art4.1a.offeror_not_legal_person: escalate}
+
+- name: Art 4(1)(a) not lifted by Art 4(2) (fewer than 150 offerees, natural person)
+  require_approved: false
+  facts:
+    <<: *no_wp
+    actor.is_legal_person: false
+    offer.max_offerees_in_one_member_state: 149
+  expect:
+    verdict: violation
+    findings:
+      eu.mica.art4.1a.offeror_not_legal_person: violation
+      eu.mica.art7.1d.white_paper_not_stated_published: escalate
+
+- name: Art 4(1)(f) marketing communications not published
+  require_approved: false
+  facts: {<<: *offer, marketing.all_published_per_art9: false}
+  expect:
+    verdict: violation
+    findings: {eu.mica.art4.1f.marketing_not_published: violation}
+
+- name: Art 4(1)(f) marketing publication unknown escalates
+  require_approved: false
+  facts: {<<: *offer, marketing.all_published_per_art9: null}
+  expect:
+    verdict: escalate
+    findings: {eu.mica.art4.1f.marketing_not_published: escalate}
+
+- name: Art 4(1)(f) no marketing communications at all -> does not apply
+  require_approved: false
+  facts: {<<: *offer, marketing.any_in_respect_of_asset: false, marketing.all_published_per_art9: false}
+  expect: {verdict: compliant, findings: {}}
+
+- name: Art 4(1) rules do not reach an ART (other-than carve-out encoded)
+  require_approved: false
+  facts:
+    <<: *no_wp
+    product.kind: asset_referenced_token
+    actor.is_legal_person: false
+    promo.redemption_statement_present: true
+  expect: {verdict: compliant, findings: {}}
+
+# ------------------------------------------------------------------------- Art 4(2) exemptions
+- name: Art 4(2)(a) 149 offerees per Member State, no white paper -> exempt (7(1)(d) escalates)
+  require_approved: false
+  facts: &exempt_149
+    <<: *no_wp
+    offer.max_offerees_in_one_member_state: 149
+  expect:
+    verdict: escalate
+    findings: {eu.mica.art7.1d.white_paper_not_stated_published: escalate}
+
+- name: Art 4(2)(a) exactly 150 offerees in one Member State is not fewer than 150
+  require_approved: false
+  facts: {<<: *no_wp, offer.max_offerees_in_one_member_state: 150}
+  expect:
+    verdict: violation
+    findings:
+      eu.mica.art4.1bcd.white_paper_missing: violation
+      eu.mica.art7.1d.white_paper_not_stated_published: escalate
+      eu.mica.art7.2.disseminated_before_white_paper: violation
+
+- name: Art 4(2)(a) offerees not acting on own account -> no exemption
+  require_approved: false
+  facts: {<<: *exempt_149, offer.offerees_acting_on_own_account: false}
+  expect:
+    verdict: violation
+    findings:
+      eu.mica.art4.1bcd.white_paper_missing: violation
+      eu.mica.art7.1d.white_paper_not_stated_published: escalate
+      eu.mica.art7.2.disseminated_before_white_paper: violation
+
+- name: Art 4(2)(a) offeree count unknown escalates
+  require_approved: false
+  facts: {<<: *no_wp, offer.max_offerees_in_one_member_state: null}
+  expect:
+    verdict: escalate
+    findings:
+      eu.mica.art4.1bcd.white_paper_missing: escalate
+      eu.mica.art7.1d.white_paper_not_stated_published: escalate
+      eu.mica.art7.2.disseminated_before_white_paper: escalate
+
+- name: Art 4(2)(b) consideration exactly EUR 1 000 000 -> exempt
+  require_approved: false
+  facts: {<<: *no_wp, offer.consideration_first_12m_eur_cents: 100000000}
+  expect:
+    verdict: escalate
+    findings: {eu.mica.art7.1d.white_paper_not_stated_published: escalate}
+
+- name: Art 4(2)(b) consideration EUR 1 000 000.01 -> no exemption
+  require_approved: false
+  facts: {<<: *no_wp, offer.consideration_first_12m_eur_cents: 100000001}
+  expect:
+    verdict: violation
+    findings:
+      eu.mica.art4.1bcd.white_paper_missing: violation
+      eu.mica.art7.1d.white_paper_not_stated_published: escalate
+      eu.mica.art7.2.disseminated_before_white_paper: violation
+
+- name: Art 4(2)(c) qualified investors only, holdable only by them -> exempt
+  require_approved: false
+  facts:
+    <<: *no_wp
+    offer.addressed_solely_to_qualified_investors: true
+    product.holdable_only_by_qualified_investors: true
+  expect:
+    verdict: escalate
+    findings: {eu.mica.art7.1d.white_paper_not_stated_published: escalate}
+
+- name: Art 4(2)(c) qualified investors only but freely transferable -> no exemption
+  require_approved: false
+  facts:
+    <<: *no_wp
+    offer.addressed_solely_to_qualified_investors: true
+    product.holdable_only_by_qualified_investors: false
+  expect:
+    verdict: violation
+    findings:
+      eu.mica.art4.1bcd.white_paper_missing: violation
+      eu.mica.art7.1d.white_paper_not_stated_published: escalate
+      eu.mica.art7.2.disseminated_before_white_paper: violation
+
+- name: Art 4(4) intention to seek admission made known defeats Art 4(2)
+  require_approved: false
+  facts: {<<: *exempt_149, offer.admission_intention_made_known: true}
+  expect:
+    verdict: violation
+    findings:
+      eu.mica.art4.1bcd.white_paper_missing: violation
+      eu.mica.art7.1d.white_paper_not_stated_published: escalate
+      eu.mica.art7.2.disseminated_before_white_paper: violation
+
+- name: Art 4(8) voluntary white paper under Art 4(2) must then be notified and published
+  require_approved: false
+  facts: {<<: *exempt_149, white_paper.drawn_up: true}
+  expect:
+    verdict: violation
+    findings:
+      eu.mica.art4.1bcd.white_paper_missing: violation
+      eu.mica.art7.1d.white_paper_not_stated_published: escalate
+      eu.mica.art7.2.disseminated_before_white_paper: violation
+
+- name: Art 4(2) lifts point (f) - unpublished marketing exempt under 4(2)(a)
+  require_approved: false
+  facts: {<<: *exempt_149, marketing.all_published_per_art9: false}
+  expect:
+    verdict: escalate
+    findings: {eu.mica.art7.1d.white_paper_not_stated_published: escalate}
+
+# ------------------------------------------------------------------------- Art 4(3) Title exclusions
+- name: Art 4(3)(a) free crypto-asset -> Title II does not apply, even to poor marketing
+  require_approved: false
+  facts: &free
+    <<: *no_wp
+    offer.purchasers_pay_consideration: false
+    promo.identifiable_as_marketing: false
+    withdrawal.refused: true
+  expect: {verdict: compliant, findings: {}}
+
+- name: Art 4(3) 2nd subpara - personal data in exchange means not free
+  require_approved: false
+  facts: {<<: *free, offer.personal_data_required: true}
+  expect:
+    verdict: violation
+    findings:
+      eu.mica.art4.1bcd.white_paper_missing: violation
+      eu.mica.art7.1a.not_identifiable: violation
+      eu.mica.art7.1d.white_paper_not_stated_published: escalate
+      eu.mica.art7.2.disseminated_before_white_paper: violation
+      eu.mica.art13.1.withdrawal_not_honoured: violation
+
+- name: Art 4(3) 2nd subpara - fees to offeror mean not free
+  require_approved: false
+  facts: {<<: *free, offer.offeror_receives_fees_or_benefits: true}
+  expect:
+    verdict: violation
+    findings:
+      eu.mica.art4.1bcd.white_paper_missing: violation
+      eu.mica.art7.1a.not_identifiable: violation
+      eu.mica.art7.1d.white_paper_not_stated_published: escalate
+      eu.mica.art7.2.disseminated_before_white_paper: violation
+      eu.mica.art13.1.withdrawal_not_honoured: violation
+
+- name: Art 4(3)(a) free, personal-data requirement unknown escalates
+  require_approved: false
+  facts: {<<: *free, offer.personal_data_required: null}
+  expect:
+    verdict: escalate
+    findings:
+      eu.mica.art4.1bcd.white_paper_missing: escalate
+      eu.mica.art7.1a.not_identifiable: escalate
+      eu.mica.art7.1d.white_paper_not_stated_published: escalate
+      eu.mica.art7.2.disseminated_before_white_paper: escalate
+      eu.mica.art13.1.withdrawal_not_honoured: escalate
+
+- name: Art 4(4) free offer loses the exclusion when admission intention is made known
+  require_approved: false
+  facts: {<<: *free, offer.admission_intention_made_known: true}
+  expect:
+    verdict: violation
+    findings:
+      eu.mica.art4.1bcd.white_paper_missing: violation
+      eu.mica.art7.1a.not_identifiable: violation
+      eu.mica.art7.1d.white_paper_not_stated_published: escalate
+      eu.mica.art7.2.disseminated_before_white_paper: violation
+      eu.mica.art13.1.withdrawal_not_honoured: violation
+
+- name: Art 4(3)(b) validation reward -> Title II does not apply
+  require_approved: false
+  facts: {<<: *no_wp, product.automatic_validation_reward: true}
+  expect: {verdict: compliant, findings: {}}
+
+- name: Art 4(3)(c) utility token for an existing service -> Title II does not apply
+  require_approved: false
+  facts:
+    <<: *no_wp
+    product.is_utility_token: true
+    product.utility_good_or_service_in_operation: true
+  expect: {verdict: compliant, findings: {}}
+
+- name: Art 4(3)(d) limited network (under EUR 1m) -> Title II does not apply
+  require_approved: false
+  facts:
+    <<: *no_wp
+    product.use_limited_to_merchant_network: true
+    offer.consideration_max_12m_period_eur_cents: 100000000
+    nca.limited_network_exemption_refused: false
+  expect: {verdict: compliant, findings: {}}
+
+- name: Art 4(3)(d) competent authority refused the limited-network exemption
+  require_approved: false
+  facts:
+    <<: *no_wp
+    product.use_limited_to_merchant_network: true
+    offer.consideration_max_12m_period_eur_cents: 100000000
+    nca.limited_network_exemption_refused: true
+  expect:
+    verdict: violation
+    findings:
+      eu.mica.art4.1bcd.white_paper_missing: violation
+      eu.mica.art7.1d.white_paper_not_stated_published: escalate
+      eu.mica.art7.2.disseminated_before_white_paper: violation
+
+- name: Art 4(3) 3rd subpara - limited network above EUR 1m not notified
+  require_approved: false
+  facts: &network_big
+    <<: *no_wp
+    product.use_limited_to_merchant_network: true
+    offer.consideration_max_12m_period_eur_cents: 100000001
+    nca.limited_network_exemption_refused: false
+    offer.limited_network_notified_to_nca: false
+  expect:
+    verdict: violation
+    findings: {eu.mica.art4.3.limited_network_not_notified: violation}
+
+- name: Art 4(3) 3rd subpara - limited network above EUR 1m notified
+  require_approved: false
+  facts: {<<: *network_big, offer.limited_network_notified_to_nca: true}
+  expect: {verdict: compliant, findings: {}}
+
+- name: Art 4(3) 3rd subpara - notification unknown escalates
+  require_approved: false
+  facts: {<<: *network_big, offer.limited_network_notified_to_nca: null}
+  expect:
+    verdict: escalate
+    findings: {eu.mica.art4.3.limited_network_not_notified: escalate}
+
+# ------------------------------------------------------------------------- Art 4(6), 4(7)
+- name: Art 4(6) utility token for a future service, offer longer than 12 months
+  require_approved: false
+  facts: &utility_future
+    <<: *offer
+    product.is_utility_token: true
+    product.utility_good_or_service_in_operation: false
+    white_paper.utility_token_statement_present: true
+    offer.duration_exceeds_12_months_from_white_paper: true
+  expect:
+    verdict: violation
+    findings: {eu.mica.art4.6.utility_offer_exceeds_12_months: violation}
+
+- name: Art 4(6) utility token for a future service, offer within 12 months
+  require_approved: false
+  facts: {<<: *utility_future, offer.duration_exceeds_12_months_from_white_paper: false}
+  expect: {verdict: compliant, findings: {}}
+
+- name: Art 4(6) duration unknown escalates
+  require_approved: false
+  facts: {<<: *utility_future, offer.duration_exceeds_12_months_from_white_paper: null}
+  expect:
+    verdict: escalate
+    findings: {eu.mica.art4.6.utility_offer_exceeds_12_months: escalate}
+
+- name: Art 4(7) subsequent offer reusing a published, updated white paper with written consent
+  require_approved: false
+  facts:
+    <<: *no_wp
+    offer.is_subsequent_offer: true
+    white_paper.existing_published_per_art9: true
+    white_paper.existing_updated_per_art12: true
+    white_paper.author_consent_in_writing: true
+  expect: {verdict: compliant, findings: {}}
+
+- name: Art 4(7) subsequent offer without the author's written consent
+  require_approved: false
+  facts:
+    <<: *no_wp
+    offer.is_subsequent_offer: true
+    white_paper.existing_published_per_art9: true
+    white_paper.existing_updated_per_art12: true
+    white_paper.author_consent_in_writing: false
+  expect:
+    verdict: violation
+    findings:
+      eu.mica.art4.1bcd.white_paper_missing: violation
+      eu.mica.art7.2.disseminated_before_white_paper: violation
+
+# ------------------------------------------------------------------------- Art 143 transitional
+- name: Art 143(1) offer ended before 30 December 2024 -> Arts 4-15 do not apply
+  require_approved: false
+  facts: {<<: *no_wp, transition.offer_ended_before_2024_12_30: true, promo.identifiable_as_marketing: false}
+  expect: {verdict: compliant, findings: {}}
+
+- name: Art 143(2) admitted before 30 December 2024, marketing published before -> Title II off
+  require_approved: false
+  facts:
+    <<: *no_wp
+    transition.admitted_before_2024_12_30: true
+    transition.promo_published_after_2024_12_30: false
+    promo.identifiable_as_marketing: false
+  expect: {verdict: compliant, findings: {}}
+
+- name: Art 143(2)(a) admitted before 30 December 2024, marketing published after -> Art 7 applies
+  require_approved: false
+  facts:
+    <<: *no_wp
+    transition.admitted_before_2024_12_30: true
+    transition.promo_published_after_2024_12_30: true
+    promo.identifiable_as_marketing: false
+  expect:
+    verdict: violation
+    findings:
+      eu.mica.art7.1a.not_identifiable: violation
+      eu.mica.art7.1d.white_paper_not_stated_published: escalate
+      eu.mica.art7.2.disseminated_before_white_paper: violation
+
+# ------------------------------------------------------------------------------- Art 5
+- name: admission baseline is compliant
+  require_approved: false
+  facts: &admission
+    <<: *offer
+    offer.public_offer_in_union: false
+    admission.sought_in_union: true
+  expect: {verdict: compliant, findings: {}}
+
+- name: Art 5(1)(b)-(d) white paper not published before admission
+  require_approved: false
+  facts: {<<: *admission, white_paper.notified: false}
+  expect:
+    verdict: violation
+    findings: {eu.mica.art5.1bcd.white_paper_missing: violation}
+
+- name: Art 5(1)(b)-(d) unknown escalates
+  require_approved: false
+  facts: {<<: *admission, white_paper.notified: null}
+  expect:
+    verdict: escalate
+    findings: {eu.mica.art5.1bcd.white_paper_missing: escalate}
+
+- name: Art 5(4) already admitted elsewhere with an updated white paper and written consent
+  require_approved: false
+  facts: &art5_4
+    <<: *admission
+    white_paper.drawn_up: false
+    white_paper.notified: false
+    white_paper.published: false
+    product.admitted_on_other_eu_platform: true
+    white_paper.existing_drawn_up_per_art6: true
+    white_paper.existing_updated_per_art12: true
+    white_paper.existing_published_per_art9: true
+    white_paper.author_consent_in_writing: true
+  expect: {verdict: compliant, findings: {}}
+
+- name: Art 5(4)(b) existing white paper not updated -> no exemption
+  require_approved: false
+  facts: {<<: *art5_4, white_paper.existing_updated_per_art12: false}
+  expect:
+    verdict: violation
+    findings:
+      eu.mica.art5.1bcd.white_paper_missing: violation
+      eu.mica.art7.2.disseminated_before_white_paper: violation
+
+- name: Art 5(1)(a) applicant not a legal person
+  require_approved: false
+  facts: {<<: *admission, actor.is_legal_person: false}
+  expect:
+    verdict: violation
+    findings: {eu.mica.art5.1a.applicant_not_legal_person: violation}
+
+- name: Art 5(1)(a) unknown escalates
+  require_approved: false
+  facts: {<<: *admission, actor.is_legal_person: null}
+  expect:
+    verdict: escalate
+    findings: {eu.mica.art5.1a.applicant_not_legal_person: escalate}
+
+- name: Art 5(1)(f) marketing communications not published
+  require_approved: false
+  facts: {<<: *admission, marketing.all_published_per_art9: false}
+  expect:
+    verdict: violation
+    findings: {eu.mica.art5.1f.marketing_not_published: violation}
+
+- name: Art 5(1)(f) unknown escalates
+  require_approved: false
+  facts: {<<: *admission, marketing.all_published_per_art9: null}
+  expect:
+    verdict: escalate
+    findings: {eu.mica.art5.1f.marketing_not_published: escalate}
+
+- name: Art 5 does not have the Art 4(2) exemptions (149 offerees irrelevant to admission)
+  require_approved: false
+  facts:
+    <<: *admission
+    white_paper.drawn_up: false
+    white_paper.notified: false
+    white_paper.published: false
+    offer.max_offerees_in_one_member_state: 149
+  expect:
+    verdict: violation
+    findings:
+      eu.mica.art5.1bcd.white_paper_missing: violation
+      eu.mica.art7.1d.white_paper_not_stated_published: escalate
+      eu.mica.art7.2.disseminated_before_white_paper: violation
+
+- name: Art 143(2) admission of a crypto-asset admitted before 30 December 2024
+  require_approved: false
+  facts:
+    <<: *admission
+    white_paper.drawn_up: false
+    white_paper.notified: false
+    white_paper.published: false
+    actor.is_legal_person: false
+    transition.admitted_before_2024_12_30: true
+    transition.promo_published_after_2024_12_30: false
+  expect: {verdict: compliant, findings: {}}
+
+# ------------------------------------------------------------------------------- Art 6
+- name: Art 6(1) Annex I information incomplete
+  require_approved: false
+  facts: {<<: *offer, white_paper.annex_i_information_complete: false}
+  expect: {verdict: violation, findings: {eu.mica.art6.1.annex_i_information_missing: violation}}
+
+- name: Art 6(1) unknown escalates
+  require_approved: false
+  facts: {<<: *offer, white_paper.annex_i_information_complete: null}
+  expect: {verdict: escalate, findings: {eu.mica.art6.1.annex_i_information_missing: escalate}}
+
+- name: Art 6(2) white paper misleading
+  require_approved: false
+  facts: {<<: *offer, white_paper.fair_clear_not_misleading: false}
+  expect: {verdict: violation, findings: {eu.mica.art6.2.not_fair_clear: violation}}
+
+- name: Art 6(2) unknown escalates
+  require_approved: false
+  facts: {<<: *offer, white_paper.fair_clear_not_misleading: null}
+  expect: {verdict: escalate, findings: {eu.mica.art6.2.not_fair_clear: escalate}}
+
+- name: Art 6(3) first-page statement missing
+  require_approved: false
+  facts: {<<: *offer, white_paper.first_page_statement_present: false}
+  expect: {verdict: violation, findings: {eu.mica.art6.3.no_first_page_statement: violation}}
+
+- name: Art 6(3) unknown escalates
+  require_approved: false
+  facts: {<<: *offer, white_paper.first_page_statement_present: null}
+  expect: {verdict: escalate, findings: {eu.mica.art6.3.no_first_page_statement: escalate}}
+
+- name: Art 6(4) future-value assertion
+  require_approved: false
+  facts:
+    <<: *offer
+    white_paper.contains_future_value_assertion: true
+    white_paper.future_value_content_only_art6_5_statement: false
+  expect: {verdict: violation, findings: {eu.mica.art6.4.future_value_assertion: violation}}
+
+- name: Art 6(4) only the Art 6(5) statement -> other-than carve-out
+  require_approved: false
+  facts:
+    <<: *offer
+    white_paper.contains_future_value_assertion: true
+    white_paper.future_value_content_only_art6_5_statement: true
+  expect: {verdict: compliant, findings: {}}
+
+- name: Art 6(4) whether the content is only the Art 6(5) statement unknown escalates
+  require_approved: false
+  facts: {<<: *offer, white_paper.contains_future_value_assertion: true}
+  expect: {verdict: escalate, findings: {eu.mica.art6.4.future_value_assertion: escalate}}
+
+- name: Art 6(5) risk statements missing
+  require_approved: false
+  facts: {<<: *offer, white_paper.art6_5_statements_present: false}
+  expect: {verdict: violation, findings: {eu.mica.art6.5.risk_statements_missing: violation}}
+
+- name: Art 6(5) unknown escalates
+  require_approved: false
+  facts: {<<: *offer, white_paper.art6_5_statements_present: null}
+  expect: {verdict: escalate, findings: {eu.mica.art6.5.risk_statements_missing: escalate}}
+
+- name: Art 6(5)(d) utility-token statement missing
+  require_approved: false
+  facts: &utility_existing_wp
+    <<: *offer
+    product.is_utility_token: true
+    product.utility_good_or_service_in_operation: true
+    white_paper.utility_token_statement_present: false
+  expect: {verdict: violation, findings: {eu.mica.art6.5d.utility_token_statement_missing: violation}}
+
+- name: Art 6(5)(d) utility-token statement present
+  require_approved: false
+  facts: {<<: *utility_existing_wp, white_paper.utility_token_statement_present: true}
+  expect: {verdict: compliant, findings: {}}
+
+- name: Art 6(5)(d) unknown escalates
+  require_approved: false
+  facts: {<<: *utility_existing_wp, white_paper.utility_token_statement_present: null}
+  expect: {verdict: escalate, findings: {eu.mica.art6.5d.utility_token_statement_missing: escalate}}
+
+- name: Art 6(6) management body statement missing
+  require_approved: false
+  facts: {<<: *offer, white_paper.management_body_statement_present: false}
+  expect: {verdict: violation, findings: {eu.mica.art6.6.no_management_body_statement: violation}}
+
+- name: Art 6(6) unknown escalates
+  require_approved: false
+  facts: {<<: *offer, white_paper.management_body_statement_present: null}
+  expect: {verdict: escalate, findings: {eu.mica.art6.6.no_management_body_statement: escalate}}
+
+- name: Art 6(7) summary or warnings missing
+  require_approved: false
+  facts: {<<: *offer, white_paper.summary_with_warnings_present: false}
+  expect: {verdict: violation, findings: {eu.mica.art6.7.summary_or_warnings_missing: violation}}
+
+- name: Art 6(7) unknown escalates
+  require_approved: false
+  facts: {<<: *offer, white_paper.summary_with_warnings_present: null}
+  expect: {verdict: escalate, findings: {eu.mica.art6.7.summary_or_warnings_missing: escalate}}
+
+- name: Art 6(10) not machine-readable
+  require_approved: false
+  facts: {<<: *offer, white_paper.machine_readable: false}
+  expect: {verdict: violation, findings: {eu.mica.art6.10.not_machine_readable: violation}}
+
+- name: Art 6(10) unknown escalates
+  require_approved: false
+  facts: {<<: *offer, white_paper.machine_readable: null}
+  expect: {verdict: escalate, findings: {eu.mica.art6.10.not_machine_readable: escalate}}
+
+- name: Art 6 does not reach an ART white paper (Art 19 governs those)
+  require_approved: false
+  facts:
+    <<: *offer
+    product.kind: asset_referenced_token
+    white_paper.machine_readable: false
+    promo.redemption_statement_present: true
+  expect: {verdict: compliant, findings: {}}
+
+# ------------------------------------------------------------------------------- Art 7
+- name: Art 7(1)(a) not identifiable as marketing
+  require_approved: false
+  facts: {<<: *offer, promo.identifiable_as_marketing: false}
+  expect: {verdict: violation, findings: {eu.mica.art7.1a.not_identifiable: violation}}
+
+- name: Art 7(1)(a) unknown escalates (no default)
+  require_approved: false
+  facts: {<<: *offer, promo.identifiable_as_marketing: null}
+  expect: {verdict: escalate, findings: {eu.mica.art7.1a.not_identifiable: escalate}}
+
+- name: Art 7(1)(b) not fair, clear and not misleading
+  require_approved: false
+  facts: {<<: *offer, promo.fair_clear_not_misleading: false}
+  expect: {verdict: violation, findings: {eu.mica.art7.1b.not_fair_clear: violation}}
+
+- name: Art 7(1)(b) unknown escalates (no default)
+  require_approved: false
+  facts: {<<: *offer, promo.fair_clear_not_misleading: null}
+  expect: {verdict: escalate, findings: {eu.mica.art7.1b.not_fair_clear: escalate}}
+
+- name: Art 7(1)(c) inconsistent with the white paper
+  require_approved: false
+  facts: {<<: *offer, promo.consistent_with_white_paper: false}
+  expect: {verdict: violation, findings: {eu.mica.art7.1c.inconsistent_with_white_paper: violation}}
+
+- name: Art 7(1)(c) unknown escalates
+  require_approved: false
+  facts: {<<: *offer, promo.consistent_with_white_paper: null}
+  expect: {verdict: escalate, findings: {eu.mica.art7.1c.inconsistent_with_white_paper: escalate}}
+
+- name: Art 7(1)(d) white paper and contacts not stated
+  require_approved: false
+  facts: {<<: *offer, promo.states_white_paper_published_with_contacts: false}
+  expect: {verdict: violation, findings: {eu.mica.art7.1d.white_paper_not_stated_published: violation}}
+
+- name: Art 7(1)(d) unknown escalates
+  require_approved: false
+  facts: {<<: *offer, promo.states_white_paper_published_with_contacts: null}
+  expect: {verdict: escalate, findings: {eu.mica.art7.1d.white_paper_not_stated_published: escalate}}
+
+- name: Art 7(1)(e) prescribed statement missing
+  require_approved: false
+  facts: {<<: *offer, promo.art7_1e_statement_present: false}
+  expect: {verdict: violation, findings: {eu.mica.art7.1e.statement_missing: violation}}
+
+- name: Art 7(1)(e) unknown escalates
+  require_approved: false
+  facts: {<<: *offer, promo.art7_1e_statement_present: null}
+  expect: {verdict: escalate, findings: {eu.mica.art7.1e.statement_missing: escalate}}
+
+- name: Art 7(2) marketing before publication of a drawn-up, notified white paper
+  require_approved: false
+  facts: &before_publication {<<: *offer, white_paper.published: false}
+  expect:
+    verdict: violation
+    findings:
+      eu.mica.art4.1bcd.white_paper_missing: violation
+      eu.mica.art7.1d.white_paper_not_stated_published: escalate
+      eu.mica.art7.2.disseminated_before_white_paper: violation
+
+- name: Art 7(2) market sounding is not affected
+  require_approved: false
+  facts: {<<: *before_publication, promo.is_market_sounding: true}
+  expect:
+    verdict: violation
+    findings:
+      eu.mica.art4.1bcd.white_paper_missing: violation
+      eu.mica.art7.1d.white_paper_not_stated_published: escalate
+
+- name: Art 7(2) publication status unknown escalates
+  require_approved: false
+  facts: {<<: *offer, white_paper.published: null}
+  expect:
+    verdict: escalate
+    findings:
+      eu.mica.art4.1bcd.white_paper_missing: escalate
+      eu.mica.art7.1d.white_paper_not_stated_published: escalate
+      eu.mica.art7.2.disseminated_before_white_paper: escalate
+
+# ------------------------------------------------------------------------------- Art 8
+- name: Art 8(2) competent authority requested notification, not made
+  require_approved: false
+  facts: &nca_request
+    <<: *offer
+    nca.requested_marketing_notification: true
+    promo.notified_to_nca: false
+  expect: {verdict: violation, findings: {eu.mica.art8.2.not_notified_on_request: violation}}
+
+- name: Art 8(2) competent authority requested notification, made
+  require_approved: false
+  facts: {<<: *nca_request, promo.notified_to_nca: true}
+  expect: {verdict: compliant, findings: {}}
+
+- name: Art 8(2) notification unknown escalates
+  require_approved: false
+  facts: {<<: *nca_request, promo.notified_to_nca: null}
+  expect: {verdict: escalate, findings: {eu.mica.art8.2.not_notified_on_request: escalate}}
+
+- name: Art 8(4) notification without the explanation
+  require_approved: false
+  facts: {<<: *offer, white_paper.notification_includes_art8_4_explanation: false}
+  expect: {verdict: violation, findings: {eu.mica.art8.4.notification_lacks_explanation: violation}}
+
+- name: Art 8(4) unknown escalates
+  require_approved: false
+  facts: {<<: *offer, white_paper.notification_includes_art8_4_explanation: null}
+  expect: {verdict: escalate, findings: {eu.mica.art8.4.notification_lacks_explanation: escalate}}
+
+- name: Art 8(5) notified 19 working days before publication
+  require_approved: false
+  facts: {<<: *offer, white_paper.notification_working_days_before_publication: 19}
+  expect: {verdict: violation, findings: {eu.mica.art8.5.notified_too_late: violation}}
+
+- name: Art 8(5) notified exactly 20 working days before publication
+  require_approved: false
+  facts: {<<: *offer, white_paper.notification_working_days_before_publication: 20}
+  expect: {verdict: compliant, findings: {}}
+
+- name: Art 8(5) unknown escalates
+  require_approved: false
+  facts: {<<: *offer, white_paper.notification_working_days_before_publication: null}
+  expect: {verdict: escalate, findings: {eu.mica.art8.5.notified_too_late: escalate}}
+
+# ------------------------------------------------------------------------------- Art 9
+- name: Art 9(1) white paper not on a public website before the start date
+  require_approved: false
+  facts: {<<: *offer, white_paper.on_public_website_before_start: false}
+  expect: {verdict: violation, findings: {eu.mica.art9.1.white_paper_not_on_website: violation}}
+
+- name: Art 9(1) white paper website unknown escalates
+  require_approved: false
+  facts: {<<: *offer, white_paper.on_public_website_before_start: null}
+  expect: {verdict: escalate, findings: {eu.mica.art9.1.white_paper_not_on_website: escalate}}
+
+- name: Art 9(1) marketing communication not on the website
+  require_approved: false
+  facts: {<<: *offer, promo.published_on_website: false}
+  expect: {verdict: violation, findings: {eu.mica.art9.1.marketing_not_on_website: violation}}
+
+- name: Art 9(1) marketing website unknown escalates
+  require_approved: false
+  facts: {<<: *offer, promo.published_on_website: null}
+  expect: {verdict: escalate, findings: {eu.mica.art9.1.marketing_not_on_website: escalate}}
+
+- name: Art 9(2) published white paper differs from notified
+  require_approved: false
+  facts: {<<: *offer, white_paper.published_identical_to_notified: false}
+  expect: {verdict: violation, findings: {eu.mica.art9.2.published_differs_from_notified: violation}}
+
+- name: Art 9(2) unknown escalates
+  require_approved: false
+  facts: {<<: *offer, white_paper.published_identical_to_notified: null}
+  expect: {verdict: escalate, findings: {eu.mica.art9.2.published_differs_from_notified: escalate}}
+
+# ------------------------------------------------------------------------------- Art 13
+- name: Art 13(1) timely withdrawal refused
+  require_approved: false
+  facts: {<<: *offer, withdrawal.refused: true}
+  expect: {verdict: violation, findings: {eu.mica.art13.1.withdrawal_not_honoured: violation}}
+
+- name: Art 13(1) withdrawal charged for
+  require_approved: false
+  facts: {<<: *offer, withdrawal.fees_or_costs_charged: true}
+  expect: {verdict: violation, findings: {eu.mica.art13.1.withdrawal_not_honoured: violation}}
+
+- name: Art 13(1) refusal unknown escalates
+  require_approved: false
+  facts: {<<: *offer, withdrawal.refused: null}
+  expect: {verdict: escalate, findings: {eu.mica.art13.1.withdrawal_not_honoured: escalate}}
+
+- name: Art 13(1) notice on day 14 is in time
+  require_approved: false
+  facts: {<<: *offer, withdrawal.days_after_agreement: 14, withdrawal.refused: true}
+  expect: {verdict: violation, findings: {eu.mica.art13.1.withdrawal_not_honoured: violation}}
+
+- name: Art 13(1) notice on day 15 is out of time
+  require_approved: false
+  facts: {<<: *offer, withdrawal.days_after_agreement: 15, withdrawal.refused: true}
+  expect: {verdict: compliant, findings: {}}
+
+- name: Art 13(1) professional purchaser has no right of withdrawal
+  require_approved: false
+  facts: {<<: *offer, purchase.by_retail_holder: false, withdrawal.refused: true}
+  expect: {verdict: compliant, findings: {}}
+
+- name: Art 13(4) crypto-asset admitted to trading before purchase
+  require_approved: false
+  facts:
+    <<: *offer
+    purchase.asset_admitted_to_trading_before_purchase: true
+    withdrawal.refused: true
+    withdrawal.days_to_reimburse: 30
+  expect: {verdict: compliant, findings: {}}
+
+- name: Art 13(5) withdrawal after the end of the subscription period
+  require_approved: false
+  facts: {<<: *offer, withdrawal.after_subscription_period_end: true, withdrawal.refused: true}
+  expect: {verdict: compliant, findings: {}}
+
+- name: Art 13(2) reimbursed after 15 days
+  require_approved: false
+  facts: {<<: *offer, withdrawal.days_to_reimburse: 15}
+  expect: {verdict: violation, findings: {eu.mica.art13.2.reimbursement_late: violation}}
+
+- name: Art 13(2) reimbursed on day 14
+  require_approved: false
+  facts: {<<: *offer, withdrawal.days_to_reimburse: 14}
+  expect: {verdict: compliant, findings: {}}
+
+- name: Art 13(2) reimbursement timing unknown escalates
+  require_approved: false
+  facts: {<<: *offer, withdrawal.days_to_reimburse: null}
+  expect: {verdict: escalate, findings: {eu.mica.art13.2.reimbursement_late: escalate}}
+
+- name: Art 13(2) reimbursed by another means without agreement
+  require_approved: false
+  facts: &other_means {<<: *offer, withdrawal.reimbursed_same_means: false}
+  expect: {verdict: violation, findings: {eu.mica.art13.2.reimbursement_other_means: violation}}
+
+- name: Art 13(2) other means expressly agreed at no cost to the holder
+  require_approved: false
+  facts:
+    <<: *other_means
+    withdrawal.holder_agreed_other_means: true
+    withdrawal.holder_incurred_reimbursement_fees: false
+  expect: {verdict: compliant, findings: {}}
+
+- name: Art 13(2) other means agreed but the holder bore fees
+  require_approved: false
+  facts:
+    <<: *other_means
+    withdrawal.holder_agreed_other_means: true
+    withdrawal.holder_incurred_reimbursement_fees: true
+  expect: {verdict: violation, findings: {eu.mica.art13.2.reimbursement_other_means: violation}}
+
+- name: Art 13(2) other means agreed, fees unknown escalates
+  require_approved: false
+  facts: {<<: *other_means, withdrawal.holder_agreed_other_means: true}
+  expect: {verdict: escalate, findings: {eu.mica.art13.2.reimbursement_other_means: escalate}}
+
+# ------------------------------------------------------------------------------- Art 14
+- name: Art 14(1)(b) communications with holders misleading
+  require_approved: false
+  facts: {<<: *offer, offeror.communications_fair_clear_not_misleading: false}
+  expect: {verdict: violation, findings: {eu.mica.art14.1b.communications_not_fair_clear: violation}}
+
+- name: Art 14(1)(b) unknown escalates
+  require_approved: false
+  facts: {<<: *offer, offeror.communications_fair_clear_not_misleading: null}
+  expect: {verdict: escalate, findings: {eu.mica.art14.1b.communications_not_fair_clear: escalate}}
+
+- name: Art 14(1)(c) conflicts of interest not managed (admission)
+  require_approved: false
+  facts: {<<: *admission, offeror.conflicts_managed_and_disclosed: false}
+  expect: {verdict: violation, findings: {eu.mica.art14.1c.conflicts_not_managed: violation}}
+
+- name: Art 14(1)(c) unknown escalates
+  require_approved: false
+  facts: {<<: *offer, offeror.conflicts_managed_and_disclosed: null}
+  expect: {verdict: escalate, findings: {eu.mica.art14.1c.conflicts_not_managed: escalate}}
+
+- name: Art 14(2) undisclosed preferential treatment
+  require_approved: false
+  facts: &preferential
+    <<: *offer
+    offeror.preferential_treatment_given: true
+    offeror.preferential_treatment_disclosed_in_white_paper: false
+    offeror.preferential_treatment_disclosed_in_marketing: true
+  expect: {verdict: violation, findings: {eu.mica.art14.2.undisclosed_preferential_treatment: violation}}
+
+- name: Art 14(2) preferential treatment disclosed in white paper and marketing
+  require_approved: false
+  facts: {<<: *preferential, offeror.preferential_treatment_disclosed_in_white_paper: true}
+  expect: {verdict: compliant, findings: {}}
+
+- name: Art 14(2) disclosure unknown escalates
+  require_approved: false
+  facts: {<<: *preferential, offeror.preferential_treatment_disclosed_in_white_paper: null}
+  expect: {verdict: escalate, findings: {eu.mica.art14.2.undisclosed_preferential_treatment: escalate}}
+
+- name: Art 14(3) funds returned 26 days after cancellation
+  require_approved: false
+  facts: &cancelled {<<: *offer, offer.cancelled: true, offer.days_from_cancellation_to_full_return: 26}
+  expect: {verdict: violation, findings: {eu.mica.art14.3.funds_not_returned: violation}}
+
+- name: Art 14(3) funds returned on day 25
+  require_approved: false
+  facts: {<<: *cancelled, offer.days_from_cancellation_to_full_return: 25}
+  expect: {verdict: compliant, findings: {}}
+
+- name: Art 14(3) unknown escalates
+  require_approved: false
+  facts: {<<: *cancelled, offer.days_from_cancellation_to_full_return: null}
+  expect: {verdict: escalate, findings: {eu.mica.art14.3.funds_not_returned: escalate}}
+
+# ------------------------------------------------------------------------------- ART / EMT
+- name: Art 29(2) ART marketing without the redemption statement
+  require_approved: false
+  facts: &art_promo {<<: *offer, product.kind: asset_referenced_token, promo.redemption_statement_present: false}
+  expect: {verdict: violation, findings: {eu.mica.art29.2.art_no_redemption_statement: violation}}
+
+- name: Art 29(2) ART marketing with the redemption statement
+  require_approved: false
+  facts: {<<: *art_promo, promo.redemption_statement_present: true}
+  expect: {verdict: compliant, findings: {}}
+
+- name: Art 29(2) unknown escalates
+  require_approved: false
+  facts: {<<: *art_promo, promo.redemption_statement_present: null}
+  expect: {verdict: escalate, findings: {eu.mica.art29.2.art_no_redemption_statement: escalate}}
+
+- name: Art 53(2) EMT marketing without the redemption-at-par statement
+  require_approved: false
+  facts: &emt_promo {<<: *offer, product.kind: e_money_token, promo.redemption_statement_present: false}
+  expect: {verdict: violation, findings: {eu.mica.art53.2.emt_no_redemption_statement: violation}}
+
+- name: Art 53(2) EMT marketing with the statement
+  require_approved: false
+  facts: {<<: *emt_promo, promo.redemption_statement_present: true}
+  expect: {verdict: compliant, findings: {}}
+
+- name: Art 53(2) unknown escalates
+  require_approved: false
+  facts: {<<: *emt_promo, promo.redemption_statement_present: null}
+  expect: {verdict: escalate, findings: {eu.mica.art53.2.emt_no_redemption_statement: escalate}}
+
+# ------------------------------------------------------------------------------- default approval
+- name: default require_approved - compliant facts still escalate (rules are draft)
+  facts: *offer
+  expect: {verdict: escalate, findings: {}}
+
+- name: default require_approved - a draft violation escalates rather than violates
+  facts: {<<: *offer, promo.identifiable_as_marketing: false}
+  expect: {verdict: escalate, findings: {eu.mica.art7.1a.not_identifiable: violation}}

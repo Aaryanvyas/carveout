@@ -1,0 +1,216 @@
+# 240.15c3-5: one rule per required control. Shared exception entries (YAML anchors):
+#  - (b) third sentence: a broker-dealer that only routes orders on behalf of an exchange or ATS
+#    to protected quotations (Rule 611 / options NMS plan) "shall not be required to comply with
+#    this rule with regard to such routing services, except with regard to paragraph (c)(1)(ii)";
+#    encoded for every rule except c1ii, where the carve-back keeps the rule in force.
+#  - (f) Commission exemptive orders.
+
+- id: us.mktaccess.b.no_risk_management_system
+  title: "No documented and maintained system of market access risk management controls and supervisory procedures"
+  cites:
+    - "ecfr:17-CFR-240.15c3-5(b)"
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies: {any: [bd.has_market_access, bd.provides_access_to_others]}
+  violated: {not: controls.system_established}
+  exceptions:
+    - &ex_routing
+      id: b-routing-services
+      handles: ["ecfr:17-CFR-240.15c3-5(b)#me0957aa10e", "ecfr:17-CFR-240.15c3-5(b)#m4ab097714f"]
+      status: encoded
+      reason: >
+        (b): exempt routing services on behalf of an exchange or ATS need not comply with the
+        rule, except (c)(1)(ii) (the carve-back, marker m4ab097714f, is honoured by not attaching
+        this exception to us.mktaccess.c1ii.erroneous_orders).
+      when: bd.only_exempt_routing
+    - &ex_f
+      id: f-commission-exemptive-order
+      cites: ["ecfr:17-CFR-240.15c3-5(f)"]
+      handles: ["ecfr:17-CFR-240.15c3-5(f)#m3e2a86149b", "ecfr:17-CFR-240.15c3-5(f)#m61c29b10fc"]
+      status: encoded
+      reason: "(f): the Commission may by order exempt a broker or dealer, unconditionally or on terms."
+      when: bd.sec_exemptive_order
+
+- id: us.mktaccess.b.records_not_preserved
+  title: "Supervisory procedures and written description of controls not preserved as books and records"
+  cites:
+    - "ecfr:17-CFR-240.15c3-5(b)"
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies: {any: [bd.has_market_access, bd.provides_access_to_others]}
+  violated: {not: controls.records_preserved}
+  exceptions:
+    - *ex_routing
+    - *ex_f
+
+- id: us.mktaccess.c1i.credit_capital_thresholds
+  title: "No controls rejecting orders that exceed pre-set credit or capital thresholds"
+  cites:
+    - "ecfr:17-CFR-240.15c3-5(b)"
+    - "ecfr:17-CFR-240.15c3-5(c)"
+    - "ecfr:17-CFR-240.15c3-5(c)(1)"
+    - "ecfr:17-CFR-240.15c3-5(c)(1)(i)"
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies: {any: [bd.has_market_access, bd.provides_access_to_others]}
+  violated: {not: controls.credit_capital_thresholds}
+  exceptions:
+    - *ex_routing
+    - *ex_f
+
+- id: us.mktaccess.c1ii.erroneous_orders
+  title: "No controls rejecting erroneous orders that exceed price or size parameters or are duplicative"
+  cites:
+    - "ecfr:17-CFR-240.15c3-5(b)"
+    - "ecfr:17-CFR-240.15c3-5(c)"
+    - "ecfr:17-CFR-240.15c3-5(c)(1)"
+    - "ecfr:17-CFR-240.15c3-5(c)(1)(ii)"
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies: {any: [bd.has_market_access, bd.provides_access_to_others]}
+  violated: {not: controls.erroneous_order_parameters}
+  exceptions:
+    - id: routing-relief-carved-back
+      handles: ["ecfr:17-CFR-240.15c3-5(b)#me0957aa10e", "ecfr:17-CFR-240.15c3-5(b)#m4ab097714f"]
+      status: excluded
+      reason: >
+        The (b) routing-services relief does not reach (c)(1)(ii): "except with regard to
+        paragraph (c)(1)(ii) of this section". Deliberately not applied, so the rule stays in
+        force for exempt routing.
+    - *ex_f
+
+- id: us.mktaccess.c2i.pre_order_regulatory_checks
+  title: "No controls preventing orders unless pre-order-entry regulatory requirements are met"
+  cites:
+    - "ecfr:17-CFR-240.15c3-5(b)"
+    - "ecfr:17-CFR-240.15c3-5(c)"
+    - "ecfr:17-CFR-240.15c3-5(c)(2)"
+    - "ecfr:17-CFR-240.15c3-5(c)(2)(i)"
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies: {any: [bd.has_market_access, bd.provides_access_to_others]}
+  violated: {not: controls.pre_order_regulatory_checks}
+  exceptions:
+    - *ex_routing
+    - *ex_f
+    - id: fp-unless-is-the-control
+      handles: ["ecfr:17-CFR-240.15c3-5(c)(2)(i)#mf919a6041d"]
+      status: excluded
+      reason: >
+        detector false positive: "unless there has been compliance with all regulatory
+        requirements ... on a pre-order entry basis" states what the required control must
+        check, not a carve-out from the obligation.
+
+- id: us.mktaccess.c2ii.restricted_securities
+  title: "No controls preventing orders in securities the person is restricted from trading"
+  cites:
+    - "ecfr:17-CFR-240.15c3-5(b)"
+    - "ecfr:17-CFR-240.15c3-5(c)"
+    - "ecfr:17-CFR-240.15c3-5(c)(2)"
+    - "ecfr:17-CFR-240.15c3-5(c)(2)(ii)"
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies: {any: [bd.has_market_access, bd.provides_access_to_others]}
+  violated: {not: controls.restricted_securities_block}
+  exceptions:
+    - *ex_routing
+    - *ex_f
+
+- id: us.mktaccess.c2iii.unauthorized_access
+  title: "Market access not restricted to pre-approved and authorized persons and accounts"
+  cites:
+    - "ecfr:17-CFR-240.15c3-5(b)"
+    - "ecfr:17-CFR-240.15c3-5(c)"
+    - "ecfr:17-CFR-240.15c3-5(c)(2)"
+    - "ecfr:17-CFR-240.15c3-5(c)(2)(iii)"
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies: {any: [bd.has_market_access, bd.provides_access_to_others]}
+  violated: {not: controls.access_restricted_to_authorized}
+  exceptions:
+    - *ex_routing
+    - *ex_f
+
+- id: us.mktaccess.c2iv.post_trade_surveillance
+  title: "Surveillance personnel do not receive immediate post-trade execution reports"
+  cites:
+    - "ecfr:17-CFR-240.15c3-5(b)"
+    - "ecfr:17-CFR-240.15c3-5(c)"
+    - "ecfr:17-CFR-240.15c3-5(c)(2)"
+    - "ecfr:17-CFR-240.15c3-5(c)(2)(iv)"
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies: {any: [bd.has_market_access, bd.provides_access_to_others]}
+  violated: {not: controls.surveillance_post_trade_reports}
+  exceptions:
+    - *ex_routing
+    - *ex_f
+
+- id: us.mktaccess.d.not_direct_and_exclusive
+  title: "Financial and regulatory controls not under the broker-dealer's direct and exclusive control"
+  cites:
+    - "ecfr:17-CFR-240.15c3-5(b)"
+    - "ecfr:17-CFR-240.15c3-5(d)"
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies: {any: [bd.has_market_access, bd.provides_access_to_others]}
+  violated: {not: controls.direct_exclusive_control}
+  exceptions:
+    - *ex_routing
+    - *ex_f
+    - id: d1-allocation-to-bd-customer
+      cites: ["ecfr:17-CFR-240.15c3-5(d)(1)", "ecfr:17-CFR-240.15c3-5(d)(2)"]
+      handles:
+        - "ecfr:17-CFR-240.15c3-5(d)(1)#m7064bc4b44"
+        - "ecfr:17-CFR-240.15c3-5(d)(1)#m47eb0a1e6a"
+        - "ecfr:17-CFR-240.15c3-5(d)(1)#m2d9bd639b5"
+      status: encoded
+      reason: >
+        (d)(1): "Notwithstanding" (d), specific (c)(2) controls may be allocated by written
+        contract after thorough due diligence to a registered broker-dealer customer, "provided
+        that" the firm has a reasonable basis that the customer has better access. (d)(2): the
+        allocation does not relieve the firm of any other obligation, so the (c)(2) rules keep
+        no allocation exception. Marker m2d9bd639b5 ("subject to paragraph (b)") only names the
+        firm the proviso binds.
+      when: {all: [controls.allocation_meets_d1, controls.allocation_reasonable_basis]}
+
+- id: us.mktaccess.e.no_review_system
+  title: "No system for regularly reviewing the effectiveness of the controls"
+  cites:
+    - "ecfr:17-CFR-240.15c3-5(b)"
+    - "ecfr:17-CFR-240.15c3-5(e)"
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies: {any: [bd.has_market_access, bd.provides_access_to_others]}
+  violated: {not: controls.review_system}
+  exceptions:
+    - *ex_routing
+    - *ex_f
+
+- id: us.mktaccess.e1.no_annual_review
+  title: "Market access business not reviewed, under written procedures and documented, at least annually"
+  cites:
+    - "ecfr:17-CFR-240.15c3-5(b)"
+    - "ecfr:17-CFR-240.15c3-5(e)"
+    - "ecfr:17-CFR-240.15c3-5(e)(1)"
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies: {any: [bd.has_market_access, bd.provides_access_to_others]}
+  violated: {not: controls.annual_review_documented}
+  exceptions:
+    - *ex_routing
+    - *ex_f
+
+- id: us.mktaccess.e2.no_ceo_certification
+  title: "No annual CEO certification of the controls and the review"
+  cites:
+    - "ecfr:17-CFR-240.15c3-5(b)"
+    - "ecfr:17-CFR-240.15c3-5(e)"
+    - "ecfr:17-CFR-240.15c3-5(e)(2)"
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies: {any: [bd.has_market_access, bd.provides_access_to_others]}
+  violated: {not: controls.ceo_annual_certification}
+  exceptions:
+    - *ex_routing
+    - *ex_f

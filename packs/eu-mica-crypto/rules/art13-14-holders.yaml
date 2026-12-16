@@ -1,0 +1,187 @@
+# MiCA Art 13 (right of withdrawal) and Art 14 (obligations of offerors and persons seeking
+# admission to trading). The Art 4(3) cases take the offer out of Title II; Art 143 as elsewhere.
+#
+# Art 13(1) gives retail holders 14 calendar days from the date of the purchase agreement. The
+# day of the agreement is not counted (Regulation (EEC, Euratom) No 1182/71, Art 3(1)), so a
+# notice on day 14 is in time: withdrawal.days_after_agreement <= 14.
+
+- id: eu.mica.art13.1.withdrawal_not_honoured
+  title: Retail holder's timely withdrawal refused, charged for, or made conditional on reasons
+  cites: ["eurlex:32023R1114:art13(1)"]
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies: &withdrawal_applies
+    all:
+      - offer.public_offer_in_union
+      - purchase.by_retail_holder
+      - purchase.from_offeror_or_placing_casp
+      - withdrawal.requested
+      - le: [withdrawal.days_after_agreement, 14]
+  violated:
+    any: [withdrawal.refused, withdrawal.fees_or_costs_charged, withdrawal.reasons_demanded]
+  exceptions:
+    - id: art-or-emt
+      handles: ["eurlex:32023R1114:art13(1)#mea1b3bbdbe", "eurlex:32023R1114:art13(1)#m034d98fd7f"]
+      status: encoded
+      when: {in: [product.kind, [asset_referenced_token, e_money_token]]}
+    - &ex13_4
+      id: art13-4-admitted-before-purchase
+      cites: ["eurlex:32023R1114:art13(4)"]
+      handles: ["eurlex:32023R1114:art13(4)#m66185c5b4b", "eurlex:32023R1114:art13(4)#ma413904726"]
+      status: encoded
+      when: purchase.asset_admitted_to_trading_before_purchase
+    - &ex13_5
+      id: art13-5-after-subscription-period
+      cites: ["eurlex:32023R1114:art13(5)"]
+      handles: ["eurlex:32023R1114:art13(5)#m4bc2b8778f"]
+      status: encoded
+      when: withdrawal.after_subscription_period_end
+    - use: art4-3a-offered-for-free
+    - use: art4-3b-validation-reward
+    - use: art4-3c-utility-token-existing-service
+    - use: art4-3d-limited-network
+    - use: art4-3-notification-wording
+    - use: art143-1-offer-ended-before-application
+    - use: art143-2-admitted-before-application
+
+- id: eu.mica.art13.2.reimbursement_late
+  title: Withdrawal payments not reimbursed within 14 days of being informed
+  cites: ["eurlex:32023R1114:art13(2)"]
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies:
+    all:
+      - *withdrawal_applies
+      - {eq: [product.kind, crypto_asset_other]}
+  violated: {gt: [withdrawal.days_to_reimburse, 14]}
+  exceptions:
+    - id: means-of-payment-carve-out
+      handles: ["eurlex:32023R1114:art13(2)#m152ba359fa", "eurlex:32023R1114:art13(2)#m16cc4eb310"]
+      status: excluded
+      reason: >
+        Not a carve-out from this rule: "unless the retail holder expressly agrees otherwise and
+        provided that ..." qualifies only the same-means-of-payment sentence, encoded on
+        eu.mica.art13.2.reimbursement_other_means. The 14-day deadline has no carve-out.
+    - *ex13_4
+    - *ex13_5
+    - use: art4-3a-offered-for-free
+    - use: art4-3b-validation-reward
+    - use: art4-3c-utility-token-existing-service
+    - use: art4-3d-limited-network
+    - use: art4-3-notification-wording
+    - use: art143-1-offer-ended-before-application
+    - use: art143-2-admitted-before-application
+
+- id: eu.mica.art13.2.reimbursement_other_means
+  title: Withdrawal reimbursed by a different means of payment without the holder's express agreement at no cost
+  cites: ["eurlex:32023R1114:art13(2)"]
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies:
+    all:
+      - *withdrawal_applies
+      - {eq: [product.kind, crypto_asset_other]}
+  violated: {not: withdrawal.reimbursed_same_means}
+  exceptions:
+    - id: holder-agreed-other-means-at-no-cost
+      handles: ["eurlex:32023R1114:art13(2)#m152ba359fa", "eurlex:32023R1114:art13(2)#m16cc4eb310"]
+      status: encoded
+      when:
+        all:
+          - withdrawal.holder_agreed_other_means
+          - not: withdrawal.holder_incurred_reimbursement_fees
+    - *ex13_4
+    - *ex13_5
+    - use: art4-3a-offered-for-free
+    - use: art4-3b-validation-reward
+    - use: art4-3c-utility-token-existing-service
+    - use: art4-3d-limited-network
+    - use: art4-3-notification-wording
+    - use: art143-1-offer-ended-before-application
+    - use: art143-2-admitted-before-application
+
+- id: eu.mica.art14.1b.communications_not_fair_clear
+  title: Offeror or applicant does not communicate with holders fairly, clearly and not misleadingly
+  cites: ["eurlex:32023R1114:art14(1)", "eurlex:32023R1114:art14(1)(b)"]
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies: &offeror_applies {any: [offer.public_offer_in_union, admission.sought_in_union]}
+  violated: {not: offeror.communications_fair_clear_not_misleading}
+  exceptions:
+    - &ex_art14_1_other_than
+      id: art-or-emt
+      handles: ["eurlex:32023R1114:art14(1)#mccabe5925e"]
+      status: encoded
+      when: {in: [product.kind, [asset_referenced_token, e_money_token]]}
+    - use: art4-3a-offered-for-free
+    - use: art4-3b-validation-reward
+    - use: art4-3c-utility-token-existing-service
+    - use: art4-3d-limited-network
+    - use: art4-3-notification-wording
+    - use: art143-1-offer-ended-before-application
+    - use: art143-2-admitted-before-application
+
+- id: eu.mica.art14.1c.conflicts_not_managed
+  title: Offeror or applicant does not identify, prevent, manage and disclose conflicts of interest
+  cites: ["eurlex:32023R1114:art14(1)", "eurlex:32023R1114:art14(1)(c)"]
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies: *offeror_applies
+  violated: {not: offeror.conflicts_managed_and_disclosed}
+  exceptions:
+    - *ex_art14_1_other_than
+    - use: art4-3a-offered-for-free
+    - use: art4-3b-validation-reward
+    - use: art4-3c-utility-token-existing-service
+    - use: art4-3d-limited-network
+    - use: art4-3-notification-wording
+    - use: art143-1-offer-ended-before-application
+    - use: art143-2-admitted-before-application
+
+- id: eu.mica.art14.2.undisclosed_preferential_treatment
+  title: Holders treated unequally without disclosure in the white paper and marketing communications
+  cites: ["eurlex:32023R1114:art14(2)"]
+  status: draft
+  review: {by: null, at: null, notes: null}
+  notes: The best-interests limb of Art 14(2) is not encoded (no observable test yet).
+  applies: *offeror_applies
+  violated: offeror.preferential_treatment_given
+  exceptions:
+    - id: art-or-emt
+      handles: ["eurlex:32023R1114:art14(2)#m9b2990b049"]
+      status: encoded
+      when: {in: [product.kind, [asset_referenced_token, e_money_token]]}
+    - id: preferential-treatment-disclosed
+      handles: ["eurlex:32023R1114:art14(2)#mfc7ddd583c"]
+      status: encoded
+      when:
+        all:
+          - offeror.preferential_treatment_disclosed_in_white_paper
+          - offeror.preferential_treatment_disclosed_in_marketing
+    - use: art4-3a-offered-for-free
+    - use: art4-3b-validation-reward
+    - use: art4-3c-utility-token-existing-service
+    - use: art4-3d-limited-network
+    - use: art4-3-notification-wording
+    - use: art143-1-offer-ended-before-application
+    - use: art143-2-admitted-before-application
+
+- id: eu.mica.art14.3.funds_not_returned
+  title: Funds not returned within 25 calendar days of cancelling an offer
+  cites: ["eurlex:32023R1114:art14(3)"]
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies: {all: [offer.public_offer_in_union, offer.cancelled]}
+  violated: {gt: [offer.days_from_cancellation_to_full_return, 25]}
+  exceptions:
+    - id: art-or-emt
+      handles: ["eurlex:32023R1114:art14(3)#m9f8f744a80"]
+      status: encoded
+      when: {in: [product.kind, [asset_referenced_token, e_money_token]]}
+    - use: art4-3a-offered-for-free
+    - use: art4-3b-validation-reward
+    - use: art4-3c-utility-token-existing-service
+    - use: art4-3d-limited-network
+    - use: art4-3-notification-wording
+    - use: art143-1-offer-ended-before-application
+    - use: art143-2-admitted-before-application

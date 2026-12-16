@@ -1,0 +1,31 @@
+# Art 143 transitional carve-outs, shared by every Title II rule they reach (`- use: <id>`).
+
+- id: art143-1-offer-ended-before-application
+  cites: ["eurlex:32023R1114:art143(1)"]
+  handles: ["eurlex:32023R1114:art143(1)#m3d621db244", "eurlex:32023R1114:art143(1)#m4dd4d34163",
+            "eurlex:32023R1114:art143(1)#md07be86067"]
+  status: encoded
+  when: transition.offer_ended_before_2024_12_30
+
+- id: art143-2-admitted-before-application
+  cites: ["eurlex:32023R1114:art143(2)", "eurlex:32023R1114:art143(2)(a)",
+          "eurlex:32023R1114:art143(2)(b)"]
+  # 143(2)(a) "after 30 December 2024" re-applies Arts 7 and 9 to marketing communications only;
+  # the marketing rules use art143-2a below instead of this entry, so it narrows none of the rules
+  # that use this one.
+  handles: ["eurlex:32023R1114:art143(2)#mace9f1d1a0",
+            "eurlex:32023R1114:art143(2)#mbd99d98fc9", "eurlex:32023R1114:art143(2)#m8e1eca9c99",
+            "eurlex:32023R1114:art143(2)(a)#mb365d9aa59"]
+  status: encoded
+  when: transition.admitted_before_2024_12_30
+
+- id: art143-2a-marketing-published-before-application
+  cites: ["eurlex:32023R1114:art143(2)", "eurlex:32023R1114:art143(2)(a)"]
+  handles: ["eurlex:32023R1114:art143(2)#mace9f1d1a0",
+            "eurlex:32023R1114:art143(2)#mbd99d98fc9", "eurlex:32023R1114:art143(2)#m8e1eca9c99",
+            "eurlex:32023R1114:art143(2)(a)#mb365d9aa59"]
+  status: encoded
+  when:
+    all:
+      - transition.admitted_before_2024_12_30
+      - not: transition.promo_published_after_2024_12_30

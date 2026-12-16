@@ -1,0 +1,30 @@
+- id: uk.cobs.22.6.2R.cooling_off
+  title: First-time retail RMMI investment progressed inside the 24-hour cooling-off period
+  cites: ["fca:COBS 22.6.2R"]
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies:
+    all:
+      - {eq: [product.kind, qualifying_cryptoasset]}
+      - in: [client.category, [retail_uncategorised, retail_restricted_investor, retail_certified_hnw,
+                               retail_certified_sophisticated, retail_self_certified_sophisticated]]
+      - client.first_investment
+  violated: {lt: [client.hours_since_personalised_warning, 24]}
+  exceptions: []
+
+- id: uk.cobs.22.6.5R.categorisation_expired
+  title: Direct-offer promotion to a client whose HNW/sophisticated categorisation has expired
+  cites: ["fca:COBS 22.6.5R"]
+  status: draft
+  review: {by: null, at: null, notes: null}
+  notes: >
+    The cited text covers Certified HNW, Certified Sophisticated and Self-Certified Sophisticated
+    only (the old pack also applied it to Restricted Investors and all retail).
+  applies:
+    all:
+      - {eq: [product.kind, qualifying_cryptoasset]}
+      - promo.direct_offer
+      - in: [client.category, [retail_certified_hnw, retail_certified_sophisticated,
+                               retail_self_certified_sophisticated]]
+  violated: client.categorisation_expired
+  exceptions: []

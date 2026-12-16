@@ -1,0 +1,172 @@
+# MiCA Title VI. "Inside information" is the Art 87(1) definition, decomposed:
+#   (a) precise, not public, relating to issuers/offerors/applicants or crypto-assets, and likely
+#       to have a significant price effect (reasonable-holder test, Art 87(4)); or
+#   (b) for persons executing client orders, precise information conveyed by a client about its
+#       pending orders, relating likewise, with a likely significant price effect.
+# It is spelled out in each rule's `applies` (anchor &inside).
+
+# ------------------------------------------------------------------------------- Art 88
+- id: eu.mica.art88.1.inside_information_not_disclosed
+  title: Issuer, offeror or applicant did not disclose inside information as soon as possible
+  cites: ["eurlex:32023R1114:art88(1)"]
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies:
+    all:
+      - actor.is_issuer_offeror_or_applicant
+      - info.directly_concerns_actor
+      - &inside
+        any:
+          - all: [info.precise, info.not_public, info.relates_to_issuer_or_crypto_asset,
+                  info.likely_significant_price_effect]
+          - all: [info.client_pending_order, info.precise, info.relates_to_issuer_or_crypto_asset,
+                  info.likely_significant_price_effect]
+  violated: {not: info.disclosed_to_public_asap}
+  exceptions:
+    - id: art88-2-permitted-delay
+      cites: ["eurlex:32023R1114:art88(2)", "eurlex:32023R1114:art88(2)(a)",
+              "eurlex:32023R1114:art88(2)(b)", "eurlex:32023R1114:art88(2)(c)"]
+      handles: ["eurlex:32023R1114:art88(2)#m561e7316ff"]
+      status: encoded
+      when:
+        all:
+          - delay.prejudice_to_legitimate_interests
+          - delay.not_likely_to_mislead
+          - delay.confidentiality_ensured
+
+- id: eu.mica.art88.1.disclosure_combined_with_marketing
+  title: Disclosure of inside information combined with marketing
+  cites: ["eurlex:32023R1114:art88(1)"]
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies: {all: [actor.is_issuer_offeror_or_applicant, disclosure.of_inside_information]}
+  violated: disclosure.combined_with_marketing
+  exceptions: []
+
+- id: eu.mica.art88.1.not_kept_on_website
+  title: Disclosed inside information not kept on the website for five years
+  cites: ["eurlex:32023R1114:art88(1)"]
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies: {all: [actor.is_issuer_offeror_or_applicant, disclosure.of_inside_information]}
+  violated: disclosure.removed_from_website_within_5_years
+  exceptions: []
+
+- id: eu.mica.art88.3.delay_not_explained
+  title: Delayed disclosure not notified to the competent authority with a written explanation
+  cites: ["eurlex:32023R1114:art88(3)"]
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies: {all: [actor.is_issuer_offeror_or_applicant, delay.disclosure_was_delayed]}
+  violated: {not: delay.nca_informed_with_explanation}
+  exceptions:
+    - id: member-state-record-on-request
+      # "Member States may provide that a record ... only upon the request"
+      handles: ["eurlex:32023R1114:art88(3)#m600139908d"]
+      status: encoded
+      when:
+        all:
+          - member_state.explanation_only_on_request
+          - not: nca.requested_delay_explanation
+
+# ------------------------------------------------------------------------------- Art 89
+- id: eu.mica.art89.2.insider_dealing
+  title: Insider dealing - using inside information to deal in, cancel or amend orders for the crypto-asset
+  cites: ["eurlex:32023R1114:art89(1)", "eurlex:32023R1114:art89(2)", "eurlex:32023R1114:art89(5)"]
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies: &insider
+    all:
+      - person.possesses_information
+      - *inside
+      - any: [person.insider_by_position, person.knows_or_ought_to_know_inside]   # Art 89(5)
+  violated: trade.uses_information
+  exceptions:
+    - &ex89_5_other_than
+      id: art89-5-other-circumstances-widen
+      handles: ["eurlex:32023R1114:art89(5)#m915fa4ba80", "eurlex:32023R1114:art89(5)#mc8d6d28264"]
+      status: excluded
+      reason: >
+        detector false positive: "circumstances other than those referred to in the first
+        subparagraph where that person knows or ought to know" extends the prohibition to other
+        possessors of inside information; it is encoded in `applies` (Art 89(5), with the
+        knowledge test as person.knows_or_ought_to_know_inside) and carves nothing out.
+
+- id: eu.mica.art89.3.recommend_or_induce
+  title: Recommending or inducing another person on the basis of inside information
+  cites:
+    - "eurlex:32023R1114:art89(2)"
+    - "eurlex:32023R1114:art89(3)"
+    - "eurlex:32023R1114:art89(3)(a)"
+    - "eurlex:32023R1114:art89(3)(b)"
+    - "eurlex:32023R1114:art89(5)"
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies: *insider
+  violated: person.recommended_or_induced
+  exceptions: [*ex89_5_other_than]
+
+# ------------------------------------------------------------------------------- Art 90
+- id: eu.mica.art90.1.unlawful_disclosure
+  title: Unlawful disclosure of inside information
+  cites: ["eurlex:32023R1114:art90(1)"]
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies: {all: [person.possesses_information, *inside]}
+  violated: person.disclosed_to_other_person
+  exceptions:
+    - id: normal-exercise-of-employment-profession-duties
+      handles: ["eurlex:32023R1114:art90(1)#m2f05cc512f"]
+      status: encoded
+      when: disclosure.in_normal_exercise_of_duties
+
+# ------------------------------------------------------------------------------- Art 91
+- id: eu.mica.art91.2a.false_signals_or_abnormal_price
+  title: Market manipulation - transaction, order or behaviour giving false signals or securing an abnormal price
+  cites:
+    - "eurlex:32023R1114:art91(1)"
+    - "eurlex:32023R1114:art91(2)"
+    - "eurlex:32023R1114:art91(2)(a)"
+    - "eurlex:32023R1114:art91(2)(a)(i)"
+    - "eurlex:32023R1114:art91(2)(a)(ii)"
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies: conduct.trade_order_or_behaviour
+  violated: {any: [conduct.false_or_misleading_signal, conduct.secures_abnormal_price]}
+  exceptions:
+    - id: legitimate-reasons
+      handles: ["eurlex:32023R1114:art91(2)(a)#m12292763a4"]
+      status: encoded
+      when: conduct.legitimate_reasons
+
+- id: eu.mica.art91.2b.fictitious_device
+  title: Market manipulation - price-affecting behaviour employing a fictitious device or deception
+  cites: ["eurlex:32023R1114:art91(1)", "eurlex:32023R1114:art91(2)", "eurlex:32023R1114:art91(2)(b)"]
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies: conduct.trade_order_or_behaviour
+  violated: {all: [conduct.affects_price, conduct.fictitious_device_or_deception]}
+  exceptions: []
+
+- id: eu.mica.art91.2c.false_information
+  title: Market manipulation - disseminating false or misleading information the person knew or ought to have known was false
+  cites: ["eurlex:32023R1114:art91(1)", "eurlex:32023R1114:art91(2)", "eurlex:32023R1114:art91(2)(c)"]
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies: conduct.disseminated_information
+  violated:
+    all: [conduct.information_false_signal_or_abnormal_price, conduct.knew_or_ought_to_know_false]
+  exceptions: []
+
+- id: eu.mica.art91.3c.undisclosed_position_opinion
+  title: Market manipulation - voicing an opinion after taking a position, profiting, without disclosing the conflict
+  cites: ["eurlex:32023R1114:art91(1)", "eurlex:32023R1114:art91(3)", "eurlex:32023R1114:art91(3)(c)"]
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies: conduct.voiced_opinion_via_media
+  violated:
+    all:
+      - conduct.previously_took_position
+      - conduct.profited_from_opinion
+      - not: conduct.conflict_disclosed_simultaneously
+  exceptions: []

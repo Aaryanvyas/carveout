@@ -1,0 +1,75 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: test (python ${{ matrix.python }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.11", "3.12", "3.13"]
+    env:
+      UV_PYTHON: ${{ matrix.python }}   # pins the interpreter for every uv command in this job
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: ${{ matrix.python }}
+          enable-cache: true
+      - name: Install (all extras; the ingest tests need lxml)
+        run: uv sync --locked --all-extras --python ${{ matrix.python }}
+      - name: Ruff lint
+        run: uv run ruff check .
+      - name: Ruff format
+        run: uv run ruff format --check .
+      - name: Pytest (Lean tests skip without lake; see the lean job)
+        run: uv run pytest
+      - name: Lint every pack (blocking)
+        run: |
+          for p in packs/*/; do uv run carveout lint "$p"; done
+
+  lean:
+    name: lean (toolchain v4.36.0, python 3.13)
+    runs-on: ubuntu-latest
+    env:
+      UV_PYTHON: "3.13"
+      ELAN_VERSION: v4.5.0
+      # sha256 of elan-x86_64-unknown-linux-gnu.tar.gz for ELAN_VERSION (verified before use)
+      ELAN_SHA256: 797beeb1244d07a6887942f85b32b5c03339c5a69adbb24ffa6ca747eb6bd5e4
+      # must match src/carveout/lean/templates/lean-toolchain
+      LEAN_TOOLCHAIN: leanprover/lean4:v4.36.0
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.13"
+          enable-cache: true
+      - name: Toolchain file matches the pin
+        run: test "$(cat src/carveout/lean/templates/lean-toolchain)" = "$LEAN_TOOLCHAIN"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.elan
+          key: elan-${{ env.ELAN_VERSION }}-${{ env.LEAN_TOOLCHAIN }}
+      - name: Install elan (pinned release, checksum verified) and the Lean toolchain
+        run: |
+          if [ ! -x "$HOME/.elan/bin/lake" ]; then
+            curl -sSfL -o /tmp/elan.tar.gz \
+              "https://github.com/leanprover/elan/releases/download/${ELAN_VERSION}/elan-x86_64-unknown-linux-gnu.tar.gz"
+            echo "${ELAN_SHA256}  /tmp/elan.tar.gz" | sha256sum -c -
+            tar xzf /tmp/elan.tar.gz -C /tmp
+            /tmp/elan-init -y --no-modify-path --default-toolchain "$LEAN_TOOLCHAIN"
+          fi
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Lean version
+        run: lean --version && lake --version
+      - name: Install
+        run: uv sync --locked --all-extras --python 3.13
+      - name: Lean tests (export, lake build, axiom audit, certificates, differential tests)
+        run: uv run pytest tests/lean

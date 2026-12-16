@@ -1,0 +1,139 @@
+# MiCA Art 6: content and form of the crypto-asset white paper.
+#
+# These rules apply whenever a white paper has been drawn up for the offer or admission: where
+# one is required by Art 4 or 5, and also where it is drawn up voluntarily for an exempt offer
+# (Art 4(8): "this Title shall apply"). So the Art 4(2)/(3) exemptions are not exceptions here.
+# Art 143(2)(b) obliges trading-platform operators to bring white papers for crypto-assets
+# admitted before 30 December 2024 into line with Art 6 by 31 December 2027; until then the
+# Art 143(2) derogation is encoded as an exception.
+
+- id: eu.mica.art6.1.annex_i_information_missing
+  title: White paper does not contain all the information required by Art 6(1) and Annex I
+  cites: ["eurlex:32023R1114:art6(1)"]
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies: &wp_applies {all: [white_paper.drawn_up, {eq: [product.kind, crypto_asset_other]}]}
+  violated: {not: white_paper.annex_i_information_complete}
+  exceptions:
+    - use: art143-1-offer-ended-before-application
+    - use: art143-2-admitted-before-application
+
+- id: eu.mica.art6.2.not_fair_clear
+  title: White paper information not fair, clear and not misleading, or with material omissions
+  cites: ["eurlex:32023R1114:art6(2)"]
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies: *wp_applies
+  violated: {not: white_paper.fair_clear_not_misleading}
+  exceptions:
+    - use: art143-1-offer-ended-before-application
+    - use: art143-2-admitted-before-application
+
+- id: eu.mica.art6.3.no_first_page_statement
+  title: White paper lacks the prescribed first-page statement
+  cites: ["eurlex:32023R1114:art6(3)"]
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies: *wp_applies
+  violated: {not: white_paper.first_page_statement_present}
+  exceptions:
+    - use: art143-1-offer-ended-before-application
+    - use: art143-2-admitted-before-application
+
+- id: eu.mica.art6.4.future_value_assertion
+  title: White paper asserts the future value of the crypto-asset
+  cites: ["eurlex:32023R1114:art6(4)"]
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies: *wp_applies
+  violated: white_paper.contains_future_value_assertion
+  exceptions:
+    - id: art6-5-statement
+      cites: ["eurlex:32023R1114:art6(5)"]
+      handles: ["eurlex:32023R1114:art6(4)#m9ab1727402"]
+      status: encoded
+      when: white_paper.future_value_content_only_art6_5_statement
+    - use: art143-1-offer-ended-before-application
+    - use: art143-2-admitted-before-application
+
+- id: eu.mica.art6.5.risk_statements_missing
+  title: White paper lacks the Art 6(5) statements on loss of value, transferability, liquidity and protection schemes
+  cites:
+    - "eurlex:32023R1114:art6(5)"
+    - "eurlex:32023R1114:art6(5)(a)"
+    - "eurlex:32023R1114:art6(5)(b)"
+    - "eurlex:32023R1114:art6(5)(c)"
+    - "eurlex:32023R1114:art6(5)(e)"
+    - "eurlex:32023R1114:art6(5)(f)"
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies: *wp_applies
+  violated: {not: white_paper.art6_5_statements_present}
+  exceptions:
+    - use: art143-1-offer-ended-before-application
+    - use: art143-2-admitted-before-application
+
+- id: eu.mica.art6.5d.utility_token_statement_missing
+  title: Utility-token white paper lacks the Art 6(5)(d) statement
+  cites: ["eurlex:32023R1114:art6(5)", "eurlex:32023R1114:art6(5)(d)"]
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies:
+    all:
+      - white_paper.drawn_up
+      - {eq: [product.kind, crypto_asset_other]}
+      - product.is_utility_token
+  violated: {not: white_paper.utility_token_statement_present}
+  exceptions:
+    - use: art143-1-offer-ended-before-application
+    - use: art143-2-admitted-before-application
+
+- id: eu.mica.art6.6.no_management_body_statement
+  title: White paper lacks the management body statement
+  cites: ["eurlex:32023R1114:art6(6)"]
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies: *wp_applies
+  violated: {not: white_paper.management_body_statement_present}
+  exceptions:
+    - use: art143-1-offer-ended-before-application
+    - use: art143-2-admitted-before-application
+
+- id: eu.mica.art6.7.summary_or_warnings_missing
+  title: White paper lacks the summary or its Art 6(7) warnings
+  cites:
+    - "eurlex:32023R1114:art6(7)"
+    - "eurlex:32023R1114:art6(7)(a)"
+    - "eurlex:32023R1114:art6(7)(b)"
+    - "eurlex:32023R1114:art6(7)(c)"
+    - "eurlex:32023R1114:art6(7)(d)"
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies: *wp_applies
+  violated: {not: white_paper.summary_with_warnings_present}
+  exceptions:
+    - id: warning-text-7c
+      handles: ["eurlex:32023R1114:art6(7)(c)#mbc461c7c4a"]
+      status: excluded
+      reason: >
+        detector false positive: "does not constitute an offer or solicitation to purchase
+        financial instruments" is wording the summary's warning must contain, not a carve-out.
+    - id: warning-text-7d
+      handles: ["eurlex:32023R1114:art6(7)(d)#m818e73e419"]
+      status: excluded
+      reason: >
+        detector false positive: "does not constitute a prospectus" is wording the summary's
+        warning must contain, not a carve-out.
+    - use: art143-1-offer-ended-before-application
+    - use: art143-2-admitted-before-application
+
+- id: eu.mica.art6.10.not_machine_readable
+  title: White paper not made available in a machine-readable format
+  cites: ["eurlex:32023R1114:art6(10)"]
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies: *wp_applies
+  violated: {not: white_paper.machine_readable}
+  exceptions:
+    - use: art143-1-offer-ended-before-application
+    - use: art143-2-admitted-before-application

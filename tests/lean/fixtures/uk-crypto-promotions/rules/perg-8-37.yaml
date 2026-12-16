@@ -1,0 +1,13 @@
+- id: uk.perg.8.37.unauthorised_communicator
+  title: Promotion neither made nor approved by an authorised person
+  cites: ["fca:PERG 8.37"]
+  status: approved
+  review: {by: fixture, at: "2026-12-14", notes: null}
+  applies: {all: []}
+  violated: {not: promo.communicator_authorised}
+  exceptions:
+    - id: fpo-exemptions
+      cites: ["fca:PERG 8.37"]
+      handles: ["fca:PERG 8.37#m1"]
+      status: marked
+      reason: "Financial Promotion Order exemptions (HNW, sophisticated investors, s21(5) exclusions) not yet encoded"

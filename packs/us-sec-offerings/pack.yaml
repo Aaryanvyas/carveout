@@ -1,0 +1,49 @@
+pack: us-sec-offerings
+version: 0.2.0
+title: US Securities Act section 5 and 17(b), and Form CRS (paraphrase fixture corpus)
+description: >
+  Residual rules from an earlier prototype's US pack whose sources are NOT yet in the verbatim corpus:
+  Securities Act section 5 (15 U.S.C. 77e), section 17(b) (15 U.S.C. 77q(b)) and Form CRS
+  (17 CFR 240.17a-14). They still cite the paraphrase fixture (tests/fixtures/corpus, licence
+  "fixture-paraphrase") and must be re-pointed when those documents are ingested. Reg BI, the
+  Marketing Rule and Rule 506 moved to the verbatim packs us-reg-bi, us-ia-marketing and
+  us-reg-d; see also us-market-access and us-rule-144. All rules are draft. Whether a token is a
+  security (Howey) is an input supplied by counsel: unknown or unsettled means
+  product.is_security is absent and the pack escalates.
+jurisdictions: [US]
+corpus: [uscode/15-USC-77, ecfr/17-CFR-240]
+# Paraphrase fixture until 15 U.S.C. 77 and 17 CFR 240.17a-14 are ingested into ../../corpus.
+corpus_roots: [../../tests/fixtures/corpus]
+
+# No scope_cites: the old pack's territorial entry was case law (Morrison), not a corpus source.
+scope:
+  all:
+    - any: [promo.targets_us_persons, client.us_person, promo.originates_in_us]
+    - product.is_security
+
+facts:
+  promo.targets_us_persons: {type: bool}
+  client.us_person: {type: bool}
+  promo.originates_in_us: {type: bool}
+  product.is_security: {type: bool, doc: "Counsel's Howey classification; leave absent when unsettled"}
+  promo.is_offer: {type: bool, doc: "The communication offers or sells the security"}
+  offering.registration_effective: {type: bool, doc: "A registration statement is in effect"}
+  offering.exemption:
+    type: enum
+    values: [none, reg_d_506b, reg_d_506c, other]
+    doc: "Registration exemption relied on"
+  offering.exemption_confirmed:
+    type: bool
+    doc: >
+      The conditions of the exemption relied on are confirmed met for this offer or sale: for
+      Rule 506(b)/(c), a check against pack us-reg-d with no finding; otherwise counsel's
+      confirmation.
+  promo.paid_by_issuer_underwriter_or_dealer: {type: bool, doc: "Published for consideration from an issuer, underwriter or dealer"}
+  promo.compensation_disclosed: {type: bool, doc: "Receipt and amount of consideration fully disclosed"}
+  client.sec_category:
+    type: enum
+    values: [retail, accredited, qualified_institutional]
+    doc: "Single client category (replaces the old independent is_retail flag)"
+  firm.broker_dealer: {type: bool}
+  firm.investment_adviser: {type: bool}
+  client.form_crs_delivered: {type: bool}

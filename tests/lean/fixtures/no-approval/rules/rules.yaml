@@ -1,0 +1,23 @@
+- id: na.draft
+  title: Draft rule, bool facts
+  cites: ["test:NA.1"]
+  status: draft
+  applies: x
+  violated: {not: y}
+- id: na.reviewed
+  title: Reviewed rule, enum in, int gt, encoded and excluded exceptions
+  cites: ["test:NA.2"]
+  status: reviewed
+  applies: {in: [level, [mid, high]]}
+  violated: {gt: [n, 10]}
+  exceptions:
+    - {id: e1, status: encoded, when: {eq: [level, mid]}, handles: ["test:NA.2#m1"]}
+    - {id: e2, status: excluded, reason: "out of scope", handles: ["test:NA.2#m2"]}
+- id: na.approved
+  title: Approved rule with a marked exception
+  cites: ["test:NA.3"]
+  status: approved
+  applies: {any: [x, y]}
+  violated: {le: [n, -3]}
+  exceptions:
+    - {id: e1, status: marked, reason: "pending", handles: ["test:NA.3#m1"]}

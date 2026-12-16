@@ -1,0 +1,62 @@
+# MiCA Art 59: who may provide crypto-asset services in the Union, and holding out.
+
+- id: eu.mica.art59.1.unauthorised_service
+  title: Crypto-asset service provided in the Union by a person not allowed to provide it
+  cites:
+    - "eurlex:32023R1114:art59(1)"
+    - "eurlex:32023R1114:art59(1)(a)"
+    - "eurlex:32023R1114:art59(1)(b)"
+  status: draft
+  review: {by: null, at: null, notes: null}
+  notes: >
+    The fixture-era pack cited Art 60 for this. Art 59(1) allows (a) Art 63-authorised CASPs and
+    (b) the financial entities of Art 60. Art 59(3) conditions for "other undertakings" are part
+    of authorisation under point (a) and are not re-checked here.
+  applies: service.provided
+  violated:
+    all:
+      - not: firm.authorised_casp_for_service
+      - not: firm.art60_entitled_for_service
+  exceptions:
+    - id: unless-introduces-permitted-persons
+      handles: ["eurlex:32023R1114:art59(1)#m5884df9cfc"]
+      status: excluded
+      reason: >
+        detector false positive: "unless that person is:" introduces points (a) and (b), the
+        persons allowed to provide services; they are this rule's violated condition, not a
+        carve-out from it.
+    - id: art61-reverse-solicitation
+      cites: ["eurlex:32023R1114:art61(1)", "eurlex:32023R1114:art61(2)"]
+      handles: ["eurlex:32023R1114:art61(1)#m4af6dcd30d", "eurlex:32023R1114:art61(1)#ma6a2c059b3",
+                "eurlex:32023R1114:art61(1)#m16b6b964e4", "eurlex:32023R1114:art61(1)#ma167206c50",
+                "eurlex:32023R1114:art61(1)#me0d4065f20", "eurlex:32023R1114:art61(1)#ma820f12b9a"]
+      status: encoded
+      when:
+        all:
+          - firm.third_country_firm
+          - client.exclusive_own_initiative
+          - not: firm.solicited_union_clients        # 2nd/3rd subparas; intragroup not counted
+          - not: service.new_type_marketed_to_client # Art 61(2)
+    - use: art143-3-transitional-national-regime
+    - id: art4-5-custody-transfer-for-exempt-offers
+      cites: ["eurlex:32023R1114:art4(5)", "eurlex:32023R1114:art4(5)(a)",
+              "eurlex:32023R1114:art4(5)(b)"]
+      handles: ["eurlex:32023R1114:art4(5)#m1b61e43929", "eurlex:32023R1114:art4(5)#m8125a62acc",
+                "eurlex:32023R1114:art4(5)#ma8387455e2", "eurlex:32023R1114:art4(5)#m5dc9712e36",
+                "eurlex:32023R1114:art4(5)(a)#m5e0b453872", "eurlex:32023R1114:art4(5)(b)#me0f2cf4aaa"]
+      status: encoded
+      when:
+        all:
+          - in: [service.kind, [custody_administration, transfer]]
+          - product.offers_exempt_under_art4_3
+          - not: product.has_non_exempt_offer
+          - not: product.admitted_to_trading_platform
+
+- id: eu.mica.art59.5.holding_out_as_casp
+  title: Person that is not a CASP suggests that it is one
+  cites: ["eurlex:32023R1114:art59(5)"]
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies: {not: firm.is_casp}
+  violated: firm.suggests_casp_status
+  exceptions: []

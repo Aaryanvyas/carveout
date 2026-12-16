@@ -1,0 +1,77 @@
+# Golden scenarios (carveout scenario format). The Lean tests certify each one.
+- name: 's1-violation: definite violation from an approved rule'
+  facts:
+    in_scope: true
+    flag_a: true
+    flag_b: false
+    kind: beta
+    amount: 5
+    age: 30
+    region: uk
+  expect:
+    verdict: violation
+    findings:
+      syn.bool-eq: violation
+      syn.small-amount: violation
+- name: 's2-not-applicable: scope definitely no'
+  facts:
+    in_scope: false
+    region: us
+    flag_a: true
+    flag_b: false
+  expect:
+    verdict: not_applicable
+    findings: {}
+- name: 's3-scope-unknown: scope unknown escalates'
+  facts:
+    region: uk
+    flag_a: true
+    flag_b: false
+  expect:
+    verdict: escalate
+    findings: {}
+- name: 's4-marked: marked exception escalates instead of violating'
+  facts:
+    in_scope: true
+    region: us
+    kind: beta
+    amount: 5000
+    flag_a: false
+    flag_b: true
+    age: 10
+  expect:
+    verdict: escalate
+    findings:
+      syn.enum-in: escalate
+- name: 's5-compliant: fully known and compliant'
+  facts:
+    in_scope: true
+    region: us
+    kind: beta
+    amount: 150
+    flag_a: false
+    flag_b: true
+    age: 70
+  expect:
+    verdict: compliant
+    findings: {}
+- name: 's6-unapproved: a definite finding from a reviewed (non-approved) rule escalates under require_approved'
+  facts:
+    in_scope: false
+    region: eu
+    kind: beta
+    amount: 42
+    flag_a: true
+    flag_b: true
+    age: 70
+  expect:
+    verdict: escalate
+    findings:
+      syn.any-not: violation
+- name: 's7-blocking-drafts: non-approved rules that apply but did not fire still block compliant'
+  facts: {in_scope: false, region: eu, kind: beta, amount: 2, flag_a: false, flag_b: false, age: 70}
+  expect: {verdict: escalate, findings: {}}
+- name: 's8-no-approval-gate: with require_approved false a reviewed rule''s definite finding is a violation'
+  require_approved: false
+  facts: {in_scope: false, region: eu, kind: beta, amount: 42, flag_a: true, flag_b: true, age: 70}
+  expect: {verdict: violation, findings: {syn.any-not: violation}}

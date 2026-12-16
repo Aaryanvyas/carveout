@@ -1,0 +1,57 @@
+- id: uk.cobs.4.12A.13R.missing_warning
+  title: Cryptoasset direct-offer promotion must carry the prescribed risk warning
+  cites: ["fca:COBS 4.12A.13R"]
+  status: draft
+  review: {by: null, at: null, notes: null}
+  notes: >
+    The cited text is not limited to retail clients, so (unlike the old pack) this rule is not
+    gated on client category. Gated on product.kind (audit bug d).
+  applies:
+    all:
+      - {eq: [product.kind, qualifying_cryptoasset]}
+      - promo.direct_offer
+  violated: {not: promo.headline_warning_present}
+  exceptions: []
+
+- id: uk.cobs.4.12A.13R.warning_not_compliant
+  title: Risk warning present but not in the prescribed form
+  cites: ["fca:COBS 4.12A.13R"]
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies:
+    all:
+      - {eq: [product.kind, qualifying_cryptoasset]}
+      - promo.direct_offer
+      - promo.headline_warning_present
+  violated: {not: promo.warning_text_compliant}
+  exceptions: []
+
+- id: uk.cobs.4.12A.21R.personalised_warning
+  title: Personalised risk warning not presented and acknowledged before a first investment
+  cites: ["fca:COBS 4.12A.21R"]
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies:
+    all:
+      - {eq: [product.kind, qualifying_cryptoasset]}
+      - in: [client.category, [retail_uncategorised, retail_restricted_investor, retail_certified_hnw,
+                               retail_certified_sophisticated, retail_self_certified_sophisticated]]
+  violated:
+    not: {all: [client.personalised_warning_shown, client.personalised_warning_acknowledged]}
+  exceptions:
+    - id: not-first-investment
+      handles: []
+      status: encoded
+      when: {not: client.first_investment}
+      reason: >
+        The cited text limits the requirement to a client's first investment; the old pack
+        ignored this limitation and fired on every investment.
+
+- id: uk.cobs.4.12A.22R.incentive
+  title: Incentive to invest in a qualifying cryptoasset
+  cites: ["fca:COBS 4.12A.22R"]
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies: {eq: [product.kind, qualifying_cryptoasset]}
+  violated: {all: [promo.incentive_offered, promo.incentive_contingent_on_investment]}
+  exceptions: []

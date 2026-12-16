@@ -1,0 +1,308 @@
+pack: us-ia-marketing
+version: 0.2.0
+title: "US investment adviser Marketing Rule (17 CFR 275.206(4)-1)"
+description: >
+  The Marketing Rule: general prohibitions (a)(1)-(7), testimonials and endorsements (b) with
+  the (b)(4) exemptions, third-party ratings (c) and performance (d)(1)-(7), applied to an
+  advertisement (e)(1) disseminated by an adviser registered or required to be registered under
+  section 203. Cites the verbatim eCFR corpus (corpus/ecfr/17-CFR-275.206-4-1.jsonl). All rules
+  are draft: nobody has done legal review. One check describes one advertisement.
+  Known simplification: the scope uses perf.hypothetical_presented, which does not apply the
+  (e)(8)(ii) carve-outs (interactive tools, compliant predecessor performance); those carve-outs
+  are applied in rule us.ia.mkt.d6.hypothetical only, so the scope can be wider (stricter) than the
+  definition for a one-recipient communication whose only "hypothetical" content is carved out.
+jurisdictions: [US]
+corpus: [ecfr/17-CFR-275.206-4-1]
+
+# The preamble makes it unlawful for an adviser registered or required to be registered under
+# section 203 to disseminate an advertisement that violates (a)-(d). "Advertisement" is (e)(1):
+#  (i) a communication offering advisory services to more than one person (or to one or more
+#      persons if it includes hypothetical performance), except (A) extemporaneous live oral
+#      communications, (B) information in a required notice or filing reasonably designed to
+#      satisfy it, (C) hypothetical performance provided in response to an unsolicited request or
+#      one-on-one to a private fund investor; or
+#  (ii) a testimonial or endorsement the adviser compensates, except information in a required
+#      notice or filing.
+# These carve-outs are encoded here; scope_handles records which condition encodes each marker.
+scope:
+  all:
+    - adviser.sec_registered_or_required
+    - any:
+        - all:
+            - comm.offers_advisory_services
+            - any: [comm.more_than_one_recipient, perf.hypothetical_presented]
+            - not: comm.extemporaneous_live_oral
+            - not: comm.required_regulatory_content
+            - not:
+                all:
+                  - perf.hypothetical_presented
+                  - in: [comm.hypothetical_delivery, [unsolicited_request, private_fund_one_on_one]]
+        - all:
+            - te.testimonial_or_endorsement
+            - gt: [te.compensation_usd_cents_12m, 0]
+            - not: comm.required_regulatory_content
+scope_cites:
+  - "ecfr:17-CFR-275.206(4)-1"
+  - "ecfr:17-CFR-275.206(4)-1(e)(1)(i)"
+  - "ecfr:17-CFR-275.206(4)-1(e)(1)(i)(A)"
+  - "ecfr:17-CFR-275.206(4)-1(e)(1)(i)(B)"
+  - "ecfr:17-CFR-275.206(4)-1(e)(1)(i)(C)"
+  - "ecfr:17-CFR-275.206(4)-1(e)(1)(i)(C)(1)"
+  - "ecfr:17-CFR-275.206(4)-1(e)(1)(i)(C)(2)"
+  - "ecfr:17-CFR-275.206(4)-1(e)(1)(ii)"
+scope_handles:
+  - id: e1i-advertisement-definition
+    handles:
+      - "ecfr:17-CFR-275.206(4)-1(e)(1)(i)#m70267d06bf"
+      - "ecfr:17-CFR-275.206(4)-1(e)(1)(i)#m69265dd35b"
+    status: encoded
+    reason: >
+      (e)(1)(i) is the definition the scope encodes: comm.offers_advisory_services AND
+      (comm.more_than_one_recipient OR perf.hypothetical_presented); its "does not include" list
+      is (A)-(C) below.
+  - id: e1iA-extemporaneous-oral
+    handles: ["ecfr:17-CFR-275.206(4)-1(e)(1)(i)(A)#m34e6a9b51b"]
+    status: encoded
+    reason: "Encoded in the scope as NOT comm.extemporaneous_live_oral."
+  - id: e1iB-required-regulatory-content
+    handles:
+      - "ecfr:17-CFR-275.206(4)-1(e)(1)(i)(B)#m712369f4a3"
+      - "ecfr:17-CFR-275.206(4)-1(e)(1)(i)(B)#m3a3cf65092"
+    status: encoded
+    reason: >
+      Encoded in the scope as NOT comm.required_regulatory_content; the fact's definition
+      includes the proviso (reasonably designed to satisfy the requirement).
+  - id: e1iC-hypothetical-on-request-or-one-on-one
+    handles:
+      - "ecfr:17-CFR-275.206(4)-1(e)(1)(i)(C)#m9d31874af8"
+      - "ecfr:17-CFR-275.206(4)-1(e)(1)(i)(C)(1)#ma5d504d582"
+      - "ecfr:17-CFR-275.206(4)-1(e)(1)(i)(C)(2)#m0e1b6eb39f"
+    status: encoded
+    reason: >
+      Encoded in the scope as NOT (perf.hypothetical_presented AND comm.hypothetical_delivery in
+      [unsolicited_request, private_fund_one_on_one]).
+  - id: e1ii-compensated-testimonial
+    handles:
+      - "ecfr:17-CFR-275.206(4)-1(e)(1)(ii)#m07bf1a7929"
+      - "ecfr:17-CFR-275.206(4)-1(e)(1)(ii)#m3a883bb6b5"
+      - "ecfr:17-CFR-275.206(4)-1(e)(1)(ii)#m959d4c9c2b"
+    status: encoded
+    reason: >
+      (e)(1)(ii) is the second branch of the scope: te.testimonial_or_endorsement AND
+      te.compensation_usd_cents_12m > 0 AND NOT comm.required_regulatory_content (its "does not
+      include" exception and proviso).
+
+facts:
+  # --- scope: adviser and advertisement (e)(1) ---------------------------------------------------
+  adviser.sec_registered_or_required:
+    type: bool
+    doc: "The investment adviser is registered, or required to be registered, under section 203 of the Advisers Act (preamble)."
+  comm.offers_advisory_services:
+    type: bool
+    doc: "The communication offers the adviser's investment advisory services with regard to securities to prospective clients or private fund investors, or offers new such services to current clients or investors ((e)(1)(i))."
+  comm.more_than_one_recipient:
+    type: bool
+    doc: "The communication is made to more than one person ((e)(1)(i))."
+  comm.extemporaneous_live_oral:
+    type: bool
+    doc: "The communication is an extemporaneous, live, oral communication ((e)(1)(i)(A))."
+  comm.required_regulatory_content:
+    type: bool
+    doc: "The communication is information contained in a statutory or regulatory notice, filing or other required communication, reasonably designed to satisfy its requirements ((e)(1)(i)(B), (e)(1)(ii))."
+  comm.hypothetical_delivery:
+    type: enum
+    values: [unsolicited_request, private_fund_one_on_one, other]
+    doc: "How hypothetical performance in the communication is provided: in response to an unsolicited request from a prospective or current client or private fund investor ((e)(1)(i)(C)(1)); to a prospective or current private fund investor in a one-on-one communication ((e)(1)(i)(C)(2)); or otherwise."
+  # --- (a) general prohibitions ----------------------------------------------------------------
+  ad.untrue_or_misleading_omission:
+    type: bool
+    doc: "The advertisement includes an untrue statement of a material fact, or omits a material fact necessary to make a statement made not misleading in the circumstances ((a)(1))."
+  ad.unsubstantiated_material_fact:
+    type: bool
+    doc: "The advertisement includes a material statement of fact that the adviser has no reasonable basis for believing it can substantiate on demand by the Commission ((a)(2))."
+  ad.misleading_implication:
+    type: bool
+    doc: "The advertisement includes information reasonably likely to cause an untrue or misleading implication or inference about a material fact relating to the adviser ((a)(3))."
+  ad.discusses_benefits:
+    type: bool
+    doc: "The advertisement discusses potential benefits to clients or investors connected with or resulting from the adviser's services or methods of operation ((a)(4))."
+  ad.benefits_risks_fair_balanced:
+    type: bool
+    doc: "Material risks and material limitations associated with those benefits are given fair and balanced treatment ((a)(4))."
+  ad.references_specific_advice:
+    type: bool
+    doc: "The advertisement refers to specific investment advice provided by the adviser ((a)(5))."
+  ad.specific_advice_fair_balanced:
+    type: bool
+    doc: "That specific investment advice is presented in a manner that is fair and balanced ((a)(5))."
+  ad.performance_selection_not_fair_balanced:
+    type: bool
+    doc: "Performance results are included or excluded, or performance time periods presented, in a manner that is not fair and balanced ((a)(6))."
+  ad.otherwise_materially_misleading:
+    type: bool
+    doc: "The advertisement is otherwise materially misleading ((a)(7))."
+  # --- (b) testimonials and endorsements -------------------------------------------------------
+  te.testimonial_or_endorsement:
+    type: bool
+    doc: "The advertisement includes a testimonial ((e)(17)) or an endorsement ((e)(5)), or the adviser provides compensation, directly or indirectly, for one ((b))."
+  te.compensation_usd_cents_12m:
+    type: int
+    doc: "Total compensation (cash plus the equivalent value of non-cash compensation), in US cents, paid by the adviser directly or indirectly to the person giving the testimonial or endorsement for providing testimonials or endorsements during the preceding 12 months, including this one. 0 = uncompensated; <= 100000 is de minimis ((e)(2))."
+  te.b1i_disclosures:
+    type: bool
+    doc: "Clearly and prominently disclosed at dissemination (by the adviser, or as the adviser reasonably believes, by the promoter): (A) client/investor status of the person (testimonial vs endorsement), (B) that compensation was provided, if applicable, (C) a brief statement of material conflicts ((b)(1)(i))."
+  te.b1ii_b1iii_disclosures:
+    type: bool
+    doc: "Disclosed at dissemination: the material terms of any compensation arrangement including a description of the compensation ((b)(1)(ii)) and a description of material conflicts of interest from the relationship or compensation ((b)(1)(iii)). True when there is no compensation arrangement and no conflict to describe."
+  te.b2i_reasonable_basis:
+    type: bool
+    doc: "The adviser has a reasonable basis for believing the testimonial or endorsement complies with the requirements of 275.206(4)-1 ((b)(2)(i))."
+  te.b2ii_written_agreement:
+    type: bool
+    doc: "A written agreement with the person giving the testimonial or endorsement describes the scope of the agreed activities and the terms of compensation ((b)(2)(ii))."
+  te.giver_is_adviser_affiliate:
+    type: bool
+    doc: "The person giving it is a partner, officer, director or employee of the adviser, or a person that controls, is controlled by or is under common control with the adviser, or a partner, officer, director or employee of such a person ((b)(4)(ii))."
+  te.affiliation_apparent_or_disclosed:
+    type: bool
+    doc: "The affiliation is readily apparent to, or disclosed to, the client or investor at dissemination ((b)(4)(ii))."
+  te.affiliate_status_documented:
+    type: bool
+    doc: "The adviser documents the person's status at dissemination ((b)(4)(ii))."
+  te.giver_is_registered_bd:
+    type: bool
+    doc: "The person giving it is a broker or dealer registered with the Commission under Exchange Act section 15(b) ((b)(4)(iii))."
+  te.is_regbi_recommendation:
+    type: bool
+    doc: "The testimonial or endorsement is a recommendation subject to Regulation Best Interest, 240.15l-1 ((b)(4)(iii)(A))."
+  te.audience_not_retail_customers:
+    type: bool
+    doc: "The testimonial or endorsement is provided only to persons that are not retail customers as defined in 240.15l-1(b)(1) ((b)(4)(iii)(B))."
+  te.bd_statutorily_disqualified:
+    type: bool
+    doc: "The broker-dealer giving it is subject to statutory disqualification under Exchange Act section 3(a)(39) ((b)(4)(iii)(C))."
+  te.giver_506d_covered_not_disqualifying:
+    type: bool
+    doc: "The person is covered by Rule 506(d) with respect to a Rule 506 offering and their involvement would not disqualify the offering under that rule ((b)(4)(iv))."
+  te.giver_disqualifying_commission_action:
+    type: bool
+    doc: "At dissemination, the person (or a person of whom they are an employee, officer, director, general partner or elected manager, (e)(9)) is subject to a Commission opinion or order barring, suspending or prohibiting them from acting in any capacity under the federal securities laws ((e)(3), (e)(9))."
+  te.giver_disqualifying_event:
+    type: bool
+    doc: "The person (or a person related as in (e)(9)(i)-(iii)) is subject to a disqualifying event under (e)(4)(i)-(v) that occurred within ten years before dissemination, before applying the (e)(4)(vi) carve-out ((e)(4), (e)(9))."
+  te.adviser_knew_or_should_have_known:
+    type: bool
+    doc: "The adviser knows, or in the exercise of reasonable care should know, that the person is ineligible at dissemination ((b)(3))."
+  te.matters_all_before_2021_05_04:
+    type: bool
+    doc: "Every matter making the person ineligible occurred prior to May 4, 2021 ((b)(3), second sentence)."
+  te.matters_not_disqualifying_under_former_206_4_3:
+    type: bool
+    doc: "Counsel's determination: those matters would not have disqualified the person under 275.206(4)-3(a)(1)(ii) as in effect prior to May 4, 2021 ((b)(3), second sentence)."
+  te.event_relief_order:
+    type: bool
+    doc: "For each disqualifying event, the person is also subject to an order under Investment Company Act section 9(c), or a Commission opinion or order that is not a disqualifying Commission action, with respect to that event ((e)(4)(vi)(A)-(B))."
+  te.relief_order_terms_complied:
+    type: bool
+    doc: "The person is in compliance with the terms of each such order or opinion, including payment of disgorgement, prejudgment interest, penalties and fines ((e)(4)(vi)(B)(1))."
+  te.relief_order_statement_included:
+    type: bool
+    doc: "For ten years after each such order or opinion, the advertisement states that the person is subject to a Commission order or opinion regarding disciplinary action(s) and includes it or a link to it on the Commission's website (true if every such order is more than ten years old) ((e)(4)(vi)(B)(2))."
+  # --- (c) third-party ratings -----------------------------------------------------------------
+  rating.included:
+    type: bool
+    doc: "The advertisement includes a third-party rating ((e)(18))."
+  rating.survey_reasonable_basis:
+    type: bool
+    doc: "Reasonable basis for believing any questionnaire or survey used is structured to make favourable and unfavourable responses equally easy and is not designed to produce a predetermined result ((c)(1))."
+  rating.disclosures:
+    type: bool
+    doc: "Clearly and prominently disclosed (by the adviser, or as it reasonably believes, by the rating): the date of the rating and the period it is based on, the identity of the third party, and any compensation provided by the adviser for obtaining or using it ((c)(2)(i)-(iii))."
+  # --- (d) performance -------------------------------------------------------------------------
+  perf.gross_presented:
+    type: bool
+    doc: "The advertisement presents gross performance ((e)(7))."
+  perf.net_equal_prominence_comparable:
+    type: bool
+    doc: "Net performance ((e)(10)) is also presented, with at least equal prominence to the gross performance and in a format designed to facilitate comparison ((d)(1)(i)). Net performance may exclude custodian fees ((e)(10)(i)) and must follow (e)(10)(ii) if a model fee is used."
+  perf.net_same_period_and_methodology:
+    type: bool
+    doc: "The net performance is calculated over the same time period, and using the same type of return and methodology, as the gross performance ((d)(1)(ii))."
+  perf.portfolio_results_presented:
+    type: bool
+    doc: "The advertisement presents performance results of a portfolio ((e)(11)) or a composite aggregation of related portfolios ((d)(2))."
+  perf.only_private_fund_portfolios:
+    type: bool
+    doc: "Every portfolio or composite whose performance results are presented is a private fund ((e)(13)) ((d)(2), 'other than any private fund')."
+  perf.periods_1_5_10_presented:
+    type: bool
+    doc: "Results of the same portfolio or composite are presented for one-, five- and ten-year periods ((d)(2))."
+  perf.life_substituted_for_missing_periods:
+    type: bool
+    doc: "For each prescribed period the portfolio did not exist for, the life of the portfolio is substituted, and every prescribed period for which it did exist is presented ((d)(2), 'except that')."
+  perf.periods_equal_prominence_recent_year_end:
+    type: bool
+    doc: "Each prescribed period is presented with equal prominence and ends on a date no less recent than the most recent calendar year-end ((d)(2))."
+  perf.all_hypothetical:
+    type: bool
+    doc: "All performance in the advertisement is hypothetical performance ((e)(8)) (engages the (d)(6)(iii) proviso: (d)(2), (4) and (5) need not be complied with)."
+  perf.claims_sec_approval:
+    type: bool
+    doc: "The advertisement states or implies that the calculation or presentation of performance has been approved or reviewed by the Commission ((d)(3))."
+  perf.related_presented:
+    type: bool
+    doc: "The advertisement presents related performance ((e)(14))."
+  perf.related_includes_all:
+    type: bool
+    doc: "The related performance includes all related portfolios ((e)(15)) ((d)(4))."
+  perf.related_exclusion_not_materially_higher:
+    type: bool
+    doc: "The advertised results are not materially higher than if all related portfolios had been included ((d)(4)(i))."
+  perf.related_exclusion_preserves_periods:
+    type: bool
+    doc: "Excluding the related portfolios does not alter the presentation of the (d)(2) time periods ((d)(4)(ii))."
+  perf.extracted_presented:
+    type: bool
+    doc: "The advertisement presents extracted performance: results of a subset of investments extracted from a portfolio ((e)(6))."
+  perf.total_portfolio_provided_or_offered:
+    type: bool
+    doc: "The advertisement provides, or offers to provide promptly, the performance results of the total portfolio from which the performance was extracted ((d)(5))."
+  perf.hypothetical_presented:
+    type: bool
+    doc: "The advertisement includes hypothetical performance: results not actually achieved by any portfolio of the adviser, including model, backtested, and targeted or projected returns ((e)(8)(i)). Report interactive-tool output and predecessor performance here too; their (e)(8)(ii) carve-outs are applied by rule us.ia.mkt.d6.hypothetical."
+  perf.hypo_pp_relevance:
+    type: bool
+    doc: "The adviser adopts and implements policies and procedures reasonably designed to ensure the hypothetical performance is relevant to the likely financial situation and investment objectives of the intended audience ((d)(6)(i))."
+  perf.hypo_criteria_assumptions:
+    type: bool
+    doc: "Sufficient information is provided to enable the intended audience to understand the criteria used and assumptions made in calculating the hypothetical performance ((d)(6)(ii))."
+  perf.hypo_risks_limitations:
+    type: bool
+    doc: "Sufficient information is provided (or, for a private fund investor audience, provided or offered promptly) to enable the intended audience to understand the risks and limitations of using the hypothetical performance in making investment decisions ((d)(6)(iii))."
+  perf.hypo_only_interactive_tool:
+    type: bool
+    doc: "The only hypothetical performance is the output of an interactive analysis tool that the client or investor uses to produce simulations and statistical analyses of investment outcomes ((e)(8)(ii)(A))."
+  perf.interactive_tool_conditions:
+    type: bool
+    doc: "For the tool, the adviser describes the criteria, methodology, limitations and key assumptions; explains results may vary with each use and over time; if applicable describes the universe of investments, how investments are selected, any favouring and why, and that other investments may be similar or superior; and discloses that outcomes are hypothetical ((e)(8)(ii)(A)(1)-(4))."
+  perf.hypo_only_predecessor:
+    type: bool
+    doc: "The only performance reported as hypothetical is predecessor performance ((e)(12)) ((e)(8)(ii)(B))."
+  perf.predecessor_presented:
+    type: bool
+    doc: "The advertisement presents predecessor performance ((e)(12))."
+  pred.personnel_manage_at_adviser:
+    type: bool
+    doc: "The person(s) primarily responsible for the prior results manage accounts at the advertising adviser ((d)(7)(i))."
+  pred.accounts_sufficiently_similar:
+    type: bool
+    doc: "The predecessor accounts are sufficiently similar to the accounts managed at the advertising adviser that the results provide relevant information ((d)(7)(ii))."
+  pred.all_similar_accounts_advertised:
+    type: bool
+    doc: "All accounts managed in a substantially similar manner are advertised ((d)(7)(iii))."
+  pred.exclusion_not_higher_and_periods_preserved:
+    type: bool
+    doc: "Excluding the omitted accounts would not result in materially higher performance and does not alter the presentation of the (d)(2) time periods ((d)(7)(iii), 'unless')."
+  pred.disclosures:
+    type: bool
+    doc: "The advertisement clearly and prominently includes all relevant disclosures, including that the results were from accounts managed at another entity ((d)(7)(iv))."

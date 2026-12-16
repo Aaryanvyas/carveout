@@ -1,0 +1,36 @@
+- id: us.sa.5.unregistered_offer
+  title: Offer of a security with no effective registration statement and no exemption
+  cites: ["uscode:15-USC-77e"]
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies: product.is_security
+  violated: promo.is_offer
+  exceptions:
+    - id: registration-effective
+      handles: ["uscode:15-USC-77e#m1"]
+      status: encoded
+      when: offering.registration_effective
+    - id: exemption-confirmed
+      handles: ["uscode:15-USC-77e#m2"]
+      status: encoded
+      reason: >
+        An exemption defeats the rule only when its conditions are confirmed
+        (offering.exemption_confirmed): for Rule 506 by a clean check against pack us-reg-d,
+        otherwise by counsel. Naming an exemption without confirmation escalates, so splitting
+        Rule 506 into its own pack cannot make this pack fail open.
+      when:
+        all:
+          - {in: [offering.exemption, [reg_d_506b, reg_d_506c, other]]}
+          - offering.exemption_confirmed
+
+- id: us.sa.17b.undisclosed_paid_promotion
+  title: Paid promotion of a security without disclosure of the consideration
+  cites: ["uscode:15-USC-77q(b)"]
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies: product.is_security
+  violated:
+    all:
+      - promo.paid_by_issuer_underwriter_or_dealer
+      - {not: promo.compensation_disclosed}
+  exceptions: []

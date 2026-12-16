@@ -1,0 +1,175 @@
+# Shared exception definitions for the Art 4(2)/(3)/(7) exemptions, used from rules as
+# `- use: <id>` (SPEC.md, "Shared exceptions"). Each entry is one reviewed unit: its `when`, the
+# provisions it cites, and every exception marker in them that it accounts for.
+#
+# Common to every Art 4(2) and Art 4(3) entry:
+# - "other than asset-referenced tokens or e-money tokens" (Art 4(2), 4(3), 4(4), 4(8)): encoded
+#   as product.kind = crypto_asset_other, so an ART or EMT can never rely on these exemptions;
+# - Art 4(4) (exemptions lost where the offeror makes known an intention to seek admission to
+#   trading): `not: offer.admission_intention_made_known`;
+# - Art 4(8) (a white paper drawn up voluntarily brings the offer back into Title II):
+#   `not: white_paper.drawn_up`;
+# - conservative: not relied on when admission to trading is actually sought (Art 5 has no such
+#   exemption): `not: admission.sought_in_union`.
+
+- id: art4-2a-fewer-than-150-per-member-state
+  cites: ["eurlex:32023R1114:art4(2)", "eurlex:32023R1114:art4(2)(a)",
+          "eurlex:32023R1114:art4(4)", "eurlex:32023R1114:art4(8)"]
+  handles: ["eurlex:32023R1114:art4(2)#mdaa1c52283", "eurlex:32023R1114:art4(2)#m062f6d0cb8",
+            "eurlex:32023R1114:art4(2)#mec5a2bdb94", "eurlex:32023R1114:art4(2)(a)#m38d9ec3f56",
+            "eurlex:32023R1114:art4(4)#meac70860da",
+            "eurlex:32023R1114:art4(4)#m0919fec6fa",
+            "eurlex:32023R1114:art4(4)#mbcbeaa1991",
+            "eurlex:32023R1114:art4(8)#m73ae571757", "eurlex:32023R1114:art4(8)#maa2573636c",
+            "eurlex:32023R1114:art4(8)#md9996c24e6"]
+  status: encoded
+  when:
+    all:
+      - eq: [product.kind, crypto_asset_other]
+      - lt: [offer.max_offerees_in_one_member_state, 150]
+      - offer.offerees_acting_on_own_account
+      - not: offer.admission_intention_made_known   # Art 4(4)
+      - not: admission.sought_in_union              # Art 5 has no such exemption
+      - not: white_paper.drawn_up                   # Art 4(8)
+
+- id: art4-2b-consideration-up-to-eur-1m
+  cites: ["eurlex:32023R1114:art4(2)", "eurlex:32023R1114:art4(2)(b)",
+          "eurlex:32023R1114:art4(4)", "eurlex:32023R1114:art4(8)"]
+  handles: ["eurlex:32023R1114:art4(2)#mdaa1c52283", "eurlex:32023R1114:art4(2)#m062f6d0cb8",
+            "eurlex:32023R1114:art4(2)#mec5a2bdb94", "eurlex:32023R1114:art4(2)(b)#mb483b34cec",
+            "eurlex:32023R1114:art4(4)#meac70860da", "eurlex:32023R1114:art4(4)#m0919fec6fa",
+            "eurlex:32023R1114:art4(4)#mbcbeaa1991",
+            "eurlex:32023R1114:art4(8)#m73ae571757", "eurlex:32023R1114:art4(8)#maa2573636c",
+            "eurlex:32023R1114:art4(8)#md9996c24e6"]
+  status: encoded
+  when:
+    all:
+      - eq: [product.kind, crypto_asset_other]
+      - le: [offer.consideration_first_12m_eur_cents, 100000000]   # EUR 1 000 000.00
+      - not: offer.admission_intention_made_known
+      - not: admission.sought_in_union
+      - not: white_paper.drawn_up
+
+- id: art4-2c-qualified-investors-only
+  cites: ["eurlex:32023R1114:art4(2)", "eurlex:32023R1114:art4(2)(c)",
+          "eurlex:32023R1114:art4(4)", "eurlex:32023R1114:art4(8)"]
+  handles: ["eurlex:32023R1114:art4(2)#mdaa1c52283", "eurlex:32023R1114:art4(2)#m062f6d0cb8",
+            "eurlex:32023R1114:art4(2)#mec5a2bdb94", "eurlex:32023R1114:art4(2)(c)#m30c6547696",
+            "eurlex:32023R1114:art4(4)#meac70860da", "eurlex:32023R1114:art4(4)#m0919fec6fa",
+            "eurlex:32023R1114:art4(4)#mbcbeaa1991",
+            "eurlex:32023R1114:art4(8)#m73ae571757", "eurlex:32023R1114:art4(8)#maa2573636c",
+            "eurlex:32023R1114:art4(8)#md9996c24e6"]
+  status: encoded
+  when:
+    all:
+      - eq: [product.kind, crypto_asset_other]
+      - offer.addressed_solely_to_qualified_investors
+      - product.holdable_only_by_qualified_investors
+      - not: offer.admission_intention_made_known
+      - not: admission.sought_in_union
+      - not: white_paper.drawn_up
+
+- id: art4-3a-offered-for-free
+  cites: ["eurlex:32023R1114:art4(3)", "eurlex:32023R1114:art4(3)(a)",
+          "eurlex:32023R1114:art4(4)", "eurlex:32023R1114:art4(8)"]
+  handles: ["eurlex:32023R1114:art4(3)#m20dd6c8cce", "eurlex:32023R1114:art4(3)#mf7cf58650f",
+            "eurlex:32023R1114:art4(3)#md46252104d", "eurlex:32023R1114:art4(3)#m425b356d9a",
+            "eurlex:32023R1114:art4(4)#meac70860da", "eurlex:32023R1114:art4(4)#m0919fec6fa",
+            "eurlex:32023R1114:art4(4)#mbcbeaa1991",
+            "eurlex:32023R1114:art4(8)#m73ae571757", "eurlex:32023R1114:art4(8)#maa2573636c",
+            "eurlex:32023R1114:art4(8)#md9996c24e6"]
+  status: encoded
+  when:
+    all:
+      - eq: [product.kind, crypto_asset_other]
+      - not: offer.purchasers_pay_consideration
+      - not: offer.personal_data_required          # Art 4(3) 2nd subpara: then not free
+      - not: offer.offeror_receives_fees_or_benefits
+      - not: offer.admission_intention_made_known
+      - not: admission.sought_in_union
+      - not: white_paper.drawn_up
+
+- id: art4-3b-validation-reward
+  cites: ["eurlex:32023R1114:art4(3)", "eurlex:32023R1114:art4(3)(b)",
+          "eurlex:32023R1114:art4(4)", "eurlex:32023R1114:art4(8)"]
+  handles: ["eurlex:32023R1114:art4(3)#m20dd6c8cce", "eurlex:32023R1114:art4(3)#mf7cf58650f",
+            "eurlex:32023R1114:art4(3)#md46252104d",
+            "eurlex:32023R1114:art4(4)#meac70860da", "eurlex:32023R1114:art4(4)#m0919fec6fa",
+            "eurlex:32023R1114:art4(4)#mbcbeaa1991",
+            "eurlex:32023R1114:art4(8)#m73ae571757", "eurlex:32023R1114:art4(8)#maa2573636c",
+            "eurlex:32023R1114:art4(8)#md9996c24e6"]
+  status: encoded
+  when:
+    all:
+      - eq: [product.kind, crypto_asset_other]
+      - product.automatic_validation_reward
+      - not: offer.admission_intention_made_known
+      - not: admission.sought_in_union
+      - not: white_paper.drawn_up
+
+- id: art4-3c-utility-token-existing-service
+  cites: ["eurlex:32023R1114:art4(3)", "eurlex:32023R1114:art4(3)(c)",
+          "eurlex:32023R1114:art4(4)", "eurlex:32023R1114:art4(8)"]
+  handles: ["eurlex:32023R1114:art4(3)#m20dd6c8cce", "eurlex:32023R1114:art4(3)#mf7cf58650f",
+            "eurlex:32023R1114:art4(3)#md46252104d",
+            "eurlex:32023R1114:art4(4)#meac70860da", "eurlex:32023R1114:art4(4)#m0919fec6fa",
+            "eurlex:32023R1114:art4(4)#mbcbeaa1991",
+            "eurlex:32023R1114:art4(8)#m73ae571757", "eurlex:32023R1114:art4(8)#maa2573636c",
+            "eurlex:32023R1114:art4(8)#md9996c24e6"]
+  status: encoded
+  when:
+    all:
+      - eq: [product.kind, crypto_asset_other]
+      - product.is_utility_token
+      - product.utility_good_or_service_in_operation
+      - not: offer.admission_intention_made_known
+      - not: admission.sought_in_union
+      - not: white_paper.drawn_up
+
+- id: art4-3d-limited-network
+  cites: ["eurlex:32023R1114:art4(3)", "eurlex:32023R1114:art4(3)(d)",
+          "eurlex:32023R1114:art4(4)", "eurlex:32023R1114:art4(8)"]
+  handles: ["eurlex:32023R1114:art4(3)#m20dd6c8cce", "eurlex:32023R1114:art4(3)#mf7cf58650f",
+            "eurlex:32023R1114:art4(3)#md46252104d",
+            "eurlex:32023R1114:art4(4)#meac70860da", "eurlex:32023R1114:art4(4)#m0919fec6fa",
+            "eurlex:32023R1114:art4(4)#mbcbeaa1991",
+            "eurlex:32023R1114:art4(8)#m73ae571757", "eurlex:32023R1114:art4(8)#maa2573636c",
+            "eurlex:32023R1114:art4(8)#md9996c24e6"]
+  status: encoded
+  when:
+    all:
+      - eq: [product.kind, crypto_asset_other]
+      - product.use_limited_to_merchant_network
+      - not: nca.limited_network_exemption_refused  # Art 4(3) 4th subpara
+      - not: offer.admission_intention_made_known
+      - not: admission.sought_in_union
+      - not: white_paper.drawn_up
+
+- id: art4-3-notification-wording
+  cites: ["eurlex:32023R1114:art4(3)"]
+  handles: ["eurlex:32023R1114:art4(3)#m93b25f406f"]
+  status: excluded
+  reason: >
+    detector false positive: "exempt from this Title pursuant to ... point (d)" in the third
+    subparagraph of Art 4(3) is what the limited-network notification must explain (the
+    notification duty is rule eu.mica.art4.3.limited_network_not_notified); it carves nothing out.
+
+- id: art4-7-subsequent-offer-existing-white-paper
+  cites: ["eurlex:32023R1114:art4(7)"]
+  handles: ["eurlex:32023R1114:art4(7)#mf2f0065128", "eurlex:32023R1114:art4(7)#m7ad9fe63b9",
+            "eurlex:32023R1114:art4(7)#me1ccabd2ee", "eurlex:32023R1114:art4(7)#m8db10071ec",
+            "eurlex:32023R1114:art4(7)#m6222dca9ad"]
+  status: encoded
+  reason: >
+    The "other than ART/EMT" limits are encoded as product.kind = crypto_asset_other; "without
+    prejudice to ... paragraph 2 or 3" is honoured by keeping the Art 4(2)/(3) exceptions as
+    separate entries on every rule that uses this one. "No additional crypto-asset white paper
+    shall be required ... so long as" it has been published (Arts 9, 12) and its author consents
+    in writing is the `when` itself.
+  when:
+    all:
+      - eq: [product.kind, crypto_asset_other]
+      - offer.is_subsequent_offer
+      - white_paper.existing_published_per_art9
+      - white_paper.existing_updated_per_art12
+      - white_paper.author_consent_in_writing

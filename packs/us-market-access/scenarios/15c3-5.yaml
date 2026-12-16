@@ -1,0 +1,193 @@
+# Golden scenarios for us-market-access. Rules are draft: require_approved: false where a
+# scenario asserts violation or compliant. `null` means unknown.
+
+- name: "compliant: member firm with every control in place"
+  require_approved: false
+  facts: &ok
+    bd.has_market_access: true
+    bd.provides_access_to_others: true
+    bd.only_exempt_routing: false
+    bd.sec_exemptive_order: false
+    controls.system_established: true
+    controls.records_preserved: true
+    controls.credit_capital_thresholds: true
+    controls.erroneous_order_parameters: true
+    controls.pre_order_regulatory_checks: true
+    controls.restricted_securities_block: true
+    controls.access_restricted_to_authorized: true
+    controls.surveillance_post_trade_reports: true
+    controls.direct_exclusive_control: true
+    controls.allocation_meets_d1: false
+    controls.review_system: true
+    controls.annual_review_documented: true
+    controls.ceo_annual_certification: true
+  expect: {verdict: compliant, findings: {}}
+
+- name: "default require_approved: draft rules cannot vouch for compliance"
+  facts: *ok
+  expect: {verdict: escalate, findings: {}}
+
+- name: "scope: firm with no market access and providing none -> not_applicable"
+  require_approved: false
+  facts: {<<: *ok, bd.has_market_access: false, bd.provides_access_to_others: false}
+  expect: {verdict: not_applicable, findings: {}}
+
+- name: "scope: access status unknown -> escalate"
+  require_approved: false
+  facts: {<<: *ok, bd.has_market_access: null, bd.provides_access_to_others: false}
+  expect: {verdict: escalate, findings: {}}
+
+- name: "b: no documented risk management system"
+  require_approved: false
+  facts: {<<: *ok, controls.system_established: false}
+  expect: {verdict: violation, findings: {us.mktaccess.b.no_risk_management_system: violation}}
+- name: "b: unknown -> escalate"
+  require_approved: false
+  facts: {<<: *ok, controls.system_established: null}
+  expect: {verdict: escalate, findings: {us.mktaccess.b.no_risk_management_system: escalate}}
+
+- name: "b: written description of controls not preserved"
+  require_approved: false
+  facts: {<<: *ok, controls.records_preserved: false}
+  expect: {verdict: violation, findings: {us.mktaccess.b.records_not_preserved: violation}}
+- name: "b: unknown -> escalate"
+  require_approved: false
+  facts: {<<: *ok, controls.records_preserved: null}
+  expect: {verdict: escalate, findings: {us.mktaccess.b.records_not_preserved: escalate}}
+
+- name: "c1i: sponsored access with no pre-set credit limits"
+  require_approved: false
+  facts: {<<: *ok, controls.credit_capital_thresholds: false}
+  expect: {verdict: violation, findings: {us.mktaccess.c1i.credit_capital_thresholds: violation}}
+- name: "c1i: unknown -> escalate"
+  require_approved: false
+  facts: {<<: *ok, controls.credit_capital_thresholds: null}
+  expect: {verdict: escalate, findings: {us.mktaccess.c1i.credit_capital_thresholds: escalate}}
+
+- name: "c1ii: no fat-finger price/size checks"
+  require_approved: false
+  facts: {<<: *ok, controls.erroneous_order_parameters: false}
+  expect: {verdict: violation, findings: {us.mktaccess.c1ii.erroneous_orders: violation}}
+- name: "c1ii: unknown -> escalate"
+  require_approved: false
+  facts: {<<: *ok, controls.erroneous_order_parameters: null}
+  expect: {verdict: escalate, findings: {us.mktaccess.c1ii.erroneous_orders: escalate}}
+
+- name: "c2i: no pre-order Reg SHO locate check"
+  require_approved: false
+  facts: {<<: *ok, controls.pre_order_regulatory_checks: false}
+  expect: {verdict: violation, findings: {us.mktaccess.c2i.pre_order_regulatory_checks: violation}}
+- name: "c2i: unknown -> escalate"
+  require_approved: false
+  facts: {<<: *ok, controls.pre_order_regulatory_checks: null}
+  expect: {verdict: escalate, findings: {us.mktaccess.c2i.pre_order_regulatory_checks: escalate}}
+
+- name: "c2ii: restricted list not enforced pre-trade"
+  require_approved: false
+  facts: {<<: *ok, controls.restricted_securities_block: false}
+  expect: {verdict: violation, findings: {us.mktaccess.c2ii.restricted_securities: violation}}
+- name: "c2ii: unknown -> escalate"
+  require_approved: false
+  facts: {<<: *ok, controls.restricted_securities_block: null}
+  expect: {verdict: escalate, findings: {us.mktaccess.c2ii.restricted_securities: escalate}}
+
+- name: "c2iii: shared credentials give unapproved traders access"
+  require_approved: false
+  facts: {<<: *ok, controls.access_restricted_to_authorized: false}
+  expect: {verdict: violation, findings: {us.mktaccess.c2iii.unauthorized_access: violation}}
+- name: "c2iii: unknown -> escalate"
+  require_approved: false
+  facts: {<<: *ok, controls.access_restricted_to_authorized: null}
+  expect: {verdict: escalate, findings: {us.mktaccess.c2iii.unauthorized_access: escalate}}
+
+- name: "c2iv: surveillance gets execution reports only next day"
+  require_approved: false
+  facts: {<<: *ok, controls.surveillance_post_trade_reports: false}
+  expect: {verdict: violation, findings: {us.mktaccess.c2iv.post_trade_surveillance: violation}}
+- name: "c2iv: unknown -> escalate"
+  require_approved: false
+  facts: {<<: *ok, controls.surveillance_post_trade_reports: null}
+  expect: {verdict: escalate, findings: {us.mktaccess.c2iv.post_trade_surveillance: escalate}}
+
+- name: "d: customer controls the credit thresholds"
+  require_approved: false
+  facts: {<<: *ok, controls.direct_exclusive_control: false}
+  expect: {verdict: violation, findings: {us.mktaccess.d.not_direct_and_exclusive: violation}}
+- name: "d: unknown -> escalate"
+  require_approved: false
+  facts: {<<: *ok, controls.direct_exclusive_control: null}
+  expect: {verdict: escalate, findings: {us.mktaccess.d.not_direct_and_exclusive: escalate}}
+
+- name: "e: no review system"
+  require_approved: false
+  facts: {<<: *ok, controls.review_system: false}
+  expect: {verdict: violation, findings: {us.mktaccess.e.no_review_system: violation}}
+- name: "e: unknown -> escalate"
+  require_approved: false
+  facts: {<<: *ok, controls.review_system: null}
+  expect: {verdict: escalate, findings: {us.mktaccess.e.no_review_system: escalate}}
+
+- name: "e1: last documented review 18 months ago"
+  require_approved: false
+  facts: {<<: *ok, controls.annual_review_documented: false}
+  expect: {verdict: violation, findings: {us.mktaccess.e1.no_annual_review: violation}}
+- name: "e1: unknown -> escalate"
+  require_approved: false
+  facts: {<<: *ok, controls.annual_review_documented: null}
+  expect: {verdict: escalate, findings: {us.mktaccess.e1.no_annual_review: escalate}}
+
+- name: "e2: CEO did not certify this year"
+  require_approved: false
+  facts: {<<: *ok, controls.ceo_annual_certification: false}
+  expect: {verdict: violation, findings: {us.mktaccess.e2.no_ceo_certification: violation}}
+- name: "e2: unknown -> escalate"
+  require_approved: false
+  facts: {<<: *ok, controls.ceo_annual_certification: null}
+  expect: {verdict: escalate, findings: {us.mktaccess.e2.no_ceo_certification: escalate}}
+
+# --- exceptions -----------------------------------------------------------------------------------
+
+- name: "(b) routing relief: exchange-routing broker without credit controls -> relieved"
+  require_approved: false
+  facts: {<<: *ok, bd.only_exempt_routing: true, controls.credit_capital_thresholds: false,
+          controls.system_established: false, controls.ceo_annual_certification: false}
+  expect: {verdict: compliant, findings: {}}
+
+- name: "(b) carve-back: exchange-routing broker must still reject erroneous orders ((c)(1)(ii))"
+  require_approved: false
+  facts: {<<: *ok, bd.only_exempt_routing: true, controls.erroneous_order_parameters: false}
+  expect: {verdict: violation, findings: {us.mktaccess.c1ii.erroneous_orders: violation}}
+
+- name: "(b) routing relief: whether access is only exempt routing is unknown -> escalate"
+  require_approved: false
+  facts: {<<: *ok, bd.only_exempt_routing: null, controls.credit_capital_thresholds: false}
+  expect: {verdict: escalate, findings: {us.mktaccess.c1i.credit_capital_thresholds: escalate}}
+
+- name: "(f) Commission exemptive order covers the firm"
+  require_approved: false
+  facts: {<<: *ok, bd.sec_exemptive_order: true, controls.erroneous_order_parameters: false,
+          controls.restricted_securities_block: false}
+  expect: {verdict: compliant, findings: {}}
+
+- name: "(d)(1): locate checks allocated by contract to a broker-dealer customer with better access"
+  require_approved: false
+  facts: {<<: *ok, controls.direct_exclusive_control: false, controls.allocation_meets_d1: true,
+          controls.allocation_reasonable_basis: true}
+  expect: {verdict: compliant, findings: {}}
+
+- name: "(d)(1): allocation without a reasonable basis for the customer's better access"
+  require_approved: false
+  facts: {<<: *ok, controls.direct_exclusive_control: false, controls.allocation_meets_d1: true,
+          controls.allocation_reasonable_basis: false}
+  expect: {verdict: violation, findings: {us.mktaccess.d.not_direct_and_exclusive: violation}}
+
+- name: "(d)(1): allocation does not relieve the (c)(2) control itself ((d)(2))"
+  require_approved: false
+  facts: {<<: *ok, controls.direct_exclusive_control: false, controls.allocation_meets_d1: true,
+          controls.allocation_reasonable_basis: true, controls.pre_order_regulatory_checks: false}
+  expect: {verdict: violation, findings: {us.mktaccess.c2i.pre_order_regulatory_checks: violation}}
+
+- name: "(d)(1): allocation terms unknown -> escalate"
+  require_approved: false
+  facts: {<<: *ok, controls.direct_exclusive_control: false, controls.allocation_meets_d1: null}
+  expect: {verdict: escalate, findings: {us.mktaccess.d.not_direct_and_exclusive: escalate}}

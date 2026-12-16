@@ -1,0 +1,347 @@
+# 230.506(d) "bad actor" disqualification, one rule per (d)(1) item, and 230.506(e) disclosure.
+# One check describes one event (badactor.*). Shared exception entries are YAML anchors.
+# In (d)(1) the "No exemption ... shall be available" text is the operative disqualification
+# itself (this rule's `violated`), so its markers and the provision-level 'exemption' flags of the
+# items are handled as detector false positives in each rule's `fp-operative-text` entry.
+
+- id: us.regd.506d1i.criminal_conviction
+  title: "506(d)(1)(i): covered person convicted of a securities-related felony or misdemeanor within 10 (issuers: 5) years"
+  cites:
+    - "ecfr:17-CFR-230.506(d)(1)"
+    - "ecfr:17-CFR-230.506(d)(1)(i)"
+    - "ecfr:17-CFR-230.506(d)(1)(i)(A)"
+    - "ecfr:17-CFR-230.506(d)(1)(i)(B)"
+    - "ecfr:17-CFR-230.506(d)(1)(i)(C)"
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies:
+    all:
+      - {eq: [badactor.event_type, criminal_conviction]}
+      - {not: {eq: [badactor.subject_role, not_covered]}}
+  notes: >
+    Ten years, or five for issuers, predecessors and affiliated issuers. Written as "within five
+    years, or another covered person within ten": equivalent (five years is within ten) but
+    decides a conviction within five years even if the subject's role is unknown.
+  violated:
+    all:
+      - badactor.subject_matter_covered
+      - any:
+          - badactor.within_5y_before_sale
+          - all:
+              - {eq: [badactor.subject_role, other_covered_person]}
+              - badactor.within_10y_before_sale
+  exceptions:
+    - &ex_d2i
+      id: d2i-before-2013-09-23
+      cites: ["ecfr:17-CFR-230.506(d)(2)", "ecfr:17-CFR-230.506(d)(2)(i)"]
+      handles:
+        - "ecfr:17-CFR-230.506(d)(2)#m816e502978"
+        - "ecfr:17-CFR-230.506(d)(2)#m43a2174fc4"
+        - "ecfr:17-CFR-230.506(d)(2)(i)#m847857cb13"
+        - "ecfr:17-CFR-230.506(d)(2)(i)#m360d650594"
+      status: encoded
+      reason: "(d)(2)(i): (d)(1) does not apply to events before September 23, 2013 (they are disclosed under 506(e) instead)."
+      when: badactor.before_2013_09_23
+    - &ex_d2ii
+      id: d2ii-commission-waiver
+      cites: ["ecfr:17-CFR-230.506(d)(2)", "ecfr:17-CFR-230.506(d)(2)(ii)"]
+      handles:
+        - "ecfr:17-CFR-230.506(d)(2)#m816e502978"
+        - "ecfr:17-CFR-230.506(d)(2)#m43a2174fc4"
+        - "ecfr:17-CFR-230.506(d)(2)(ii)#m786ca0a71e"
+        - "ecfr:17-CFR-230.506(d)(2)(ii)#m6af73b5fac"
+      status: encoded
+      reason: "(d)(2)(ii): Commission waiver on a showing of good cause ('without prejudice to any other action by the Commission' leaves other enforcement unaffected)."
+      when: badactor.commission_waiver
+    - &ex_d2iii
+      id: d2iii-authority-advice
+      cites: ["ecfr:17-CFR-230.506(d)(2)", "ecfr:17-CFR-230.506(d)(2)(iii)"]
+      handles:
+        - "ecfr:17-CFR-230.506(d)(2)#m816e502978"
+        - "ecfr:17-CFR-230.506(d)(2)#m43a2174fc4"
+        - "ecfr:17-CFR-230.506(d)(2)(iii)#mc4b6851177"
+      status: encoded
+      reason: "(d)(2)(iii): the court or regulator that entered the order, judgment or decree advised in writing, before the sale, that disqualification should not arise."
+      when: badactor.authority_advised_no_disqualification
+    - &ex_d2iv
+      id: d2iv-reasonable-care
+      cites:
+        - "ecfr:17-CFR-230.506(d)(2)"
+        - "ecfr:17-CFR-230.506(d)(2)(iv)"
+        - "ecfr:17-CFR-230.506(d)(2)(iv)[instruction]"
+      handles:
+        - "ecfr:17-CFR-230.506(d)(2)#m816e502978"
+        - "ecfr:17-CFR-230.506(d)(2)#m43a2174fc4"
+        - "ecfr:17-CFR-230.506(d)(2)(iv)#m2e798362d0"
+        - "ecfr:17-CFR-230.506(d)(2)(iv)#m7de31c5be4"
+        - "ecfr:17-CFR-230.506(d)(2)(iv)[instruction]#mb54e0f72b9"
+      status: encoded
+      reason: >
+        (d)(2)(iv): the issuer did not know and, with reasonable care, could not have known of the
+        disqualification. Per the instruction, reasonable care cannot be established "unless" the
+        issuer made factual inquiry.
+      when:
+        all: [{not: diligence.issuer_knew}, diligence.factual_inquiry_made, diligence.could_not_have_known]
+    - &ex_d3
+      id: d3-affiliated-issuer-pre-affiliation
+      cites:
+        - "ecfr:17-CFR-230.506(d)(3)"
+        - "ecfr:17-CFR-230.506(d)(3)(i)"
+        - "ecfr:17-CFR-230.506(d)(3)(ii)"
+      handles:
+        - "ecfr:17-CFR-230.506(d)(3)#m4d617f61e6"
+        - "ecfr:17-CFR-230.506(d)(3)#m547d7b757b"
+        - "ecfr:17-CFR-230.506(d)(3)(i)#m4caf72effc"
+        - "ecfr:17-CFR-230.506(d)(3)(ii)#m02c4c1e1bb"
+      status: encoded
+      reason: "(d)(3): an affiliated issuer's events before the affiliation arose are not disqualifying if it neither controls the issuer nor is under common control with it by a third party that controlled it at the time."
+      when:
+        all:
+          - {eq: [badactor.subject_role, affiliated_issuer]}
+          - badactor.event_before_affiliation
+          - {not: badactor.affiliate_controls_issuer}
+          - {not: badactor.affiliate_common_control_by_then_controller}
+    - id: fp-operative-text
+      handles:
+        - "ecfr:17-CFR-230.506(d)(1)#m043e083b1f"
+        - "ecfr:17-CFR-230.506(d)(1)#m9147c4f443"
+        - "ecfr:17-CFR-230.506(d)(1)(i)#m0087db44f4"
+        - "ecfr:17-CFR-230.506(d)(1)(i)(A)#mcae2e2fd18"
+        - "ecfr:17-CFR-230.506(d)(1)(i)(B)#m4b0e0e9a4c"
+        - "ecfr:17-CFR-230.506(d)(1)(i)(C)#m459de571bf"
+      status: excluded
+      reason: &fp_d1 >
+        detector false positive (operative text): "No exemption under this section shall be
+        available ... if" and the provision-level 'exemption' flags of the (d)(1) items are the
+        disqualification this rule encodes, not carve-outs from it.
+
+- id: us.regd.506d1ii.court_injunction
+  title: "506(d)(1)(ii): covered person subject to a court injunction entered within 5 years and in effect at the sale"
+  cites:
+    - "ecfr:17-CFR-230.506(d)(1)"
+    - "ecfr:17-CFR-230.506(d)(1)(ii)"
+    - "ecfr:17-CFR-230.506(d)(1)(ii)(A)"
+    - "ecfr:17-CFR-230.506(d)(1)(ii)(B)"
+    - "ecfr:17-CFR-230.506(d)(1)(ii)(C)"
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies:
+    all: [{eq: [badactor.event_type, court_injunction]}, {not: {eq: [badactor.subject_role, not_covered]}}]
+  violated:
+    all: [badactor.within_5y_before_sale, badactor.in_effect_at_sale, badactor.subject_matter_covered]
+  exceptions:
+    - *ex_d2i
+    - *ex_d2ii
+    - *ex_d2iii
+    - *ex_d2iv
+    - *ex_d3
+    - id: fp-operative-text
+      handles:
+        - "ecfr:17-CFR-230.506(d)(1)#m043e083b1f"
+        - "ecfr:17-CFR-230.506(d)(1)#m9147c4f443"
+        - "ecfr:17-CFR-230.506(d)(1)(ii)#m571dfa069b"
+        - "ecfr:17-CFR-230.506(d)(1)(ii)(A)#m5fb14f9a92"
+        - "ecfr:17-CFR-230.506(d)(1)(ii)(B)#m13a5e6b054"
+        - "ecfr:17-CFR-230.506(d)(1)(ii)(C)#mde46f05f4e"
+      status: excluded
+      reason: *fp_d1
+
+- id: us.regd.506d1iii.regulator_final_order
+  title: "506(d)(1)(iii): covered person subject to a state, banking, CFTC or NCUA final order that bars, or is fraud-based within 10 years"
+  cites:
+    - "ecfr:17-CFR-230.506(d)(1)"
+    - "ecfr:17-CFR-230.506(d)(1)(iii)"
+    - "ecfr:17-CFR-230.506(d)(1)(iii)(A)"
+    - "ecfr:17-CFR-230.506(d)(1)(iii)(A)(1)"
+    - "ecfr:17-CFR-230.506(d)(1)(iii)(A)(2)"
+    - "ecfr:17-CFR-230.506(d)(1)(iii)(A)(3)"
+    - "ecfr:17-CFR-230.506(d)(1)(iii)(B)"
+    - "ecfr:17-CFR-230.501(g)"
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies:
+    all: [{eq: [badactor.event_type, regulator_final_order]}, {not: {eq: [badactor.subject_role, not_covered]}}]
+  violated:
+    any:
+      - badactor.in_effect_at_sale
+      - all: [badactor.final_order_fraud_based, badactor.within_10y_before_sale]
+  exceptions:
+    - *ex_d2i
+    - *ex_d2ii
+    - *ex_d2iii
+    - *ex_d2iv
+    - *ex_d3
+    - id: fp-operative-text
+      handles:
+        - "ecfr:17-CFR-230.506(d)(1)#m043e083b1f"
+        - "ecfr:17-CFR-230.506(d)(1)#m9147c4f443"
+        - "ecfr:17-CFR-230.506(d)(1)(iii)#m56f8e6f1ce"
+        - "ecfr:17-CFR-230.506(d)(1)(iii)(A)#m5ca652a192"
+        - "ecfr:17-CFR-230.506(d)(1)(iii)(A)(1)#md61d98169a"
+        - "ecfr:17-CFR-230.506(d)(1)(iii)(A)(2)#meb6c4d2abe"
+        - "ecfr:17-CFR-230.506(d)(1)(iii)(A)(3)#mee5e1f6fa1"
+        - "ecfr:17-CFR-230.506(d)(1)(iii)(B)#m743df3c00e"
+      status: excluded
+      reason: *fp_d1
+
+- id: us.regd.506d1iv.commission_registration_order
+  title: "506(d)(1)(iv): covered person subject to a Commission 15(b)/15B(c)/203(e)-(f) order in effect at the sale"
+  cites:
+    - "ecfr:17-CFR-230.506(d)(1)"
+    - "ecfr:17-CFR-230.506(d)(1)(iv)"
+    - "ecfr:17-CFR-230.506(d)(1)(iv)(A)"
+    - "ecfr:17-CFR-230.506(d)(1)(iv)(B)"
+    - "ecfr:17-CFR-230.506(d)(1)(iv)(C)"
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies:
+    all: [{eq: [badactor.event_type, commission_registration_order]}, {not: {eq: [badactor.subject_role, not_covered]}}]
+  violated: badactor.in_effect_at_sale
+  exceptions:
+    - *ex_d2i
+    - *ex_d2ii
+    - *ex_d2iii
+    - *ex_d2iv
+    - *ex_d3
+    - id: fp-operative-text
+      handles:
+        - "ecfr:17-CFR-230.506(d)(1)#m043e083b1f"
+        - "ecfr:17-CFR-230.506(d)(1)#m9147c4f443"
+        - "ecfr:17-CFR-230.506(d)(1)(iv)#m7d3c50903f"
+        - "ecfr:17-CFR-230.506(d)(1)(iv)(A)#m573eb987e0"
+        - "ecfr:17-CFR-230.506(d)(1)(iv)(B)#m2dd5555500"
+        - "ecfr:17-CFR-230.506(d)(1)(iv)(C)#m3d5d0686fa"
+      status: excluded
+      reason: *fp_d1
+
+- id: us.regd.506d1v.commission_cease_and_desist
+  title: "506(d)(1)(v): covered person subject to a Commission cease-and-desist order (anti-fraud or section 5) entered within 5 years"
+  cites:
+    - "ecfr:17-CFR-230.506(d)(1)"
+    - "ecfr:17-CFR-230.506(d)(1)(v)"
+    - "ecfr:17-CFR-230.506(d)(1)(v)(A)"
+    - "ecfr:17-CFR-230.506(d)(1)(v)(B)"
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies:
+    all: [{eq: [badactor.event_type, commission_cease_and_desist]}, {not: {eq: [badactor.subject_role, not_covered]}}]
+  violated:
+    all: [badactor.within_5y_before_sale, badactor.in_effect_at_sale, badactor.subject_matter_covered]
+  exceptions:
+    - *ex_d2i
+    - *ex_d2ii
+    - *ex_d2iii
+    - *ex_d2iv
+    - *ex_d3
+    - id: fp-operative-text
+      handles:
+        - "ecfr:17-CFR-230.506(d)(1)#m043e083b1f"
+        - "ecfr:17-CFR-230.506(d)(1)#m9147c4f443"
+        - "ecfr:17-CFR-230.506(d)(1)(v)#m0103e3c402"
+        - "ecfr:17-CFR-230.506(d)(1)(v)(A)#m62dae1b42e"
+        - "ecfr:17-CFR-230.506(d)(1)(v)(B)#m211c5113b2"
+      status: excluded
+      reason: *fp_d1
+
+- id: us.regd.506d1vi.sro_suspension
+  title: "506(d)(1)(vi): covered person suspended or expelled from, or barred by, an exchange or securities association"
+  cites: ["ecfr:17-CFR-230.506(d)(1)", "ecfr:17-CFR-230.506(d)(1)(vi)"]
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies:
+    all: [{eq: [badactor.event_type, sro_suspension_or_expulsion]}, {not: {eq: [badactor.subject_role, not_covered]}}]
+  violated: {all: [badactor.in_effect_at_sale, badactor.subject_matter_covered]}
+  exceptions:
+    - *ex_d2i
+    - *ex_d2ii
+    - *ex_d2iii
+    - *ex_d2iv
+    - *ex_d3
+    - id: fp-operative-text
+      handles:
+        - "ecfr:17-CFR-230.506(d)(1)#m043e083b1f"
+        - "ecfr:17-CFR-230.506(d)(1)#m9147c4f443"
+        - "ecfr:17-CFR-230.506(d)(1)(vi)#m54be6d9988"
+      status: excluded
+      reason: *fp_d1
+
+- id: us.regd.506d1vii.stop_order
+  title: "506(d)(1)(vii): covered person's registration or Reg A statement subject to a stop/refusal/suspension order within 5 years, or a pending proceeding"
+  cites: ["ecfr:17-CFR-230.506(d)(1)", "ecfr:17-CFR-230.506(d)(1)(vii)"]
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies:
+    all: [{eq: [badactor.event_type, stop_or_suspension_order]}, {not: {eq: [badactor.subject_role, not_covered]}}]
+  violated: {any: [badactor.within_5y_before_sale, badactor.in_effect_at_sale]}
+  exceptions:
+    - *ex_d2i
+    - *ex_d2ii
+    - *ex_d2iii
+    - *ex_d2iv
+    - *ex_d3
+    - id: fp-operative-text
+      handles:
+        - "ecfr:17-CFR-230.506(d)(1)#m043e083b1f"
+        - "ecfr:17-CFR-230.506(d)(1)#m9147c4f443"
+        - "ecfr:17-CFR-230.506(d)(1)(vii)#mca0dd7cef6"
+      status: excluded
+      reason: >
+        detector false positives: the operative disqualification text and provision-level
+        'exemption' flags (see the (d)(1)(i) rule), and in (d)(1)(vii) "except" matched inside
+        "Regulation A exemption, or is, at the time of such sale, the subject of an investigation"
+        - part of the disqualifying event, not a carve-out.
+
+- id: us.regd.506d1viii.usps_order
+  title: "506(d)(1)(viii): covered person subject to a USPS false representation order within 5 years, or a current TRO/preliminary injunction"
+  cites: ["ecfr:17-CFR-230.506(d)(1)", "ecfr:17-CFR-230.506(d)(1)(viii)"]
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies:
+    all: [{eq: [badactor.event_type, usps_order]}, {not: {eq: [badactor.subject_role, not_covered]}}]
+  violated: {any: [badactor.within_5y_before_sale, badactor.in_effect_at_sale]}
+  exceptions:
+    - *ex_d2i
+    - *ex_d2ii
+    - *ex_d2iii
+    - *ex_d2iv
+    - *ex_d3
+    - id: fp-operative-text
+      handles:
+        - "ecfr:17-CFR-230.506(d)(1)#m043e083b1f"
+        - "ecfr:17-CFR-230.506(d)(1)#m9147c4f443"
+        - "ecfr:17-CFR-230.506(d)(1)(viii)#mb1c0f4a376"
+      status: excluded
+      reason: >
+        detector false positives: the operative disqualification text and provision-level
+        'exemption' flags (see the (d)(1)(i) rule), and in (d)(1)(viii) "subject to a temporary
+        restraining order" describes the disqualifying event, not a carve-out.
+
+- id: us.regd.506e.pre2013_matters_not_disclosed
+  title: "506(e): pre-September 23, 2013 disqualifying matters not described in writing to purchasers"
+  cites: ["ecfr:17-CFR-230.506(e)"]
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies: badactor.pre2013_matter_would_disqualify
+  violated: {not: badactor.pre2013_matter_disclosed}
+  exceptions:
+    - id: e-reasonable-care
+      cites: ["ecfr:17-CFR-230.506(e)[instruction]"]
+      handles:
+        - "ecfr:17-CFR-230.506(e)#m3559b4dc2d"
+        - "ecfr:17-CFR-230.506(e)#m64a03ab303"
+        - "ecfr:17-CFR-230.506(e)[instruction]#m9b31048af8"
+      status: encoded
+      reason: >
+        506(e), second sentence: failure to furnish timely does not prevent reliance if the issuer
+        did not know and, with reasonable care, could not have known of the matter; per the
+        instruction this needs factual inquiry.
+      when:
+        all: [{not: diligence.issuer_knew}, diligence.factual_inquiry_made, diligence.could_not_have_known]
+    - id: pre2013-is-the-subject-matter
+      handles: ["ecfr:17-CFR-230.506(e)#m197c34ecae"]
+      status: excluded
+      reason: >
+        detector false positive ('transitional' on "before September 23, 2013. The failure to
+        furnish ..."): the date bound is what 506(e) applies to (badactor.pre2013_matter_would_disqualify in
+        `applies`), not a carve-out from the disclosure duty; the reasonable-care relief in the
+        same span is handled by e-reasonable-care.

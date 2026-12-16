@@ -1,0 +1,257 @@
+# 230.144. The detector marks the safe-harbour provisions themselves ((b)(1), (b)(2), the
+# Preliminary Note) with a provision-level `exemption` marker; where the provision cited is the
+# condition a rule encodes, that marker is handled as a detector false positive. Carve-outs that the
+# text places inside a fact's definition (for example "other than Form 8-K reports") are handled
+# by that fact: pack.yaml gives the fact `cites` and `handles`, and lint counts the marker as
+# handled for every rule that uses the fact (`carveout report` shows it as "definitional").
+
+- id: us.144.prelim.evasion_scheme
+  title: "Safe harbour unavailable: sale is part of a plan or scheme to evade registration"
+  cites: ["ecfr:17-CFR-230.144[preliminary-note]"]
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies: sale.relies_on_rule_144
+  violated: sale.part_of_evasion_plan
+  exceptions:
+    - id: fp-operative-text
+      handles:
+        - "ecfr:17-CFR-230.144[preliminary-note]#mbe75ce35b4"
+        - "ecfr:17-CFR-230.144[preliminary-note]#mdf34f01ad7"
+      status: excluded
+      reason: >
+        detector false positive (operative text): "The Rule 144 safe harbor is not available to
+        any person with respect to any transaction ... part of a plan or scheme to evade" is the
+        exclusion this rule encodes.
+    - id: fp-background
+      handles:
+        - "ecfr:17-CFR-230.144[preliminary-note]#md38010856d"
+        - "ecfr:17-CFR-230.144[preliminary-note]#m8b763e0e20"
+        - "ecfr:17-CFR-230.144[preliminary-note]#m774448d639"
+        - "ecfr:17-CFR-230.144[preliminary-note]#m5cac6b7e9d"
+        - "ecfr:17-CFR-230.144[preliminary-note]#m695a442c05"
+        - "ecfr:17-CFR-230.144[preliminary-note]#m9ee0744ddd"
+        - "ecfr:17-CFR-230.144[preliminary-note]#m509dce286e"
+        - "ecfr:17-CFR-230.144[preliminary-note]#m00ce2c4ca9"
+        - "ecfr:17-CFR-230.144[preliminary-note]#m209fc9ed06"
+      status: excluded
+      reason: >
+        detector false positives: the rest of the Preliminary Note is background on section 5,
+        section 4(1) ("other than an issuer, underwriter, or dealer"), the "underwriter"
+        definition and the safe harbour's purpose ("non-exempt", "unless an exemption can be
+        found", "However", "safe harbor"). None is a carve-out from the evasion exclusion.
+
+- id: us.144.c.current_public_information
+  title: "Safe harbour unavailable: adequate current public information about the issuer is not available"
+  cites:
+    - "ecfr:17-CFR-230.144(c)"
+    - "ecfr:17-CFR-230.144(c)(1)"
+    - "ecfr:17-CFR-230.144(c)(1)(i)"
+    - "ecfr:17-CFR-230.144(c)(1)(ii)"
+    - "ecfr:17-CFR-230.144(c)(2)"
+    - "ecfr:17-CFR-230.144(b)(1)(i)"
+  status: draft
+  review: {by: null, at: null, notes: null}
+  notes: >
+    (c) applies to affiliates ((b)(2): all conditions) and, through (b)(1)(i), to non-affiliates
+    of a reporting issuer; (b)(1)(ii) non-affiliates of a non-reporting issuer need only meet (d).
+    An issuer reporting for fewer than 90 days meets neither (c)(1) nor (c)(2) as written.
+  applies: {any: [seller.affiliate, issuer.reporting_90d]}
+  violated:
+    not:
+      any:
+        - all: [issuer.reporting_90d, issuer.filed_reports_12m, issuer.xbrl_submitted_12m]
+        - all: [{not: issuer.reporting}, issuer.nonreporting_info_public]
+  exceptions:
+    - id: b1i-non-affiliate-one-year
+      handles: ["ecfr:17-CFR-230.144(b)(1)(i)#m4d38d45f1c"]
+      status: encoded
+      reason: "(b)(1)(i), second sentence: (c)(1) does not apply to a non-affiliate (now and for three months) once one year has elapsed since acquisition from the issuer or an affiliate."
+      when: {all: [{not: seller.affiliate}, {ge: [holding.full_months_elapsed, 12]}]}
+    - id: fp-detector
+      handles:
+        - "ecfr:17-CFR-230.144(c)#m1ad6db127e"
+        - "ecfr:17-CFR-230.144(b)(1)(i)#m154b452c40"
+      status: excluded
+      reason: >
+        detector false positives: the provision-level 'exemption' flag on (b)(1)(i) (the safe
+        harbour itself, cited for its one-year relief); "only if the applicable condition ... is
+        met" (c) states the condition this rule encodes.
+
+- id: us.144.d.holding_period
+  title: "Safe harbour unavailable: restricted securities sold before the six-month (reporting) or one-year (non-reporting) holding period"
+  cites: ["ecfr:17-CFR-230.144(d)(1)(i)", "ecfr:17-CFR-230.144(d)(1)(ii)"]
+  status: draft
+  review: {by: null, at: null, notes: null}
+  notes: >
+    Written as "under six months, or a non-reporting issuer and under one year": equivalent to
+    "(reporting and < 6) or (not reporting and < 12)" because six months is within one year, but
+    it decides a sale under six months even when the issuer's reporting status is unknown
+    (strong Kleene logic does not simplify R or not-R).
+  applies: securities.restricted
+  violated:
+    any:
+      - {lt: [holding.full_months_elapsed, 6]}
+      - all: [{not: issuer.reporting_90d}, {lt: [holding.full_months_elapsed, 12]}]
+  exceptions:
+    - id: d3vii-non-affiliate-estate
+      cites: ["ecfr:17-CFR-230.144(d)(3)(vii)", "ecfr:17-CFR-230.144(d)(3)(vii)[note]"]
+      handles:
+        - "ecfr:17-CFR-230.144(d)(3)(vii)#m37ab67a246"
+        - "ecfr:17-CFR-230.144(d)(3)(vii)#mec7b305c9d"
+      status: encoded
+      reason: "(d)(3)(vii) and its Note: no holding period for an estate, or an estate beneficiary, that is not an affiliate of the issuer."
+      when: {all: [{eq: [seller.capacity, estate_or_estate_beneficiary]}, {not: seller.affiliate}]}
+
+- id: us.144.e.volume_limit
+  title: "Safe harbour unavailable: affiliate's sales in three months exceed the volume limit"
+  cites:
+    - "ecfr:17-CFR-230.144(e)"
+    - "ecfr:17-CFR-230.144(e)(1)"
+    - "ecfr:17-CFR-230.144(e)(1)(i)"
+    - "ecfr:17-CFR-230.144(e)(1)(ii)"
+    - "ecfr:17-CFR-230.144(e)(1)(iii)"
+    - "ecfr:17-CFR-230.144(e)(2)"
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies: seller.affiliate
+  violated:
+    any:
+      - all: [{not: securities.debt}, volume.exceeds_e1]
+      - all: [securities.debt, volume.exceeds_e2]
+  exceptions:
+    - id: except-as-hereinafter-provided
+      handles: ["ecfr:17-CFR-230.144(e)#med61c10581"]
+      status: excluded
+      reason: >
+        "Except as hereinafter provided" points to (e)(2) (the debt-securities limit, encoded as
+        the second branch of `violated`) and (e)(3) (how amounts are determined, encoded in facts
+        volume.exceeds_e1 / volume.exceeds_e2, including the (e)(3)(vii) excluded sales). The
+        (e)(3)(v) proviso (no limit for a non-affiliate estate or beneficiary) is met by
+        `applies`, which requires an affiliate.
+    - id: fp-detector
+      handles:
+        - "ecfr:17-CFR-230.144(e)(1)#mcb380751a2"
+        - "ecfr:17-CFR-230.144(e)(2)#m7d7b499757"
+        - "ecfr:17-CFR-230.144(e)(1)(ii)#mcf7df357bd"
+      status: excluded
+      reason: >
+        detector false positives: "regardless of whether those securities are restricted"
+        ((e)(1), (e)(2)) widens the limit to all affiliate sales (reflected in `applies`), it
+        carves nothing out; in (e)(1)(ii) "if no such notice is required" picks the date the
+        four-week average trading volume is measured from (order receipt or execution instead of
+        the Form 144 filing), part of computing the limit.
+
+- id: us.144.f.manner_of_sale
+  title: "Safe harbour unavailable: affiliate's sale not made in a permitted manner, or with solicitation or outside payments"
+  cites:
+    - "ecfr:17-CFR-230.144(f)(1)"
+    - "ecfr:17-CFR-230.144(f)(1)(i)"
+    - "ecfr:17-CFR-230.144(f)(1)(ii)"
+    - "ecfr:17-CFR-230.144(f)(1)(iii)"
+    - "ecfr:17-CFR-230.144(f)(2)"
+    - "ecfr:17-CFR-230.144(f)(2)(i)"
+    - "ecfr:17-CFR-230.144(f)(2)(ii)"
+    - "ecfr:17-CFR-230.144(f)(3)"
+  status: draft
+  review: {by: null, at: null, notes: null}
+  notes: "(f) is a condition for affiliates only ((b)(1) non-affiliates need only (c)(1) and (d))."
+  applies: seller.affiliate
+  violated:
+    any:
+      - {not: {in: [sale.manner, [brokers_transaction, market_maker, riskless_principal]]}}
+      - sale.seller_solicited
+      - sale.seller_paid_other_than_executing_bd
+  exceptions:
+    - id: f3i-non-affiliate-estate
+      cites: ["ecfr:17-CFR-230.144(f)(3)(i)"]
+      handles:
+        - "ecfr:17-CFR-230.144(f)(3)#mdce0fad09d"
+        - "ecfr:17-CFR-230.144(f)(3)#mba74f37b43"
+        - "ecfr:17-CFR-230.144(f)(3)(i)#m014bf217c3"
+      status: encoded
+      reason: "(f)(3)(i): (f) does not apply to an estate or estate beneficiary that is not an affiliate (redundant with `applies` here, kept for traceability)."
+      when: {all: [{eq: [seller.capacity, estate_or_estate_beneficiary]}, {not: seller.affiliate}]}
+    - id: f3ii-debt-securities
+      cites: ["ecfr:17-CFR-230.144(f)(3)(ii)"]
+      handles:
+        - "ecfr:17-CFR-230.144(f)(3)#mdce0fad09d"
+        - "ecfr:17-CFR-230.144(f)(3)#mba74f37b43"
+        - "ecfr:17-CFR-230.144(f)(3)(ii)#mac068268b6"
+      status: encoded
+      reason: "(f)(3)(ii): (f) does not apply to debt securities."
+      when: securities.debt
+
+- id: us.144.h.form_144_not_filed
+  title: "Safe harbour unavailable: affiliate selling over 5,000 units or $50,000 in three months without filing Form 144"
+  cites: ["ecfr:17-CFR-230.144(h)(1)", "ecfr:17-CFR-230.144(h)(2)", "ecfr:17-CFR-230.144(h)(3)"]
+  status: draft
+  review: {by: null, at: null, notes: null}
+  notes: >
+    (h)(1) covers issuers reporting for at least 90 days and (h)(2) non-reporting issuers; an
+    issuer reporting for fewer than 90 days falls in neither as written (form144.filed asks
+    whether the notice was filed as required, so that case is left to the reviewer).
+  applies: seller.affiliate
+  violated:
+    all:
+      - any:
+          - {gt: [form144.units_3m, 5000]}
+          - {gt: [form144.aggregate_price_3m_usd_cents, 5000000]}
+      - {not: form144.filed}
+  exceptions: []
+
+- id: us.144.i.shell_company
+  title: "Safe harbour unavailable: securities of a current or former shell company"
+  cites:
+    - "ecfr:17-CFR-230.144(i)(1)"
+    - "ecfr:17-CFR-230.144(i)(1)(i)"
+    - "ecfr:17-CFR-230.144(i)(1)(i)(A)"
+    - "ecfr:17-CFR-230.144(i)(1)(i)(B)"
+    - "ecfr:17-CFR-230.144(i)(1)(i)(B)(1)"
+    - "ecfr:17-CFR-230.144(i)(1)(i)(B)(2)"
+    - "ecfr:17-CFR-230.144(i)(1)(i)(B)(3)"
+    - "ecfr:17-CFR-230.144(i)(1)(ii)"
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies: sale.relies_on_rule_144
+  violated: {in: [issuer.shell_status, [current_shell, former_shell]]}
+  exceptions:
+    - id: i1i-business-combination-shell-or-abs
+      handles: ["ecfr:17-CFR-230.144(i)(1)(i)#meeb80d93c6"]
+      status: encoded
+      reason: "(i)(1)(i): 'other than a business combination related shell company ... or an asset-backed issuer'."
+      when: issuer.shell_excepted_type
+    - id: i2-former-shell-cured
+      cites: ["ecfr:17-CFR-230.144(i)(2)", "ecfr:17-CFR-230.144(i)(3)"]
+      handles:
+        - "ecfr:17-CFR-230.144(i)(2)#m1fbfb219d0"
+        - "ecfr:17-CFR-230.144(i)(2)#me528bb05f5"
+        - "ecfr:17-CFR-230.144(i)(2)#m1698b0f71b"
+      status: encoded
+      reason: >
+        (i)(2): "Notwithstanding (i)(1)", a former shell that is a reporting issuer, has filed all
+        required reports and materials in the last 12 months (other than Form 8-Ks) and filed
+        current Form 10 information may be sold "subject to the requirements of this section"
+        (the other rules still apply) one year after the Form 10 information was filed.
+      when:
+        all:
+          - {eq: [issuer.shell_status, former_shell]}
+          - issuer.reporting
+          - issuer.filed_reports_12m
+          - issuer.form10_information_filed
+          - {ge: [issuer.months_since_form10_information, 12]}
+    - id: fp-operative-text
+      handles:
+        - "ecfr:17-CFR-230.144(i)(1)#m4d289e730e"
+        - "ecfr:17-CFR-230.144(i)(1)#me1134df628"
+        - "ecfr:17-CFR-230.144(i)(1)(i)#m6871842511"
+        - "ecfr:17-CFR-230.144(i)(1)(i)(A)#m7ababbe5f6"
+        - "ecfr:17-CFR-230.144(i)(1)(i)(B)#mcc7cf79027"
+        - "ecfr:17-CFR-230.144(i)(1)(i)(B)(1)#ma62bab3539"
+        - "ecfr:17-CFR-230.144(i)(1)(i)(B)(2)#m4062b0e74a"
+        - "ecfr:17-CFR-230.144(i)(1)(i)(B)(3)#m31e12dd349"
+        - "ecfr:17-CFR-230.144(i)(1)(ii)#m2a2a052c99"
+      status: excluded
+      reason: >
+        detector false positive (operative text): "This section is not available for the resale
+        of securities initially issued by an issuer defined below" and the provision-level flags
+        on the shell definition are the unavailability this rule encodes.

@@ -1,0 +1,18 @@
+- id: uk.cobs.22.6.2R.cooling_off
+  title: 24-hour cooling-off for first-time RMMI investors
+  cites: ["fca:COBS 22.6.2R"]
+  status: approved
+  review: {by: fixture, at: "2026-12-14", notes: null}
+  applies:
+    all:
+      - client.first_time_investor
+      - {not: {in: [client.category, [professional, eligible_counterparty]]}}
+  violated: {lt: [client.hours_since_personalised_warning, 24]}
+
+- id: uk.cobs.22.6.5R.categorisation_expired
+  title: HNW / sophisticated categorisation older than twelve months
+  cites: ["fca:COBS 22.6.5R"]
+  status: approved
+  review: {by: fixture, at: "2026-12-14", notes: null}
+  applies: {in: [client.category, [certified_hnw, certified_sophisticated, self_certified_sophisticated]]}
+  violated: {ge: [client.categorisation_age_days, 365]}

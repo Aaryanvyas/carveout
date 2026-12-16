@@ -1,0 +1,201 @@
+pack: us-reg-d
+version: 0.2.0
+title: "US Regulation D Rule 506(b)/(c) with Rule 501 definitions (17 CFR 230.506, 230.501)"
+description: >
+  Conditions of the Rule 506 exemption: the 506(b) purchaser limit and sophistication condition,
+  the 506(c) accredited-purchaser and verification conditions (with the 501(a) accredited
+  investor categories and the 506(c)(2)(ii) deemed verification methods), and the 506(d)
+  "bad actor" disqualification with its (d)(2) and (d)(3) exceptions and the 506(e) disclosure of
+  pre-2013 events. A finding means the exemption is not available for the sale. Cites the
+  verbatim eCFR corpus. All rules are draft: nobody has done legal review.
+  One check describes one proposed sale to one purchaser in a Rule 506 offering, and at most one
+  potentially disqualifying event (purchaser.*, verify.*, badactor.*). Evaluate each event and
+  each purchaser separately; any violation means the exemption is lost for that sale.
+  Not covered (text not in the corpus): Rule 502 (integration, 502(b) information, 502(c)
+  general solicitation, 502(d) resale limits) and Rule 503 (Form D).
+jurisdictions: [US]
+corpus: [ecfr/17-CFR-230.506, ecfr/17-CFR-230.501]
+
+scope: {in: [offering.exemption_claimed, [rule_506b, rule_506c]]}
+scope_cites: ["ecfr:17-CFR-230.506(a)"]
+scope_handles:
+  - id: 506a-safe-harbour
+    handles: ["ecfr:17-CFR-230.506(a)#m7844c6e735"]
+    status: encoded
+    reason: >
+      Provision-level 'exemption' flag: 506(a) is the safe harbour itself (offers and sales that
+      satisfy (b) or (c) are deemed not to involve a public offering). The scope encodes the
+      claim (offering.exemption_claimed in [rule_506b, rule_506c]) and the rules the conditions.
+
+# Named conditions, used in rules as {ref: <name>}.
+conditions:
+  # 501(a) accredited investor, without the "reasonably believes" limb (each rule adds it as it
+  # applies). A listed category, or a natural person meeting the (a)(5) net worth or (a)(6)
+  # income test.
+  accredited_investor:
+    any:
+      - {not: {eq: [purchaser.accredited_category, none]}}
+      - all: [purchaser.is_natural_person, {gt: [purchaser.net_worth_usd_cents, 100000000]}]
+      - all:
+          - purchaser.is_natural_person
+          - any:
+              - {gt: [purchaser.income_min_2y_usd_cents, 20000000]}
+              - {gt: [purchaser.joint_income_min_2y_usd_cents, 30000000]}
+          - purchaser.expects_same_income_current_year
+
+facts:
+  offering.exemption_claimed:
+    type: enum
+    values: [rule_506b, rule_506c, other]
+    doc: "The exemption the issuer relies on for the offering: 230.506(b), 230.506(c), or something else (out of scope)."
+  # --- 506(b) --------------------------------------------------------------------------------
+  offering.purchasers_counted_90d:
+    type: int
+    doc: >
+      Number of purchasers of securities from the issuer in offerings under 230.506 in the
+      90-calendar-day period ending with this sale, counted under 230.501(e): excluding accredited
+      investors and the relatives, trusts, estates and entities described in 501(e)(1), counting
+      an entity as one purchaser unless organised to acquire the securities and not accredited
+      under 501(a)(8) (501(e)(2)), and a non-contributory ERISA plan as one purchaser where the
+      trustee makes all investment decisions (501(e)(3)).
+  issuer.reasonably_believes_35_or_fewer:
+    type: bool
+    doc: "The issuer reasonably believes there are no more than 35 such purchasers (506(b)(2)(i))."
+  purchaser.sophisticated:
+    type: bool
+    doc: "The purchaser, alone or with their purchaser representative(s) (501(i)), has such knowledge and experience in financial and business matters that they are capable of evaluating the merits and risks of the investment (506(b)(2)(ii))."
+  issuer.reasonably_believes_sophisticated:
+    type: bool
+    doc: "Immediately prior to the sale the issuer reasonably believes the purchaser comes within the 506(b)(2)(ii) description."
+  # --- 501(a) accredited investor ------------------------------------------------------------
+  purchaser.is_natural_person:
+    type: bool
+    doc: "The purchaser is a natural person."
+  purchaser.accredited_category:
+    type: enum
+    values: [none, a1_institution, a2_private_bdc, a3_entity_over_5m, a4_issuer_insider,
+             a7_trust_over_5m, a8_all_equity_owners_accredited, a9_entity_investments_over_5m,
+             a10_professional_credential, a11_knowledgeable_employee, a12_family_office,
+             a13_family_client]
+    doc: >
+      A 501(a) category, other than the natural-person wealth tests (a)(5)/(a)(6), that the
+      purchaser comes within at the time of sale, or none: (1) bank, S&L, registered or
+      exempt-reporting adviser, registered BD, insurer, registered investment company or BDC,
+      SBIC, RBIC, state plan or ERISA plan as described; (2) private BDC; (3) 501(c)(3)
+      organisation, corporation, business trust, partnership or LLC not formed to acquire the
+      securities with total assets over $5,000,000; (4) director, executive officer or general
+      partner of the issuer or of its general partner; (7) trust over $5,000,000 not formed to
+      acquire the securities directed by a 506(b)(2)(ii) sophisticated person; (8) entity whose
+      equity owners are all accredited; (9) other entity not formed to acquire the securities
+      owning investments over $5,000,000; (10) holder of a Commission-designated professional
+      credential; (11) knowledgeable employee of a 3(c)(1)/3(c)(7) fund issuer; (12) family office
+      over $5,000,000 AUM, not formed to acquire, directed by a sophisticated person; (13) family
+      client of such a family office directed by it.
+  purchaser.net_worth_usd_cents:
+    type: int
+    doc: >
+      Individual net worth, or joint net worth with spouse or spousal equivalent (501(j)), in US
+      cents, at the time of sale, computed under 501(a)(5)(i): primary residence excluded as an
+      asset; debt secured by it excluded as a liability up to its fair market value, except any
+      increase in the 60 days before sale not from acquiring the residence; debt above its fair
+      market value included - unless 501(a)(5)(ii) (a right to purchase held on July 20, 2010)
+      applies. Joint assets need not be held jointly (Note 1 to (a)(5)).
+  purchaser.income_min_2y_usd_cents:
+    type: int
+    doc: "Lower of the purchaser's individual income in each of the two most recent years, in US cents (501(a)(6))."
+  purchaser.joint_income_min_2y_usd_cents:
+    type: int
+    doc: "Lower of the purchaser's joint income with spouse or spousal equivalent in each of the two most recent years, in US cents (501(a)(6))."
+  purchaser.expects_same_income_current_year:
+    type: bool
+    doc: "The purchaser has a reasonable expectation of reaching the same income level in the current year (501(a)(6))."
+  issuer.reasonably_believes_accredited:
+    type: bool
+    doc: "At the time of sale the issuer reasonably believes the purchaser comes within a 501(a) category (501(a) lead-in)."
+    cites: ["ecfr:17-CFR-230.501(a)"]
+    # "or who the issuer reasonably believes comes within"
+    handles: ["ecfr:17-CFR-230.501(a)#mf86f092458"]
+  # --- 506(c)(2)(ii) verification ------------------------------------------------------------
+  verify.reasonable_steps:
+    type: bool
+    doc: "Judgment: the issuer took reasonable steps to verify that the purchaser is an accredited investor (506(c)(2)(ii), principles-based test; the listed methods are non-exclusive)."
+  verify.method:
+    type: enum
+    values: [irs_income_forms, net_worth_documents, third_party_confirmation,
+             legacy_506b_certification, prior_verification_representation, other, none]
+    doc: >
+      Verification method used for a natural-person purchaser: (A) IRS forms reporting income for
+      the two most recent years plus a written representation of expected current-year income;
+      (B) asset documents (B)(1) and a consumer report (B)(2) dated within the prior three months
+      plus a written representation that all liabilities are disclosed; (C) written confirmation,
+      from a registered BD, SEC-registered adviser, licensed attorney or registered CPA in good
+      standing, of reasonable steps taken within the prior three months; (D) certification at
+      sale by a person who bought as an accredited investor in the issuer's 506(b) offering before
+      September 23, 2013 and still holds; (E) written representation at sale from a person the
+      issuer previously verified under (c)(2)(ii), while unaware of contrary information.
+  verify.prior_verification_within_5_years:
+    type: bool
+    doc: "For method (E): the sale is within five years of the date the person was previously verified."
+  issuer.knows_purchaser_not_accredited:
+    type: bool
+    doc: "The issuer has knowledge (or, for method (E), is aware of information) that the purchaser is not an accredited investor (506(c)(2)(ii) proviso)."
+  # --- 506(d) bad actor (one potentially disqualifying event per check) ----------------------
+  badactor.event_type:
+    type: enum
+    values: [none, criminal_conviction, court_injunction, regulator_final_order,
+             commission_registration_order, commission_cease_and_desist,
+             sro_suspension_or_expulsion, stop_or_suspension_order, usps_order]
+    doc: "Kind of event under consideration, matching 506(d)(1)(i)-(viii) in order; none if there is no such event."
+  badactor.subject_role:
+    type: enum
+    values: [issuer, predecessor, affiliated_issuer, other_covered_person, not_covered]
+    doc: "Who the event concerns: the issuer, a predecessor, an affiliated issuer, another covered person listed in 506(d)(1) (director, executive officer, other officer participating in the offering, general partner or managing member of the issuer; 20% voting beneficial owner; promoter; investment manager of a pooled fund issuer; paid solicitor; and the listed persons of such a manager or solicitor), or a person not covered."
+  badactor.subject_matter_covered:
+    type: bool
+    doc: "The event concerns the subject matter the item lists: (i), (ii) purchase or sale of a security, false filing with the Commission, or conduct of the business of an underwriter, broker, dealer, municipal securities dealer, investment adviser or paid solicitor; (v) a scienter-based anti-fraud provision or Securities Act section 5; (vi) conduct inconsistent with just and equitable principles of trade."
+  badactor.within_5y_before_sale:
+    type: bool
+    doc: "The conviction, order, judgment, decree or refusal/stop/suspension order was entered within five years before the sale."
+  badactor.within_10y_before_sale:
+    type: bool
+    doc: "The conviction or final order was entered within ten years before the sale."
+  badactor.in_effect_at_sale:
+    type: bool
+    doc: "At the time of the sale the event still has the effect the item requires: (ii) restrains or enjoins; (iii)(A) bars from association, the business of securities, insurance or banking, or savings association or credit union activities; (iv) suspends or revokes registration, limits activities, or bars; (v) orders to cease and desist; (vi) suspended, expelled or barred; (vii) the subject of an investigation or proceeding on a stop or suspension order; (viii) subject to a USPS temporary restraining order or preliminary injunction."
+  badactor.final_order_fraud_based:
+    type: bool
+    doc: "(iii)(B): the final order (501(g)) is based on a violation of a law or regulation prohibiting fraudulent, manipulative or deceptive conduct."
+  badactor.before_2013_09_23:
+    type: bool
+    doc: "The conviction, order, judgment, decree, suspension, expulsion or bar occurred or was issued before September 23, 2013 (506(d)(2)(i))."
+  badactor.commission_waiver:
+    type: bool
+    doc: "The Commission, on a showing of good cause, has determined that it is not necessary that the exemption be denied (506(d)(2)(ii))."
+  badactor.authority_advised_no_disqualification:
+    type: bool
+    doc: "Before the sale, the court or regulatory authority that entered the order, judgment or decree advised in writing that disqualification under 506(d)(1) should not arise (506(d)(2)(iii))."
+  badactor.event_before_affiliation:
+    type: bool
+    doc: "For an affiliated issuer: the event occurred before the affiliation arose (506(d)(3))."
+  badactor.affiliate_controls_issuer:
+    type: bool
+    doc: "The affiliated entity is in control of the issuer (506(d)(3)(i))."
+  badactor.affiliate_common_control_by_then_controller:
+    type: bool
+    doc: "The affiliated entity is under common control with the issuer by a third party that controlled the affiliated entity at the time of the events (506(d)(3)(ii))."
+  diligence.issuer_knew:
+    type: bool
+    doc: "The issuer knew of the disqualification (506(d)(2)(iv)) or, for 506(e), of the undisclosed matter."
+  diligence.factual_inquiry_made:
+    type: bool
+    doc: "The issuer made, in light of the circumstances, factual inquiry into whether any disqualifications exist (Instructions to 506(d)(2)(iv) and to 506(e))."
+  diligence.could_not_have_known:
+    type: bool
+    doc: "Judgment: in the exercise of reasonable care the issuer could not have known of the disqualification or matter."
+  # --- 506(e) --------------------------------------------------------------------------------
+  badactor.pre2013_matter_would_disqualify:
+    type: bool
+    doc: "There is a matter that would have triggered disqualification under 506(d)(1) but occurred before September 23, 2013 (506(e))."
+  badactor.pre2013_matter_disclosed:
+    type: bool
+    doc: "Each purchaser was furnished, a reasonable time prior to sale, a written description of every such matter (506(e))."

@@ -1,0 +1,216 @@
+# Golden scenarios for 506(d) bad-actor disqualification and 506(e). One event per check.
+# &ev is a compliant 506(c) sale with an event whose exception facts are all false; each
+# scenario sets the event type and the facts that decide it.
+
+- name: "506(d): covered person with no disqualifying event type -> compliant"
+  require_approved: false
+  facts: &ev
+    offering.exemption_claimed: rule_506c
+    purchaser.is_natural_person: true
+    purchaser.accredited_category: none
+    purchaser.net_worth_usd_cents: 200000000
+    issuer.knows_purchaser_not_accredited: false
+    verify.reasonable_steps: true
+    verify.method: net_worth_documents
+    badactor.pre2013_matter_would_disqualify: false
+    badactor.event_type: none
+    badactor.subject_role: other_covered_person
+    badactor.before_2013_09_23: false
+    badactor.commission_waiver: false
+    badactor.authority_advised_no_disqualification: false
+    diligence.issuer_knew: true
+  expect: {verdict: compliant, findings: {}}
+
+# --- (d)(1)(i) convictions -----------------------------------------------------------------------
+
+- name: "d1i: director convicted of securities fraud 7 years ago"
+  require_approved: false
+  facts: &conv {<<: *ev, badactor.event_type: criminal_conviction, badactor.subject_matter_covered: true,
+                badactor.within_5y_before_sale: false, badactor.within_10y_before_sale: true}
+  expect: {verdict: violation, findings: {us.regd.506d1i.criminal_conviction: violation}}
+- name: "d1i: same 7-year-old conviction of the issuer itself -> outside the 5-year issuer window"
+  require_approved: false
+  facts: {<<: *conv, badactor.subject_role: issuer}
+  expect: {verdict: compliant, findings: {}}
+- name: "d1i: conviction of a person not covered by (d)(1) -> no finding"
+  require_approved: false
+  facts: {<<: *conv, badactor.subject_role: not_covered}
+  expect: {verdict: compliant, findings: {}}
+- name: "d1i: conviction 3 years ago, subject's role unknown (may not be a covered person) -> escalate"
+  require_approved: false
+  facts: {<<: *conv, badactor.within_5y_before_sale: true, badactor.subject_role: null}
+  expect: {verdict: escalate, findings: {us.regd.506d1i.criminal_conviction: escalate}}
+- name: "d1i: date of conviction unknown -> escalate"
+  require_approved: false
+  facts: {<<: *conv, badactor.within_10y_before_sale: null}
+  expect: {verdict: escalate, findings: {us.regd.506d1i.criminal_conviction: escalate}}
+
+# --- (d)(2) and (d)(3) exceptions (shared by every (d)(1) item) ------------------------------------
+
+- name: "d2iv: issuer made factual inquiry and could not have known -> reasonable-care exception"
+  require_approved: false
+  facts: {<<: *conv, diligence.issuer_knew: false, diligence.factual_inquiry_made: true,
+          diligence.could_not_have_known: true}
+  expect: {verdict: compliant, findings: {}}
+- name: "d2iv: no factual inquiry -> reasonable care cannot be established"
+  require_approved: false
+  facts: {<<: *conv, diligence.issuer_knew: false, diligence.factual_inquiry_made: false,
+          diligence.could_not_have_known: true}
+  expect: {verdict: violation, findings: {us.regd.506d1i.criminal_conviction: violation}}
+- name: "d2iv: inquiry made, reasonable-care judgment pending -> escalate"
+  require_approved: false
+  facts: {<<: *conv, diligence.issuer_knew: false, diligence.factual_inquiry_made: true,
+          diligence.could_not_have_known: null}
+  expect: {verdict: escalate, findings: {us.regd.506d1i.criminal_conviction: escalate}}
+- name: "d2i: conviction before September 23, 2013 -> not disqualifying, but 506(e) disclosure missing"
+  require_approved: false
+  facts: {<<: *conv, badactor.before_2013_09_23: true, badactor.pre2013_matter_would_disqualify: true,
+          badactor.pre2013_matter_disclosed: false}
+  expect: {verdict: violation, findings: {us.regd.506e.pre2013_matters_not_disclosed: violation}}
+- name: "d2ii: Commission waiver -> compliant"
+  require_approved: false
+  facts: {<<: *conv, badactor.commission_waiver: true}
+  expect: {verdict: compliant, findings: {}}
+- name: "d2iii: sentencing court advised in writing that no disqualification should arise"
+  require_approved: false
+  facts: {<<: *conv, badactor.authority_advised_no_disqualification: true}
+  expect: {verdict: compliant, findings: {}}
+- name: "d3: affiliated issuer's pre-affiliation conviction, no control relationship -> not disqualifying"
+  require_approved: false
+  facts: {<<: *conv, badactor.subject_role: affiliated_issuer, badactor.within_5y_before_sale: true,
+          badactor.event_before_affiliation: true, badactor.affiliate_controls_issuer: false,
+          badactor.affiliate_common_control_by_then_controller: false}
+  expect: {verdict: compliant, findings: {}}
+- name: "d3: affiliated issuer that controls the issuer -> disqualifying"
+  require_approved: false
+  facts: {<<: *conv, badactor.subject_role: affiliated_issuer, badactor.within_5y_before_sale: true,
+          badactor.event_before_affiliation: true, badactor.affiliate_controls_issuer: true,
+          badactor.affiliate_common_control_by_then_controller: false}
+  expect: {verdict: violation, findings: {us.regd.506d1i.criminal_conviction: violation}}
+- name: "d2: waiver status unknown -> escalate"
+  require_approved: false
+  facts: {<<: *conv, badactor.commission_waiver: null}
+  expect: {verdict: escalate, findings: {us.regd.506d1i.criminal_conviction: escalate}}
+
+# --- (d)(1)(ii)-(viii) -----------------------------------------------------------------------------
+
+- name: "d1ii: injunction entered 3 years ago still restrains the promoter"
+  require_approved: false
+  facts: &inj {<<: *ev, badactor.event_type: court_injunction, badactor.within_5y_before_sale: true,
+               badactor.in_effect_at_sale: true, badactor.subject_matter_covered: true}
+  expect: {verdict: violation, findings: {us.regd.506d1ii.court_injunction: violation}}
+- name: "d1ii: injunction has lapsed by the time of sale"
+  require_approved: false
+  facts: {<<: *inj, badactor.in_effect_at_sale: false}
+  expect: {verdict: compliant, findings: {}}
+- name: "d1ii: whether it still restrains unknown -> escalate"
+  require_approved: false
+  facts: {<<: *inj, badactor.in_effect_at_sale: null}
+  expect: {verdict: escalate, findings: {us.regd.506d1ii.court_injunction: escalate}}
+
+- name: "d1iii: fraud-based state securities final order 8 years ago, no longer barring"
+  require_approved: false
+  facts: &fo {<<: *ev, badactor.event_type: regulator_final_order, badactor.in_effect_at_sale: false,
+              badactor.final_order_fraud_based: true, badactor.within_10y_before_sale: true}
+  expect: {verdict: violation, findings: {us.regd.506d1iii.regulator_final_order: violation}}
+- name: "d1iii: non-fraud final order, no current bar -> not disqualifying"
+  require_approved: false
+  facts: {<<: *fo, badactor.final_order_fraud_based: false}
+  expect: {verdict: compliant, findings: {}}
+- name: "d1iii: basis of the order unknown -> escalate"
+  require_approved: false
+  facts: {<<: *fo, badactor.final_order_fraud_based: null}
+  expect: {verdict: escalate, findings: {us.regd.506d1iii.regulator_final_order: escalate}}
+
+- name: "d1iv: Commission order suspending an investment manager's registration, in effect"
+  require_approved: false
+  facts: &ro {<<: *ev, badactor.event_type: commission_registration_order, badactor.in_effect_at_sale: true}
+  expect: {verdict: violation, findings: {us.regd.506d1iv.commission_registration_order: violation}}
+- name: "d1iv: suspension served before the sale"
+  require_approved: false
+  facts: {<<: *ro, badactor.in_effect_at_sale: false}
+  expect: {verdict: compliant, findings: {}}
+- name: "d1iv: unknown -> escalate"
+  require_approved: false
+  facts: {<<: *ro, badactor.in_effect_at_sale: null}
+  expect: {verdict: escalate, findings: {us.regd.506d1iv.commission_registration_order: escalate}}
+
+- name: "d1v: Commission cease-and-desist for a section 5 violation, 2 years ago"
+  require_approved: false
+  facts: &cd {<<: *ev, badactor.event_type: commission_cease_and_desist, badactor.within_5y_before_sale: true,
+              badactor.in_effect_at_sale: true, badactor.subject_matter_covered: true}
+  expect: {verdict: violation, findings: {us.regd.506d1v.commission_cease_and_desist: violation}}
+- name: "d1v: cease-and-desist under a non-scienter provision -> not listed"
+  require_approved: false
+  facts: {<<: *cd, badactor.subject_matter_covered: false}
+  expect: {verdict: compliant, findings: {}}
+- name: "d1v: entry date unknown -> escalate"
+  require_approved: false
+  facts: {<<: *cd, badactor.within_5y_before_sale: null}
+  expect: {verdict: escalate, findings: {us.regd.506d1v.commission_cease_and_desist: escalate}}
+
+- name: "d1vi: paid solicitor currently barred by FINRA for unethical conduct"
+  require_approved: false
+  facts: &sro {<<: *ev, badactor.event_type: sro_suspension_or_expulsion, badactor.in_effect_at_sale: true,
+               badactor.subject_matter_covered: true}
+  expect: {verdict: violation, findings: {us.regd.506d1vi.sro_suspension: violation}}
+- name: "d1vi: suspension ended before the sale"
+  require_approved: false
+  facts: {<<: *sro, badactor.in_effect_at_sale: false}
+  expect: {verdict: compliant, findings: {}}
+- name: "d1vi: unknown -> escalate"
+  require_approved: false
+  facts: {<<: *sro, badactor.subject_matter_covered: null}
+  expect: {verdict: escalate, findings: {us.regd.506d1vi.sro_suspension: escalate}}
+
+- name: "d1vii: issuer's earlier registration statement was the subject of a stop order 4 years ago"
+  require_approved: false
+  facts: &so {<<: *ev, badactor.event_type: stop_or_suspension_order, badactor.subject_role: issuer,
+              badactor.within_5y_before_sale: true, badactor.in_effect_at_sale: false}
+  expect: {verdict: violation, findings: {us.regd.506d1vii.stop_order: violation}}
+- name: "d1vii: pending stop-order proceeding at the time of sale"
+  require_approved: false
+  facts: {<<: *so, badactor.within_5y_before_sale: false, badactor.in_effect_at_sale: true}
+  expect: {verdict: violation, findings: {us.regd.506d1vii.stop_order: violation}}
+- name: "d1vii: stop order 6 years ago, nothing pending"
+  require_approved: false
+  facts: {<<: *so, badactor.within_5y_before_sale: false, badactor.in_effect_at_sale: false}
+  expect: {verdict: compliant, findings: {}}
+- name: "d1vii: unknown -> escalate"
+  require_approved: false
+  facts: {<<: *so, badactor.within_5y_before_sale: null, badactor.in_effect_at_sale: false}
+  expect: {verdict: escalate, findings: {us.regd.506d1vii.stop_order: escalate}}
+
+- name: "d1viii: USPS temporary restraining order in force at sale"
+  require_approved: false
+  facts: &us {<<: *ev, badactor.event_type: usps_order, badactor.within_5y_before_sale: false,
+              badactor.in_effect_at_sale: true}
+  expect: {verdict: violation, findings: {us.regd.506d1viii.usps_order: violation}}
+- name: "d1viii: USPS order 7 years ago, nothing current"
+  require_approved: false
+  facts: {<<: *us, badactor.in_effect_at_sale: false}
+  expect: {verdict: compliant, findings: {}}
+- name: "d1viii: unknown -> escalate"
+  require_approved: false
+  facts: {<<: *us, badactor.in_effect_at_sale: null}
+  expect: {verdict: escalate, findings: {us.regd.506d1viii.usps_order: escalate}}
+
+# --- 506(e) --------------------------------------------------------------------------------------
+
+- name: "506e: pre-2013 matter described to purchasers in writing -> compliant"
+  require_approved: false
+  facts: &pre {<<: *ev, badactor.pre2013_matter_would_disqualify: true, badactor.pre2013_matter_disclosed: true}
+  expect: {verdict: compliant, findings: {}}
+- name: "506e: undisclosed pre-2013 matter the issuer could not have known of -> reliance preserved"
+  require_approved: false
+  facts: {<<: *pre, badactor.pre2013_matter_disclosed: false, diligence.issuer_knew: false,
+          diligence.factual_inquiry_made: true, diligence.could_not_have_known: true}
+  expect: {verdict: compliant, findings: {}}
+- name: "506e: undisclosed pre-2013 matter the issuer knew of"
+  require_approved: false
+  facts: {<<: *pre, badactor.pre2013_matter_disclosed: false}
+  expect: {verdict: violation, findings: {us.regd.506e.pre2013_matters_not_disclosed: violation}}
+- name: "506e: disclosure unknown -> escalate"
+  require_approved: false
+  facts: {<<: *pre, badactor.pre2013_matter_disclosed: null}
+  expect: {verdict: escalate, findings: {us.regd.506e.pre2013_matters_not_disclosed: escalate}}

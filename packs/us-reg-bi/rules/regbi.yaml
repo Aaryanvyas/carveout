@@ -1,0 +1,164 @@
+# Regulation Best Interest, 17 CFR 240.15l-1(a). No provision cited here carries an exception
+# marker; the only marker in the section is (b)'s "Unless otherwise provided", which only governs
+# how terms are read (the pack cites (b)(1) in its scope, not in any rule).
+#
+# Structure of the text: (a)(1) states the obligation; (a)(2) says it "shall be satisfied if"
+# the four component obligations (i)-(iv) are met. Read literally, (a)(2) is a sufficient
+# condition, which is why the (a)(1) rule below is defeated when every component is met. The
+# component rules treat each component as mandatory, following the adopting release (Release No.
+# 34-86031, 2019), which describes the obligation as satisfied only if all four components are
+# complied with. Reviewers should confirm that reading before any component rule is approved.
+
+- id: us.regbi.a1.best_interest
+  title: Recommendation to a retail customer not in the customer's best interest
+  cites: ["ecfr:17-CFR-240.15l-1(a)(1)"]
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies: rec.is_securities_recommendation
+  violated: {not: rec.best_interest}
+  exceptions:
+    - id: a2-components-satisfied
+      cites:
+        - "ecfr:17-CFR-240.15l-1(a)(2)"
+        - "ecfr:17-CFR-240.15l-1(a)(2)(i)"
+        - "ecfr:17-CFR-240.15l-1(a)(2)(ii)"
+        - "ecfr:17-CFR-240.15l-1(a)(2)(iii)"
+        - "ecfr:17-CFR-240.15l-1(a)(2)(iv)"
+      handles: []
+      status: encoded
+      reason: >
+        (a)(2): the (a)(1) obligation "shall be satisfied if" the disclosure, care, conflict of
+        interest and compliance obligations are all met.
+      when:
+        all:
+          - disclosure.in_writing_at_or_before_recommendation
+          - disclosure.capacity
+          - disclosure.fees_and_costs
+          - disclosure.services_and_limitations
+          - disclosure.conflicts
+          - care.reasonable_basis_some_customers
+          - care.reasonable_basis_this_customer
+          - any: [{not: rec.part_of_series}, care.series_not_excessive]
+          - firm.pp_conflicts_disclose_or_eliminate
+          - firm.pp_conflicts_mitigate_associated_person_incentives
+          - firm.pp_limitations_disclose_and_prevent
+          - firm.pp_sales_contests_eliminate
+          - firm.pp_regbi_compliance
+
+# --- Disclosure obligation (a)(2)(i) -----------------------------------------------------------
+
+- id: us.regbi.a2i.disclosure_not_written_or_late
+  title: Reg BI disclosure not given in writing prior to or at the time of the recommendation
+  cites: ["ecfr:17-CFR-240.15l-1(a)(2)(i)"]
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies: rec.is_securities_recommendation
+  violated: {not: disclosure.in_writing_at_or_before_recommendation}
+  exceptions: []
+
+- id: us.regbi.a2iA.relationship_disclosure_incomplete
+  title: Material facts on the scope and terms of the relationship not fully and fairly disclosed
+  cites:
+    - "ecfr:17-CFR-240.15l-1(a)(2)(i)(A)"
+    - "ecfr:17-CFR-240.15l-1(a)(2)(i)(A)(1)"
+    - "ecfr:17-CFR-240.15l-1(a)(2)(i)(A)(2)"
+    - "ecfr:17-CFR-240.15l-1(a)(2)(i)(A)(3)"
+  status: draft
+  review: {by: null, at: null, notes: null}
+  notes: >
+    (A) lists (1)-(3) as included items ("including"); other material facts about the scope and
+    terms of the relationship are not modelled and are left to rec.best_interest review.
+  applies: rec.is_securities_recommendation
+  violated:
+    not: {all: [disclosure.capacity, disclosure.fees_and_costs, disclosure.services_and_limitations]}
+  exceptions: []
+
+- id: us.regbi.a2iB.conflicts_not_disclosed
+  title: Material facts about conflicts of interest associated with the recommendation not disclosed
+  cites: ["ecfr:17-CFR-240.15l-1(a)(2)(i)(B)"]
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies: rec.is_securities_recommendation
+  violated: {not: disclosure.conflicts}
+  exceptions: []
+
+# --- Care obligation (a)(2)(ii) ----------------------------------------------------------------
+
+- id: us.regbi.a2iiA.no_reasonable_basis_any_customer
+  title: No reasonable basis that the recommendation could be in the best interest of at least some retail customers
+  cites: ["ecfr:17-CFR-240.15l-1(a)(2)(ii)", "ecfr:17-CFR-240.15l-1(a)(2)(ii)(A)"]
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies: rec.is_securities_recommendation
+  violated: {not: care.reasonable_basis_some_customers}
+  exceptions: []
+
+- id: us.regbi.a2iiB.not_in_this_customers_best_interest
+  title: No reasonable basis that the recommendation is in this retail customer's best interest
+  cites: ["ecfr:17-CFR-240.15l-1(a)(2)(ii)", "ecfr:17-CFR-240.15l-1(a)(2)(ii)(B)"]
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies: rec.is_securities_recommendation
+  violated: {not: care.reasonable_basis_this_customer}
+  exceptions: []
+
+- id: us.regbi.a2iiC.excessive_series
+  title: Series of recommended transactions excessive or not in the customer's best interest taken together
+  cites: ["ecfr:17-CFR-240.15l-1(a)(2)(ii)", "ecfr:17-CFR-240.15l-1(a)(2)(ii)(C)"]
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies: {all: [rec.is_securities_recommendation, rec.part_of_series]}
+  violated: {not: care.series_not_excessive}
+  exceptions: []
+
+# --- Conflict of interest obligation (a)(2)(iii): firm policies and procedures -----------------
+
+- id: us.regbi.a2iiiA.conflicts_pp
+  title: No written policies and procedures to identify and disclose or eliminate conflicts of interest
+  cites: ["ecfr:17-CFR-240.15l-1(a)(2)(iii)", "ecfr:17-CFR-240.15l-1(a)(2)(iii)(A)"]
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies: rec.is_securities_recommendation
+  violated: {not: firm.pp_conflicts_disclose_or_eliminate}
+  exceptions: []
+
+- id: us.regbi.a2iiiB.incentive_conflicts_pp
+  title: No written policies and procedures to identify and mitigate associated-person incentive conflicts
+  cites: ["ecfr:17-CFR-240.15l-1(a)(2)(iii)", "ecfr:17-CFR-240.15l-1(a)(2)(iii)(B)"]
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies: rec.is_securities_recommendation
+  violated: {not: firm.pp_conflicts_mitigate_associated_person_incentives}
+  exceptions: []
+
+- id: us.regbi.a2iiiC.material_limitations_pp
+  title: No written policies and procedures on material limitations on recommendable products
+  cites:
+    - "ecfr:17-CFR-240.15l-1(a)(2)(iii)"
+    - "ecfr:17-CFR-240.15l-1(a)(2)(iii)(C)(1)"
+    - "ecfr:17-CFR-240.15l-1(a)(2)(iii)(C)(2)"
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies: rec.is_securities_recommendation
+  violated: {not: firm.pp_limitations_disclose_and_prevent}
+  exceptions: []
+
+- id: us.regbi.a2iiiD.sales_contests_pp
+  title: No written policies and procedures to identify and eliminate time-limited sales contests, quotas, bonuses and non-cash compensation
+  cites: ["ecfr:17-CFR-240.15l-1(a)(2)(iii)", "ecfr:17-CFR-240.15l-1(a)(2)(iii)(D)"]
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies: rec.is_securities_recommendation
+  violated: {not: firm.pp_sales_contests_eliminate}
+  exceptions: []
+
+# --- Compliance obligation (a)(2)(iv) ----------------------------------------------------------
+
+- id: us.regbi.a2iv.compliance_pp
+  title: No written policies and procedures reasonably designed to achieve compliance with Regulation Best Interest
+  cites: ["ecfr:17-CFR-240.15l-1(a)(2)(iv)"]
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies: rec.is_securities_recommendation
+  violated: {not: firm.pp_regbi_compliance}
+  exceptions: []

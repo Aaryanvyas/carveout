@@ -1,0 +1,477 @@
+# Golden scenarios for us-ia-marketing. Rules are draft, so scenarios asserting violation or
+# compliant set require_approved: false. `null` means unknown. The base advertisement (&ok)
+# contains every regulated feature, each presented compliantly.
+
+- name: "compliant: every feature present and compliant"
+  require_approved: false
+  facts: &ok
+    adviser.sec_registered_or_required: true
+    comm.offers_advisory_services: true
+    comm.more_than_one_recipient: true
+    comm.extemporaneous_live_oral: false
+    comm.required_regulatory_content: false
+    comm.hypothetical_delivery: other
+    ad.untrue_or_misleading_omission: false
+    ad.unsubstantiated_material_fact: false
+    ad.misleading_implication: false
+    ad.discusses_benefits: true
+    ad.benefits_risks_fair_balanced: true
+    ad.references_specific_advice: true
+    ad.specific_advice_fair_balanced: true
+    ad.performance_selection_not_fair_balanced: false
+    ad.otherwise_materially_misleading: false
+    te.testimonial_or_endorsement: true
+    te.compensation_usd_cents_12m: 500000
+    te.b1i_disclosures: true
+    te.b1ii_b1iii_disclosures: true
+    te.b2i_reasonable_basis: true
+    te.b2ii_written_agreement: true
+    te.giver_is_adviser_affiliate: false
+    te.giver_is_registered_bd: false
+    te.giver_506d_covered_not_disqualifying: false
+    te.giver_disqualifying_commission_action: false
+    te.giver_disqualifying_event: false
+    te.matters_all_before_2021_05_04: false
+    te.event_relief_order: false
+    rating.included: true
+    rating.survey_reasonable_basis: true
+    rating.disclosures: true
+    perf.gross_presented: true
+    perf.net_equal_prominence_comparable: true
+    perf.net_same_period_and_methodology: true
+    perf.portfolio_results_presented: true
+    perf.only_private_fund_portfolios: false
+    perf.periods_1_5_10_presented: true
+    perf.periods_equal_prominence_recent_year_end: true
+    perf.all_hypothetical: false
+    perf.claims_sec_approval: false
+    perf.related_presented: true
+    perf.related_includes_all: true
+    perf.extracted_presented: true
+    perf.total_portfolio_provided_or_offered: true
+    perf.hypothetical_presented: true
+    perf.hypo_pp_relevance: true
+    perf.hypo_criteria_assumptions: true
+    perf.hypo_risks_limitations: true
+    perf.hypo_only_interactive_tool: false
+    perf.hypo_only_predecessor: false
+    perf.predecessor_presented: true
+    pred.personnel_manage_at_adviser: true
+    pred.accounts_sufficiently_similar: true
+    pred.all_similar_accounts_advertised: true
+    pred.disclosures: true
+  expect: {verdict: compliant, findings: {}}
+
+- name: "default require_approved: draft rules cannot vouch for compliance"
+  facts: *ok
+  expect: {verdict: escalate, findings: {}}
+
+# --- scope: adviser and the (e)(1) advertisement definition --------------------------------------
+
+- name: "scope: adviser neither registered nor required to be -> not_applicable"
+  require_approved: false
+  facts: {<<: *ok, adviser.sec_registered_or_required: false}
+  expect: {verdict: not_applicable, findings: {}}
+
+- name: "scope: extemporaneous live oral pitch, no paid testimonial -> not an advertisement"
+  require_approved: false
+  facts: {<<: *ok, comm.extemporaneous_live_oral: true, te.testimonial_or_endorsement: false,
+          te.compensation_usd_cents_12m: 0}
+  expect: {verdict: not_applicable, findings: {}}
+
+- name: "scope: live oral pitch but a compensated testimonial is still an advertisement ((e)(1)(ii))"
+  require_approved: false
+  facts: {<<: *ok, comm.extemporaneous_live_oral: true, te.b2ii_written_agreement: false}
+  expect: {verdict: violation, findings: {us.ia.mkt.b2ii.no_written_agreement: violation}}
+
+- name: "scope: hypothetical performance sent to one person on unsolicited request -> not an advertisement"
+  require_approved: false
+  facts: {<<: *ok, comm.more_than_one_recipient: false, comm.hypothetical_delivery: unsolicited_request,
+          te.testimonial_or_endorsement: false, te.compensation_usd_cents_12m: 0,
+          perf.hypo_risks_limitations: false}
+  expect: {verdict: not_applicable, findings: {}}
+
+- name: "scope: hypothetical performance sent to one person unprompted is an advertisement"
+  require_approved: false
+  facts: {<<: *ok, comm.more_than_one_recipient: false, comm.hypothetical_delivery: other,
+          te.testimonial_or_endorsement: false, te.compensation_usd_cents_12m: 0,
+          perf.hypo_risks_limitations: false}
+  expect: {verdict: violation, findings: {us.ia.mkt.d6.hypothetical: violation}}
+
+- name: "scope: one recipient, no hypothetical, no paid testimonial -> not an advertisement"
+  require_approved: false
+  facts: {<<: *ok, comm.more_than_one_recipient: false, perf.hypothetical_presented: false,
+          te.testimonial_or_endorsement: false, te.compensation_usd_cents_12m: 0}
+  expect: {verdict: not_applicable, findings: {}}
+
+- name: "scope: required regulatory filing content -> not an advertisement"
+  require_approved: false
+  facts: {<<: *ok, comm.required_regulatory_content: true}
+  expect: {verdict: not_applicable, findings: {}}
+
+- name: "scope: unknown whether services are offered, no testimonial -> escalate"
+  require_approved: false
+  facts: {<<: *ok, comm.offers_advisory_services: null, te.testimonial_or_endorsement: false,
+          te.compensation_usd_cents_12m: 0}
+  expect: {verdict: escalate, findings: {}}
+
+# --- (a) general prohibitions --------------------------------------------------------------------
+
+- name: "a1: untrue statement of material fact"
+  require_approved: false
+  facts: {<<: *ok, ad.untrue_or_misleading_omission: true}
+  expect: {verdict: violation, findings: {us.ia.mkt.a1.untrue_or_omission: violation}}
+- name: "a1: unknown -> escalate"
+  require_approved: false
+  facts: {<<: *ok, ad.untrue_or_misleading_omission: null}
+  expect: {verdict: escalate, findings: {us.ia.mkt.a1.untrue_or_omission: escalate}}
+
+- name: "a2: claim the adviser cannot substantiate"
+  require_approved: false
+  facts: {<<: *ok, ad.unsubstantiated_material_fact: true}
+  expect: {verdict: violation, findings: {us.ia.mkt.a2.unsubstantiated: violation}}
+- name: "a2: unknown -> escalate"
+  require_approved: false
+  facts: {<<: *ok, ad.unsubstantiated_material_fact: null}
+  expect: {verdict: escalate, findings: {us.ia.mkt.a2.unsubstantiated: escalate}}
+
+- name: "a3: misleading implication about the adviser"
+  require_approved: false
+  facts: {<<: *ok, ad.misleading_implication: true}
+  expect: {verdict: violation, findings: {us.ia.mkt.a3.misleading_implication: violation}}
+- name: "a3: unknown -> escalate"
+  require_approved: false
+  facts: {<<: *ok, ad.misleading_implication: null}
+  expect: {verdict: escalate, findings: {us.ia.mkt.a3.misleading_implication: escalate}}
+
+- name: "a4: benefits touted without balanced risks"
+  require_approved: false
+  facts: {<<: *ok, ad.benefits_risks_fair_balanced: false}
+  expect: {verdict: violation, findings: {us.ia.mkt.a4.benefits_without_risks: violation}}
+- name: "a4: no benefits discussed -> balance never assessed, no finding"
+  require_approved: false
+  facts: {<<: *ok, ad.discusses_benefits: false, ad.benefits_risks_fair_balanced: null}
+  expect: {verdict: compliant, findings: {}}
+- name: "a4: balance unknown -> escalate"
+  require_approved: false
+  facts: {<<: *ok, ad.benefits_risks_fair_balanced: null}
+  expect: {verdict: escalate, findings: {us.ia.mkt.a4.benefits_without_risks: escalate}}
+
+- name: "a5: only winning picks shown"
+  require_approved: false
+  facts: {<<: *ok, ad.specific_advice_fair_balanced: false}
+  expect: {verdict: violation, findings: {us.ia.mkt.a5.specific_advice_unbalanced: violation}}
+- name: "a5: no specific advice referenced -> no finding"
+  require_approved: false
+  facts: {<<: *ok, ad.references_specific_advice: false, ad.specific_advice_fair_balanced: false}
+  expect: {verdict: compliant, findings: {}}
+- name: "a5: unknown -> escalate"
+  require_approved: false
+  facts: {<<: *ok, ad.references_specific_advice: null, ad.specific_advice_fair_balanced: false}
+  expect: {verdict: escalate, findings: {us.ia.mkt.a5.specific_advice_unbalanced: escalate}}
+
+- name: "a6: cherry-picked periods"
+  require_approved: false
+  facts: {<<: *ok, ad.performance_selection_not_fair_balanced: true}
+  expect: {verdict: violation, findings: {us.ia.mkt.a6.performance_cherry_picking: violation}}
+- name: "a6: unknown -> escalate"
+  require_approved: false
+  facts: {<<: *ok, ad.performance_selection_not_fair_balanced: null}
+  expect: {verdict: escalate, findings: {us.ia.mkt.a6.performance_cherry_picking: escalate}}
+
+- name: "a7: otherwise materially misleading"
+  require_approved: false
+  facts: {<<: *ok, ad.otherwise_materially_misleading: true}
+  expect: {verdict: violation, findings: {us.ia.mkt.a7.otherwise_misleading: violation}}
+- name: "a7: unknown -> escalate"
+  require_approved: false
+  facts: {<<: *ok, ad.otherwise_materially_misleading: null}
+  expect: {verdict: escalate, findings: {us.ia.mkt.a7.otherwise_misleading: escalate}}
+
+# --- (b) testimonials and endorsements -----------------------------------------------------------
+
+- name: "b1i: paid endorsement without prominent disclosures"
+  require_approved: false
+  facts: {<<: *ok, te.b1i_disclosures: false}
+  expect: {verdict: violation, findings: {us.ia.mkt.b1i.testimonial_prominent_disclosures: violation}}
+- name: "b1i: no testimonial in the ad -> no finding"
+  require_approved: false
+  facts: {<<: *ok, comm.more_than_one_recipient: true, te.testimonial_or_endorsement: false,
+          te.compensation_usd_cents_12m: 0, te.b1i_disclosures: false, te.b2ii_written_agreement: false}
+  expect: {verdict: compliant, findings: {}}
+- name: "b1i: disclosures unknown -> escalate"
+  require_approved: false
+  facts: {<<: *ok, te.b1i_disclosures: null}
+  expect: {verdict: escalate, findings: {us.ia.mkt.b1i.testimonial_prominent_disclosures: escalate}}
+- name: "b4ii: employee testimonial, affiliation apparent and documented -> (b)(1) and (b)(2)(ii) lifted"
+  require_approved: false
+  facts: {<<: *ok, te.giver_is_adviser_affiliate: true, te.affiliation_apparent_or_disclosed: true,
+          te.affiliate_status_documented: true, te.b1i_disclosures: false,
+          te.b1ii_b1iii_disclosures: false, te.b2ii_written_agreement: false}
+  expect: {verdict: compliant, findings: {}}
+- name: "b4ii: employee testimonial, status not documented -> no exemption"
+  require_approved: false
+  facts: {<<: *ok, te.giver_is_adviser_affiliate: true, te.affiliation_apparent_or_disclosed: true,
+          te.affiliate_status_documented: false, te.b1i_disclosures: false}
+  expect: {verdict: violation, findings: {us.ia.mkt.b1i.testimonial_prominent_disclosures: violation}}
+- name: "b4ii: affiliate exemption does not lift (b)(2)(i)"
+  require_approved: false
+  facts: {<<: *ok, te.giver_is_adviser_affiliate: true, te.affiliation_apparent_or_disclosed: true,
+          te.affiliate_status_documented: true, te.b2i_reasonable_basis: false}
+  expect: {verdict: violation, findings: {us.ia.mkt.b2i.no_reasonable_basis: violation}}
+- name: "b4iiiA: broker-dealer Reg BI recommendation -> all of (b)(1) lifted"
+  require_approved: false
+  facts: {<<: *ok, te.giver_is_registered_bd: true, te.is_regbi_recommendation: true,
+          te.bd_statutorily_disqualified: false, te.b1i_disclosures: false,
+          te.b1ii_b1iii_disclosures: false}
+  expect: {verdict: compliant, findings: {}}
+
+- name: "b1ii-iii: compensation terms not disclosed"
+  require_approved: false
+  facts: {<<: *ok, te.b1ii_b1iii_disclosures: false}
+  expect: {verdict: violation, findings: {us.ia.mkt.b1ii_iii.compensation_terms_and_conflicts: violation}}
+- name: "b1ii-iii: unknown -> escalate"
+  require_approved: false
+  facts: {<<: *ok, te.b1ii_b1iii_disclosures: null}
+  expect: {verdict: escalate, findings: {us.ia.mkt.b1ii_iii.compensation_terms_and_conflicts: escalate}}
+- name: "b4iiiB: broker-dealer to non-retail audience lifts (b)(1)(ii)-(iii) only, not (b)(1)(i)"
+  require_approved: false
+  facts: {<<: *ok, te.giver_is_registered_bd: true, te.is_regbi_recommendation: false,
+          te.audience_not_retail_customers: true, te.bd_statutorily_disqualified: false,
+          te.b1i_disclosures: false, te.b1ii_b1iii_disclosures: false}
+  expect: {verdict: violation, findings: {us.ia.mkt.b1i.testimonial_prominent_disclosures: violation}}
+- name: "b4iiiB: broker-dealer to non-retail audience, (b)(1)(i) made -> compliant"
+  require_approved: false
+  facts: {<<: *ok, te.giver_is_registered_bd: true, te.is_regbi_recommendation: false,
+          te.audience_not_retail_customers: true, te.bd_statutorily_disqualified: false,
+          te.b1ii_b1iii_disclosures: false}
+  expect: {verdict: compliant, findings: {}}
+
+- name: "b2i: no reasonable basis"
+  require_approved: false
+  facts: {<<: *ok, te.b2i_reasonable_basis: false}
+  expect: {verdict: violation, findings: {us.ia.mkt.b2i.no_reasonable_basis: violation}}
+- name: "b2i: unknown -> escalate"
+  require_approved: false
+  facts: {<<: *ok, te.b2i_reasonable_basis: null}
+  expect: {verdict: escalate, findings: {us.ia.mkt.b2i.no_reasonable_basis: escalate}}
+
+- name: "b2ii: paid promoter ($5,000) without written agreement"
+  require_approved: false
+  facts: {<<: *ok, te.b2ii_written_agreement: false}
+  expect: {verdict: violation, findings: {us.ia.mkt.b2ii.no_written_agreement: violation}}
+- name: "b4i: de minimis compensation of exactly $1,000 -> no written agreement needed"
+  require_approved: false
+  facts: {<<: *ok, te.compensation_usd_cents_12m: 100000, te.b2ii_written_agreement: false}
+  expect: {verdict: compliant, findings: {}}
+- name: "b4i: $1,000.01 is not de minimis"
+  require_approved: false
+  facts: {<<: *ok, te.compensation_usd_cents_12m: 100001, te.b2ii_written_agreement: false}
+  expect: {verdict: violation, findings: {us.ia.mkt.b2ii.no_written_agreement: violation}}
+- name: "b2ii: no agreement and amount paid unknown -> escalate"
+  require_approved: false
+  facts: {<<: *ok, te.compensation_usd_cents_12m: null, te.b2ii_written_agreement: false}
+  expect: {verdict: escalate, findings: {us.ia.mkt.b2ii.no_written_agreement: escalate}}
+- name: "b2ii: agreement unknown -> escalate"
+  require_approved: false
+  facts: {<<: *ok, te.b2ii_written_agreement: null}
+  expect: {verdict: escalate, findings: {us.ia.mkt.b2ii.no_written_agreement: escalate}}
+
+- name: "b3: paying a promoter the adviser knows is barred by the Commission"
+  require_approved: false
+  facts: {<<: *ok, te.giver_disqualifying_commission_action: true, te.adviser_knew_or_should_have_known: true}
+  expect: {verdict: violation, findings: {us.ia.mkt.b3.ineligible_commission_action: violation}}
+- name: "b3: barred promoter, adviser could not have known with reasonable care -> no finding"
+  require_approved: false
+  facts: {<<: *ok, te.giver_disqualifying_commission_action: true, te.adviser_knew_or_should_have_known: false}
+  expect: {verdict: compliant, findings: {}}
+- name: "b3: barred promoter, adviser's knowledge unknown -> escalate"
+  require_approved: false
+  facts: {<<: *ok, te.giver_disqualifying_commission_action: true, te.adviser_knew_or_should_have_known: null}
+  expect: {verdict: escalate, findings: {us.ia.mkt.b3.ineligible_commission_action: escalate}}
+- name: "b4i: barred promoter paid only $500 -> de minimis lifts (b)(3)"
+  require_approved: false
+  facts: {<<: *ok, te.compensation_usd_cents_12m: 50000, te.giver_disqualifying_commission_action: true,
+          te.adviser_knew_or_should_have_known: true}
+  expect: {verdict: compliant, findings: {}}
+- name: "b4iiiC: broker-dealer not statutorily disqualified -> (b)(3) lifted"
+  require_approved: false
+  facts: {<<: *ok, te.giver_is_registered_bd: true, te.is_regbi_recommendation: false,
+          te.bd_statutorily_disqualified: false, te.giver_disqualifying_event: true,
+          te.adviser_knew_or_should_have_known: true}
+  expect: {verdict: compliant, findings: {}}
+- name: "b3: pre-May-2021 matter, counsel's view on the former rule unknown -> escalate"
+  require_approved: false
+  facts: {<<: *ok, te.giver_disqualifying_commission_action: true, te.adviser_knew_or_should_have_known: true,
+          te.matters_all_before_2021_05_04: true}
+  expect: {verdict: escalate, findings: {us.ia.mkt.b3.ineligible_commission_action: escalate}}
+- name: "b3: pre-May-2021 matter not disqualifying under former 206(4)-3 -> no finding"
+  require_approved: false
+  facts: {<<: *ok, te.giver_disqualifying_commission_action: true, te.adviser_knew_or_should_have_known: true,
+          te.matters_all_before_2021_05_04: true, te.matters_not_disqualifying_under_former_206_4_3: true}
+  expect: {verdict: compliant, findings: {}}
+
+- name: "b3: paying a promoter with a known disqualifying event"
+  require_approved: false
+  facts: {<<: *ok, te.giver_disqualifying_event: true, te.adviser_knew_or_should_have_known: true}
+  expect: {verdict: violation, findings: {us.ia.mkt.b3.ineligible_disqualifying_event: violation}}
+- name: "e4vi: event covered by a complied-with relief order and disclosed in the ad -> not disqualifying"
+  require_approved: false
+  facts: {<<: *ok, te.giver_disqualifying_event: true, te.adviser_knew_or_should_have_known: true,
+          te.event_relief_order: true, te.relief_order_terms_complied: true,
+          te.relief_order_statement_included: true}
+  expect: {verdict: compliant, findings: {}}
+- name: "e4vi: relief order but the ad omits the required statement -> violation"
+  require_approved: false
+  facts: {<<: *ok, te.giver_disqualifying_event: true, te.adviser_knew_or_should_have_known: true,
+          te.event_relief_order: true, te.relief_order_terms_complied: true,
+          te.relief_order_statement_included: false}
+  expect: {verdict: violation, findings: {us.ia.mkt.b3.ineligible_disqualifying_event: violation}}
+- name: "e4vi: relief order status unknown -> escalate"
+  require_approved: false
+  facts: {<<: *ok, te.giver_disqualifying_event: true, te.adviser_knew_or_should_have_known: true,
+          te.event_relief_order: null}
+  expect: {verdict: escalate, findings: {us.ia.mkt.b3.ineligible_disqualifying_event: escalate}}
+- name: "b4iv: promoter covered by Rule 506(d) and not disqualifying -> (b)(3) lifted"
+  require_approved: false
+  facts: {<<: *ok, te.giver_disqualifying_event: true, te.adviser_knew_or_should_have_known: true,
+          te.giver_506d_covered_not_disqualifying: true}
+  expect: {verdict: compliant, findings: {}}
+
+# --- (c) third-party ratings ---------------------------------------------------------------------
+
+- name: "c: rating without date and identity disclosures"
+  require_approved: false
+  facts: {<<: *ok, rating.disclosures: false}
+  expect: {verdict: violation, findings: {us.ia.mkt.c.third_party_rating: violation}}
+- name: "c: no rating included -> no finding"
+  require_approved: false
+  facts: {<<: *ok, rating.included: false, rating.disclosures: false, rating.survey_reasonable_basis: null}
+  expect: {verdict: compliant, findings: {}}
+- name: "c: survey design unknown -> escalate"
+  require_approved: false
+  facts: {<<: *ok, rating.survey_reasonable_basis: null}
+  expect: {verdict: escalate, findings: {us.ia.mkt.c.third_party_rating: escalate}}
+
+# --- (d) performance -----------------------------------------------------------------------------
+
+- name: "d1: gross performance without net"
+  require_approved: false
+  facts: {<<: *ok, perf.net_equal_prominence_comparable: false}
+  expect: {verdict: violation, findings: {us.ia.mkt.d1.gross_without_net: violation}}
+- name: "d1: net only, no gross -> no finding"
+  require_approved: false
+  facts: {<<: *ok, perf.gross_presented: false, perf.net_same_period_and_methodology: null}
+  expect: {verdict: compliant, findings: {}}
+- name: "d1: methodology match unknown -> escalate"
+  require_approved: false
+  facts: {<<: *ok, perf.net_same_period_and_methodology: null}
+  expect: {verdict: escalate, findings: {us.ia.mkt.d1.gross_without_net: escalate}}
+
+- name: "d2: separate account composite shown since inception only"
+  require_approved: false
+  facts: {<<: *ok, perf.periods_1_5_10_presented: false, perf.life_substituted_for_missing_periods: false}
+  expect: {verdict: violation, findings: {us.ia.mkt.d2.prescribed_periods: violation}}
+- name: "d2: three-year-old portfolio shows 1-year and life of portfolio -> 'except that' substitution"
+  require_approved: false
+  facts: {<<: *ok, perf.periods_1_5_10_presented: false, perf.life_substituted_for_missing_periods: true}
+  expect: {verdict: compliant, findings: {}}
+- name: "d2: periods end before the latest calendar year-end"
+  require_approved: false
+  facts: {<<: *ok, perf.periods_equal_prominence_recent_year_end: false}
+  expect: {verdict: violation, findings: {us.ia.mkt.d2.prescribed_periods: violation}}
+- name: "d2: private fund performance is outside (d)(2)"
+  require_approved: false
+  facts: {<<: *ok, perf.only_private_fund_portfolios: true, perf.periods_1_5_10_presented: false,
+          perf.life_substituted_for_missing_periods: false}
+  expect: {verdict: compliant, findings: {}}
+- name: "d2: (d)(6)(iii) proviso - only hypothetical performance, no prescribed periods"
+  require_approved: false
+  facts: {<<: *ok, perf.all_hypothetical: true, perf.periods_1_5_10_presented: false,
+          perf.life_substituted_for_missing_periods: false}
+  expect: {verdict: compliant, findings: {}}
+- name: "d2: period end date unknown -> escalate"
+  require_approved: false
+  facts: {<<: *ok, perf.periods_equal_prominence_recent_year_end: null}
+  expect: {verdict: escalate, findings: {us.ia.mkt.d2.prescribed_periods: escalate}}
+
+- name: "d3: 'SEC-reviewed performance' claim"
+  require_approved: false
+  facts: {<<: *ok, perf.claims_sec_approval: true}
+  expect: {verdict: violation, findings: {us.ia.mkt.d3.sec_approval_claim: violation}}
+- name: "d3: unknown -> escalate"
+  require_approved: false
+  facts: {<<: *ok, perf.claims_sec_approval: null}
+  expect: {verdict: escalate, findings: {us.ia.mkt.d3.sec_approval_claim: escalate}}
+
+- name: "d4: related portfolios dropped and results materially higher"
+  require_approved: false
+  facts: {<<: *ok, perf.related_includes_all: false, perf.related_exclusion_not_materially_higher: false,
+          perf.related_exclusion_preserves_periods: true}
+  expect: {verdict: violation, findings: {us.ia.mkt.d4.related_performance: violation}}
+- name: "d4: related portfolio dropped, not materially higher, periods intact -> proviso"
+  require_approved: false
+  facts: {<<: *ok, perf.related_includes_all: false, perf.related_exclusion_not_materially_higher: true,
+          perf.related_exclusion_preserves_periods: true}
+  expect: {verdict: compliant, findings: {}}
+- name: "d4: related portfolio dropped, effect unknown -> escalate"
+  require_approved: false
+  facts: {<<: *ok, perf.related_includes_all: false}
+  expect: {verdict: escalate, findings: {us.ia.mkt.d4.related_performance: escalate}}
+
+- name: "d5: extracted tech sleeve with no offer of total portfolio results"
+  require_approved: false
+  facts: {<<: *ok, perf.total_portfolio_provided_or_offered: false}
+  expect: {verdict: violation, findings: {us.ia.mkt.d5.extracted_performance: violation}}
+- name: "d5: extracted performance with an offer to provide the total portfolio promptly -> compliant"
+  require_approved: false
+  facts: {<<: *ok, perf.extracted_presented: true, perf.total_portfolio_provided_or_offered: true}
+  expect: {verdict: compliant, findings: {}}
+- name: "d5: extracted from a model portfolio only (all hypothetical) -> proviso"
+  require_approved: false
+  facts: {<<: *ok, perf.all_hypothetical: true, perf.total_portfolio_provided_or_offered: false}
+  expect: {verdict: compliant, findings: {}}
+- name: "d5: offer of total portfolio unknown -> escalate"
+  require_approved: false
+  facts: {<<: *ok, perf.total_portfolio_provided_or_offered: null}
+  expect: {verdict: escalate, findings: {us.ia.mkt.d5.extracted_performance: escalate}}
+
+- name: "d6: backtest without risks and limitations"
+  require_approved: false
+  facts: {<<: *ok, perf.hypo_risks_limitations: false}
+  expect: {verdict: violation, findings: {us.ia.mkt.d6.hypothetical: violation}}
+- name: "d6: interactive analysis tool with the (e)(8)(ii)(A) disclosures is not hypothetical"
+  require_approved: false
+  facts: {<<: *ok, perf.hypo_risks_limitations: false, perf.hypo_only_interactive_tool: true,
+          perf.interactive_tool_conditions: true}
+  expect: {verdict: compliant, findings: {}}
+- name: "d6: interactive tool missing its disclosures stays hypothetical"
+  require_approved: false
+  facts: {<<: *ok, perf.hypo_risks_limitations: false, perf.hypo_only_interactive_tool: true,
+          perf.interactive_tool_conditions: false}
+  expect: {verdict: violation, findings: {us.ia.mkt.d6.hypothetical: violation}}
+- name: "d6: compliant predecessor performance is not hypothetical"
+  require_approved: false
+  facts: {<<: *ok, perf.hypo_pp_relevance: false, perf.hypo_only_predecessor: true}
+  expect: {verdict: compliant, findings: {}}
+- name: "d6: policies unknown -> escalate"
+  require_approved: false
+  facts: {<<: *ok, perf.hypo_pp_relevance: null}
+  expect: {verdict: escalate, findings: {us.ia.mkt.d6.hypothetical: escalate}}
+
+- name: "d7: portability claim where the PM does not manage accounts at the adviser"
+  require_approved: false
+  facts: {<<: *ok, pred.personnel_manage_at_adviser: false}
+  expect: {verdict: violation, findings: {us.ia.mkt.d7.predecessor: violation}}
+- name: "d7: similar account omitted, not materially higher, periods intact -> compliant"
+  require_approved: false
+  facts: {<<: *ok, pred.all_similar_accounts_advertised: false, pred.exclusion_not_higher_and_periods_preserved: true}
+  expect: {verdict: compliant, findings: {}}
+- name: "d7: similar account omitted and results materially higher"
+  require_approved: false
+  facts: {<<: *ok, pred.all_similar_accounts_advertised: false, pred.exclusion_not_higher_and_periods_preserved: false}
+  expect: {verdict: violation, findings: {us.ia.mkt.d7.predecessor: violation}}
+- name: "d7: disclosure of the other entity unknown -> escalate"
+  require_approved: false
+  facts: {<<: *ok, pred.disclosures: null}
+  expect: {verdict: escalate, findings: {us.ia.mkt.d7.predecessor: escalate}}

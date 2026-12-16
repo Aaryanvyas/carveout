@@ -1,0 +1,132 @@
+pack: eu-mica-casp
+version: 0.1.0
+title: "EU MiCA Title V: crypto-asset service providers"
+description: >
+  Regulation (EU) 2023/1114 (MiCA), Title V: Art 59 authorisation (with the Art 4(5), Art 61
+  reverse-solicitation and Art 143(3) transitional carve-outs), Art 66 conduct and information
+  duties, Art 70 safekeeping of client crypto-assets and funds, Art 75(1)/(7) custody agreement
+  and segregation, Art 81 advice and portfolio management (suitability, inducements, warnings,
+  periodic statements). Cites the verbatim EUR-Lex corpus (consolidated 2024-01-09). Every rule
+  is draft: nobody has done legal review. Recitals are not cited as rules.
+  Citation fixes against the fixture-era eu-mica-crypto pack: authorisation is Art 59, not
+  Art 60 (Art 60 lets certain financial entities provide services after notification);
+  suitability is Art 81, not Art 72 (Art 72 is conflicts of interest); pre-contractual client
+  information is Art 66, not Art 67 (prudential requirements).
+jurisdictions: [EU]
+corpus: [eurlex/32023R1114]
+corpus_roots: [../../corpus]
+
+# Art 2(1): MiCA applies to persons that provide services related to crypto-assets in the Union;
+# Art 2(2)-(4) exclusions as in eu-mica-crypto.
+scope:
+  all:
+    - action.directed_at_union
+    - in: [product.kind, [crypto_asset_other, asset_referenced_token, e_money_token]]
+    - not: product.unique_non_fungible
+    - not: actor.excluded_by_art2_2
+scope_cites:
+  - "eurlex:32023R1114:art2(1)"
+  - "eurlex:32023R1114:art2(2)"
+  - "eurlex:32023R1114:art2(3)"
+  - "eurlex:32023R1114:art2(4)"
+# How the scope accounts for the Art 2 exclusions (lint L1 over scope_cites).
+scope_handles:
+  - id: art2-2-excluded-persons
+    handles: ["eurlex:32023R1114:art2(2)#m0527cc1a2b", "eurlex:32023R1114:art2(2)#m5c6ff2db56"]
+    status: encoded
+    reason: "Encoded in the scope as NOT actor.excluded_by_art2_2 (the fact lists the Art 2(2) persons)."
+  - id: art2-3-unique-non-fungible
+    handles: ["eurlex:32023R1114:art2(3)#m659a07ac84", "eurlex:32023R1114:art2(3)#mb45e677eb3"]
+    status: encoded
+    reason: "Encoded in the scope as NOT product.unique_non_fungible."
+  - id: art2-4-excluded-instruments
+    handles: ["eurlex:32023R1114:art2(4)#m530b7ae4d2", "eurlex:32023R1114:art2(4)#m94cc6b7406"]
+    status: encoded
+    reason: >
+      Encoded in the scope: product.kind = excluded_by_art2_4 (financial instruments, deposits,
+      funds, securitisation positions, insurance and pension products...) is outside the
+      product.kind values the scope admits.
+
+# Facts are about one action of a firm (providing a crypto-asset service to a client, or a
+# communication). "Reviewer judgement" facts need a human or audited extractor; none has a default.
+facts:
+  # --- scope -----------------------------------------------------------------------------------
+  action.directed_at_union: {type: bool, doc: "The action (providing a crypto-asset service, or a communication about crypto-asset services) is carried out in, or directed at clients in, the Union"}
+  product.kind:
+    type: enum
+    values: [crypto_asset_other, asset_referenced_token, e_money_token, excluded_by_art2_4,
+             not_a_crypto_asset]
+    doc: "MiCA classification of the crypto-asset concerned (see eu-mica-crypto)"
+  product.unique_non_fungible: {type: bool, doc: "Art 2(3): unique and not fungible with other crypto-assets"}
+  actor.excluded_by_art2_2: {type: bool, doc: "Art 2(2): intra-group-only service provider, insolvency liquidator/administrator, ECB/central bank/public authority, EIB, EFSF/ESM, public international organisation"}
+
+  # --- service and authorisation ------------------------------------------------------------------
+  service.provided: {type: bool, doc: "The action is the provision of a crypto-asset service (Art 3(1)(16)) to a client"}
+  service.kind:
+    type: enum
+    values: [custody_administration, trading_platform, exchange_for_funds, exchange_for_crypto,
+             execution_of_orders, placing, reception_transmission, advice, portfolio_management,
+             transfer]
+    doc: "Which Art 3(1)(16) crypto-asset service the action is"
+  firm.is_casp: {type: bool, doc: "The person is a crypto-asset service provider: authorised under Art 63, or a financial entity allowed to provide crypto-asset services under Art 60 (Art 3(1)(15))"}
+  firm.authorised_casp_for_service: {type: bool, doc: "Legal person or other undertaking authorised as a CASP under Art 63, and the authorisation specifies this service (Art 59(1)(a), 59(6))"}
+  firm.art60_entitled_for_service: {type: bool, doc: "Credit institution, CSD, investment firm, market operator, EMI, UCITS management company or AIFM allowed to provide this service under Art 60 (Art 59(1)(b))"}
+  firm.suggests_casp_status: {type: bool, doc: "Uses a name or corporate name, issues marketing communications or undertakes any other process suggesting it is a CASP or likely to create confusion in that respect (Art 59(5))"}
+  firm.third_country_firm: {type: bool, doc: "The firm is a third-country firm (Art 61)"}
+  client.exclusive_own_initiative: {type: bool, doc: "A client established or situated in the Union initiated the service at its own exclusive initiative (Art 61(1))"}
+  firm.solicited_union_clients: {type: bool, doc: "The firm, an entity acting on its behalf or with close links to it, or a person acting for such an entity, solicits clients or prospective clients in the Union by any means of communication, whatever any contractual clause or disclaimer says (Art 61(1), 2nd and 3rd subparas). Solicitation within intragroup relationships is not counted ('without prejudice to intragroup relationships')."}
+  service.new_type_marketed_to_client: {type: bool, doc: "The third-country firm markets new types of crypto-assets or crypto-asset services to that client (Art 61(2))"}
+  firm.provided_services_under_national_law_before_2024_12_30: {type: bool, doc: "The firm provided crypto-asset services in accordance with applicable (national) law before 30 December 2024 (Art 143(3))"}
+  firm.art63_decision_made: {type: bool, doc: "The firm has been granted or refused authorisation under Art 63 (Art 143(3))"}
+  firm.transitional_period_ended: {type: bool, doc: "On the date of the action, the Art 143(3) transitional period of the firm's Member State has ended (1 July 2026 at the latest; earlier where the Member State reduced it or did not apply it)"}
+  product.offers_exempt_under_art4_3: {type: bool, doc: "The crypto-asset's offers to the public are exempt under Art 4(3) (Art 4(5))"}
+  product.has_non_exempt_offer: {type: bool, doc: "There exists another offer to the public of the same crypto-asset that does not benefit from the exemption (Art 4(5)(a))"}
+  product.admitted_to_trading_platform: {type: bool, doc: "The crypto-asset is admitted to a trading platform (Art 4(5)(b))"}
+
+  # --- Art 66 -----------------------------------------------------------------------------------
+  casp.acted_in_best_interests: {type: bool, doc: "Acted honestly, fairly and professionally in accordance with the best interests of clients and prospective clients (Art 66(1)). Reviewer judgement."}
+  casp.client_information_fair_clear_not_misleading: {type: bool, doc: "Information provided to clients is fair, clear and not misleading (Art 66(2)). Reviewer judgement."}
+  promo.is_marketing_communication: {type: bool, doc: "The action is a marketing communication of the CASP"}
+  promo.identified_as_marketing: {type: bool, doc: "The marketing communication is identified as such (Art 66(2))"}
+  casp.misled_client_on_advantages: {type: bool, doc: "Deliberately or negligently misled a client about the real or perceived advantages of any crypto-asset (Art 66(2)). Reviewer judgement."}
+  casp.risk_warning_given: {type: bool, doc: "Warned the client of the risks associated with transactions in crypto-assets (Art 66(3))"}
+  product.white_paper_exists: {type: bool, doc: "A crypto-asset white paper exists for the crypto-asset the service relates to"}
+  casp.white_paper_hyperlinks_provided: {type: bool, doc: "Provided the client with hyperlinks to the crypto-asset white papers (Art 66(3))"}
+  casp.pricing_policies_prominent_on_website: {type: bool, doc: "Policies on pricing, costs and fees are publicly available in a prominent place on the website (Art 66(4))"}
+
+  # --- Art 70 -----------------------------------------------------------------------------------
+  casp.holds_client_crypto_assets: {type: bool, doc: "Holds crypto-assets belonging to clients or the means of access to them (Art 70(1))"}
+  casp.client_crypto_asset_safeguards: {type: bool, doc: "Has adequate arrangements to safeguard clients' ownership rights, especially on insolvency (Art 70(1)). Reviewer judgement."}
+  casp.used_client_crypto_assets_own_account: {type: bool, doc: "Used clients' crypto-assets for its own account (Art 70(1))"}
+  casp.received_client_funds: {type: bool, doc: "Received clients' funds (Art 3(1)(44)) in connection with the service"}
+  client_funds.are_e_money_tokens: {type: bool, doc: "The client funds received are e-money tokens (Art 70(2), (3): 'funds other than e-money tokens')"}
+  firm.is_emi_pi_or_credit_institution: {type: bool, doc: "The CASP is an electronic money institution, payment institution or credit institution (Art 70(5))"}
+  client_funds.business_days_until_placed: {type: int, doc: "Business days after the day of receipt until the client funds were placed with a credit institution or central bank (Art 70(3): by the end of the next business day, i.e. at most 1); if not yet placed, business days elapsed so far"}
+  client_funds.account_separately_identifiable: {type: bool, doc: "Client funds are held in an account separately identifiable from the CASP's own accounts (Art 70(3))"}
+
+  # --- Art 75 -----------------------------------------------------------------------------------
+  custody.agreement_with_art75_1_terms: {type: bool, doc: "A custody agreement with the client specifies duties and responsibilities and includes at least the items in Art 75(1)(a)-(g)"}
+  custody.segregated_on_ledger: {type: bool, doc: "Client holdings are segregated from own holdings and held separately on the distributed ledger (Art 75(7))"}
+  custody.means_of_access_identified: {type: bool, doc: "Means of access to client crypto-assets are clearly identified as such (Art 75(7))"}
+  custody.legally_segregated: {type: bool, doc: "Custody crypto-assets are legally segregated from the CASP's estate so creditors have no recourse (Art 75(7))"}
+  custody.operationally_segregated: {type: bool, doc: "Custody crypto-assets are operationally segregated from the CASP's estate (Art 75(7))"}
+
+  # --- Art 81 -----------------------------------------------------------------------------------
+  suitability.assessed: {type: bool, doc: "Assessed suitability for the client considering knowledge and experience, investment objectives incl. risk tolerance, and financial situation incl. ability to bear losses (Art 81(1))"}
+  service.recommends_or_begins_portfolio_management: {type: bool, doc: "The action recommends crypto-asset services or crypto-assets, or begins portfolio management (Art 81(11))"}
+  suitability.client_information_obtained: {type: bool, doc: "The client provided the information required by Art 81(8)"}
+  suitability.assessed_unsuitable: {type: bool, doc: "The CASP considers the services or crypto-assets not suitable for the client (Art 81(11))"}
+  suitability.months_since_last_assessment: {type: int, doc: "Whole months since the last suitability assessment or review (Art 81(12): at least every two years)"}
+  suitability.art81_9_warnings_given: {type: bool, doc: "Warned that value might fluctuate, losses, illiquidity, and (where applicable) no investor compensation / no deposit guarantee cover (Art 81(9)(a)-(e))"}
+  advice.basis_disclosed_in_good_time: {type: bool, doc: "In good time before advising, informed the prospective client whether advice is independent and broad or restricted (Art 81(2))"}
+  advice.presented_as_independent: {type: bool, doc: "The CASP informed the client that its advice is provided on an independent basis (Art 81(3))"}
+  advice.third_party_benefits_accepted_retained: {type: bool, doc: "Accepted and retained fees, commissions or monetary or non-monetary benefits from a third party (or a person acting for one) in relation to the advice (Art 81(3)(b), 81(6))"}
+  advice.benefits_only_minor_non_monetary: {type: bool, doc: "The only such benefits are minor non-monetary benefits capable of enhancing service quality and of a scale and nature that does not impair the best-interests duty (Art 81(3), 2nd subpara)"}
+  advice.minor_benefits_clearly_disclosed: {type: bool, doc: "Those minor non-monetary benefits are clearly disclosed to the client (Art 81(3), 2nd subpara)"}
+  advice.inducement_enhances_quality: {type: bool, doc: "The payment or benefit is designed to enhance the quality of the service (Art 81(6)(a))"}
+  advice.inducement_not_impairing_best_interests: {type: bool, doc: "The payment or benefit does not impair the Art 66 best-interests duty (Art 81(6)(b)). Reviewer judgement."}
+  advice.inducement_disclosed_before_service: {type: bool, doc: "Existence, nature and amount (or method of calculation) disclosed comprehensively, accurately and understandably before the service (Art 81(6), 2nd subpara)"}
+  pm.third_party_benefits_accepted_retained: {type: bool, doc: "Accepted and retained fees, commissions or monetary or non-monetary benefits from an issuer, offeror, applicant or third party in relation to portfolio management (Art 81(5))"}
+  pm.months_since_last_periodic_statement: {type: int, doc: "Whole months since the last periodic statement to the client (Art 81(14): every three months)"}
+  pm.client_online_access: {type: bool, doc: "The client has access to an online system with up-to-date valuations and updated suitability information (Art 81(14))"}
+  pm.evidence_client_accessed_valuation_in_quarter: {type: bool, doc: "The CASP has evidence that the client accessed a valuation at least once during the relevant quarter (Art 81(14))"}

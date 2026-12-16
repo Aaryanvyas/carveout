@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  carveout wordmark in the Esploro palette (ink #14324f, gold #b79b52, paper #fbfaf7).
+  The mark: lines of regulatory text, with one clause carved out and set in gold brackets.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 80" width="240" height="80" role="img" aria-label="carveout">
+  <g transform="translate(8, 8)">
+    <rect width="64" height="64" rx="12" fill="#14324f"/>
+    <g fill="none" stroke="#fbfaf7" stroke-width="3" stroke-linecap="round">
+      <path d="M14 18 L50 18"/>
+      <path d="M14 32 L22 32"/>
+      <path d="M14 46 L42 46"/>
+    </g>
+    <g fill="none" stroke="#b79b52" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M30 26 L27 26 L27 38 L30 38"/>
+      <path d="M46 26 L49 26 L49 38 L46 38"/>
+      <path d="M33 32 L43 32"/>
+    </g>
+  </g>
+  <text x="84" y="50"
+        font-family="ui-monospace, SFMono-Regular, Menlo, monospace"
+        font-size="28" font-weight="600" fill="#14324f">carveout</text>
+</svg>

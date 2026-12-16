@@ -1,0 +1,157 @@
+pack: us-rule-144
+version: 0.2.0
+title: "US Rule 144 resale safe harbour (17 CFR 230.144)"
+description: >
+  Conditions of the Rule 144 safe harbour, modelled as reasons a proposed resale is NOT eligible
+  for it: current public information (c), holding period (d), volume limit (e), manner of sale
+  (f), Form 144 notice (h), the shell-company unavailability (i) with its (i)(2) cure, and the
+  Preliminary Note's plan-or-scheme-to-evade exclusion. A "violation" means the safe harbour is
+  not available for the sale. Rule 144 is not exclusive (Preliminary Note): another exemption may
+  still be available, which this pack does not assess. Cites the verbatim eCFR corpus (as of
+  2022-07-11). All rules are draft: nobody has done legal review. One check describes one
+  proposed sale for the account of one person.
+jurisdictions: [US]
+corpus: [ecfr/17-CFR-230.144]
+
+# Rule 144 matters for (b)(1) restricted securities sold by non-affiliates and (b)(2) any
+# securities sold for the account of an affiliate (or of a person who was one within 90 days).
+scope:
+  all:
+    - sale.relies_on_rule_144
+    - any: [securities.restricted, seller.affiliate]
+scope_cites:
+  - "ecfr:17-CFR-230.144(b)(1)(i)"
+  - "ecfr:17-CFR-230.144(b)(1)(ii)"
+  - "ecfr:17-CFR-230.144(b)(2)"
+  - "ecfr:17-CFR-230.144(a)(3)"
+# Scope markers.
+scope_handles:
+  - id: b-safe-harbour-is-the-scope
+    handles:
+      - "ecfr:17-CFR-230.144(b)(1)(i)#m154b452c40"
+      - "ecfr:17-CFR-230.144(b)(1)(ii)#m818b16b58d"
+      - "ecfr:17-CFR-230.144(b)(2)#mb3432a475b"
+    status: encoded
+    reason: >
+      Provision-level 'exemption' flags: (b)(1) and (b)(2) are the safe harbour itself (a seller
+      is deemed not an underwriter if the conditions are met). The scope encodes who it covers
+      (restricted securities, or any securities of an affiliate) and the rules encode the
+      conditions.
+  - id: b1i-one-year-handled-by-rule
+    handles: ["ecfr:17-CFR-230.144(b)(1)(i)#m4d38d45f1c"]
+    status: excluded
+    reason: >
+      Not a scope carve-out: "(c)(1) shall not apply ... after one year" narrows one condition,
+      and is encoded by exception b1i-non-affiliate-one-year of us.144.c.current_public_information.
+
+facts:
+  sale.relies_on_rule_144:
+    type: bool
+    doc: "The seller relies on Rule 144 for the proposed resale."
+  seller.affiliate:
+    type: bool
+    doc: >
+      The person for whose account the securities are sold is an affiliate of the issuer (a)(1),
+      or was one at any time during the 90 days before the sale (b)(2). false means not an
+      affiliate at the time of sale and not during the preceding three months (b)(1). The two
+      look-backs differ ("90 days" vs "three months"): leave this unknown for a person who ceased
+      to be an affiliate in the gap, so the check escalates. Includes persons in (a)(2) related
+      to the seller.
+  securities.restricted:
+    type: bool
+    doc: "The securities are restricted securities as defined in (a)(3)(i)-(viii)."
+    cites: ["ecfr:17-CFR-230.144(a)(3)"]
+  securities.debt:
+    type: bool
+    doc: "The securities are debt securities as defined in (a)(4): non-equity securities, non-participatory preferred stock, or asset-backed securities."
+  seller.capacity:
+    type: enum
+    values: [estate_or_estate_beneficiary, other]
+    doc: "Sale for the account of the estate of a deceased person or of a beneficiary of such an estate, or any other seller."
+  issuer.reporting_90d:
+    type: bool
+    doc: "The issuer is, and has been for at least 90 days immediately before the sale, subject to the reporting requirements of Exchange Act section 13 or 15(d)."
+  issuer.reporting:
+    type: bool
+    doc: "The issuer is subject to the reporting requirements of Exchange Act section 13 or 15(d)."
+  issuer.filed_reports_12m:
+    type: bool
+    doc: >
+      The issuer filed all reports (and, for (i)(2), other materials) required under section 13 or
+      15(d) during the 12 months before the sale, or the shorter period it was required to file,
+      other than Form 8-K reports. The seller may rely on a statement to that effect in the
+      issuer's latest quarterly or annual report, or a written statement from the issuer, unless
+      it knows or has reason to believe the issuer has not complied (Note to (c)).
+    cites: ["ecfr:17-CFR-230.144(c)(1)(i)"]
+    handles: ["ecfr:17-CFR-230.144(c)(1)(i)#mbcd1bd8161"]
+  issuer.xbrl_submitted_12m:
+    type: bool
+    doc: "The issuer submitted electronically every Interactive Data File required by 232.405 during the 12 months before the sale or the shorter period required ((c)(1)(ii); same reliance as the Note to (c))."
+  issuer.nonreporting_info_public:
+    type: bool
+    doc: "For a non-reporting issuer: the information in 240.15c2-11(b)(5)(i)(A)-(N) and (P) (or, for an insurance company, Exchange Act 12(g)(2)(G)(i)) is publicly available ((c)(2))."
+  holding.full_months_elapsed:
+    type: int
+    doc: >
+      Complete calendar months elapsed between the later of the acquisition of the securities
+      from the issuer or from an affiliate of the issuer and the sale. The period starts only when
+      the full purchase price is paid (d)(1)(iii); a promissory note or instalment contract counts
+      as payment only with full recourse, collateral (other than the securities) of at least the
+      price, and discharge before the sale (d)(2); the tacking rules in (d)(3)(i)-(x) apply.
+  volume.exceeds_e1:
+    type: bool
+    doc: >
+      The amount sold, together with all sales of the same class for the account of the seller in
+      the preceding three months, exceeds the greatest of (i) 1% of the class outstanding per the
+      issuer's latest published report, (ii) the average weekly reported trading volume during
+      the four calendar weeks before the Form 144 filing (or order receipt / market-maker
+      execution), (iii) the average weekly volume reported under an effective transaction
+      reporting plan or NMS plan for those four weeks; with the (e)(3) aggregation rules
+      (convertibles, pledgees, donees, trusts, estates, persons acting in concert) and excluding
+      the sales listed in (e)(3)(vii) (registered, Regulation A, section 4 non-public, Regulation S).
+  volume.exceeds_e2:
+    type: bool
+    doc: "For debt securities: the amount sold, with sales of the same tranche (or class, for non-participatory preferred) in the preceding three months, exceeds the greater of the (e)(1) limit and 10% of the principal amount of the tranche or class ((e)(2)), with the (e)(3) rules."
+  sale.manner:
+    type: enum
+    values: [brokers_transaction, market_maker, riskless_principal, other]
+    doc: >
+      How the securities are sold: brokers' transactions under section 4(4) as defined in (g)
+      (broker only executes as agent, receives the usual commission, does not solicit orders
+      other than the (g)(3)(i)-(iv) permitted inquiries and quotations, and after reasonable
+      inquiry is unaware the seller is an underwriter or the sale is a distribution); directly
+      with a market maker (Exchange Act 3(a)(38)); a riskless principal transaction meeting
+      (f)(1)(iii)(A)-(C); or otherwise.
+  sale.seller_solicited:
+    type: bool
+    doc: "The seller solicited, or arranged for the solicitation of, orders to buy in anticipation of or in connection with the sale ((f)(2)(i))."
+  sale.seller_paid_other_than_executing_bd:
+    type: bool
+    doc: "The seller made a payment in connection with the offer or sale to a person other than the broker or dealer who executes the sell order ((f)(2)(ii))."
+    cites: ["ecfr:17-CFR-230.144(f)(2)(ii)"]
+    handles: ["ecfr:17-CFR-230.144(f)(2)(ii)#m9bf6695143"]
+  form144.units_3m:
+    type: int
+    doc: "Shares or other units to be sold in reliance on the rule during the three-month period including this sale ((h))."
+  form144.aggregate_price_3m_usd_cents:
+    type: int
+    doc: "Aggregate sale price, in US cents, of the securities to be sold in reliance on the rule during that three-month period ((h))."
+  form144.filed:
+    type: bool
+    doc: "A Form 144 notice was filed with the Commission as (h)(1) or (h)(2) require, signed by the seller, transmitted concurrently with placing the sell order with a broker or executing with a market maker, with a bona fide intention to sell within a reasonable time ((h)(3))."
+  issuer.shell_status:
+    type: enum
+    values: [never_shell, current_shell, former_shell]
+    doc: "Whether the issuer is, or was at any time previously, an issuer with no or nominal operations and either no or nominal assets, assets solely of cash and cash equivalents, or cash and nominal other assets ((i)(1)(i)-(ii))."
+  issuer.shell_excepted_type:
+    type: bool
+    doc: "In its shell period the issuer was a business combination related shell company (230.405) or an asset-backed issuer (Item 1101(b) of Regulation AB) ((i)(1)(i))."
+  issuer.form10_information_filed:
+    type: bool
+    doc: "The issuer has filed current Form 10 information (Form 10 or 20-F information, (i)(3)) reflecting that it is no longer an (i)(1)(i) issuer ((i)(2))."
+  issuer.months_since_form10_information:
+    type: int
+    doc: "Complete calendar months since that Form 10 information was filed with the Commission ((i)(2))."
+  sale.part_of_evasion_plan:
+    type: bool
+    doc: "The sale, although in technical compliance with Rule 144, is part of a plan or scheme to evade the registration requirements of the Act (Preliminary Note)."

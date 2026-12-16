@@ -1,0 +1,20 @@
+- id: us.ia.mkt.c.third_party_rating
+  title: Third-party rating included without the (c)(1) survey basis and (c)(2) disclosures
+  cites:
+    - "ecfr:17-CFR-275.206(4)-1(c)"
+    - "ecfr:17-CFR-275.206(4)-1(c)(1)"
+    - "ecfr:17-CFR-275.206(4)-1(c)(2)"
+    - "ecfr:17-CFR-275.206(4)-1(c)(2)(i)"
+    - "ecfr:17-CFR-275.206(4)-1(c)(2)(ii)"
+    - "ecfr:17-CFR-275.206(4)-1(c)(2)(iii)"
+  status: draft
+  review: {by: null, at: null, notes: null}
+  applies: adviser.sec_registered_or_required
+  violated: rating.included
+  exceptions:
+    - id: unless-c1-c2-met
+      # "or reasonably believes that the rating ... discloses" (rating.disclosures)
+      handles: ["ecfr:17-CFR-275.206(4)-1(c)#ma02af2157c",
+                "ecfr:17-CFR-275.206(4)-1(c)(2)#m9ca909e504"]
+      status: encoded
+      when: {all: [rating.survey_reasonable_basis, rating.disclosures]}

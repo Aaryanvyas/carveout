@@ -1,0 +1,15 @@
+# Synthetic pack: exercises every condition form, every exception status and every rule status.
+pack: synthetic-all-forms
+version: 0.0.1
+title: Synthetic pack exercising every SPEC condition form and exception status
+jurisdictions: [XX]
+corpus: [test/synthetic]
+scope: {any: [in_scope, {eq: [region, eu]}]}
+facts:
+  in_scope:  {type: bool, doc: "Action is within the pack's remit"}
+  region:    {type: enum, values: [uk, eu, us]}
+  flag_a:    {type: bool}
+  flag_b:    {type: bool}
+  kind:      {type: enum, values: [alpha, beta, gamma, "yes"]}   # "yes" quoted: YAML 1.1 would read a boolean
+  amount:    {type: int, doc: "money, integer minor units"}
+  age:       {type: int}

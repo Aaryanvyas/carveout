@@ -1,0 +1,18 @@
+SYNTHETIC TEST FIXTURE. This is NOT FCA Handbook text: it imitates only the layout of a
+Handbook chapter so the FCA segmenter can be tested without redistributing FCA material.
+
+4.12A Promotion of widgets
+4.12A.1 R
+(1) This section applies to a firm communicating a widget promotion.
+(2) This section does not apply to a promotion made only to a professional client.
+4.12A.2 G
+A firm may find it helpful to consider COBS 4.12A.1R(2) before relying on the exclusion.
+4.12A.3 R
+(1) Unless COBS 4.12A.5R applies, a firm must include a widget warning.
+(2) The warning must be:
+(a) prominent; and
+(b) in the form set out in paragraph (3), subject to PERG 8.37.
+(3) "Widgets can break."
+4.12A.4 E
+(1) Compliance with this rule may be relied on as tending to establish compliance with
+COBS 4.12A.3R, except where the promotion is a real time communication.

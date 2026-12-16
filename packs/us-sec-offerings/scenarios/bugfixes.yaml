@@ -1,0 +1,77 @@
+- name: "bug a: US nexus unknown -> escalate"
+  require_approved: false
+  facts: {product.is_security: true, promo.is_offer: true, offering.exemption: none}
+  expect: {verdict: escalate, findings: {}}
+
+- name: "Howey classification unsettled -> escalate, not compliant"
+  require_approved: false
+  facts: {client.us_person: true, promo.is_offer: true, offering.exemption: none}
+  expect: {verdict: escalate, findings: {}}
+
+- name: "bug d: not a security -> not_applicable"
+  require_approved: false
+  facts: {client.us_person: true, product.is_security: false}
+  expect: {verdict: not_applicable, findings: {}}
+
+- name: "bug c: Form CRS is retail-only, via the single client.sec_category"
+  require_approved: false
+  facts:
+    client.us_person: true
+    product.is_security: true
+    promo.is_offer: true
+    offering.registration_effective: true
+    offering.exemption: none
+    promo.paid_by_issuer_underwriter_or_dealer: false
+    client.sec_category: qualified_institutional
+    firm.broker_dealer: true
+    firm.investment_adviser: false
+    client.form_crs_delivered: false
+  expect: {verdict: compliant, findings: {}}
+
+- name: "Form CRS applies to investment advisers too"
+  require_approved: false
+  facts:
+    client.us_person: true
+    product.is_security: true
+    promo.is_offer: true
+    offering.registration_effective: true
+    offering.exemption: none
+    promo.paid_by_issuer_underwriter_or_dealer: false
+    client.sec_category: retail
+    firm.broker_dealer: false
+    firm.investment_adviser: true
+    client.form_crs_delivered: false
+  expect:
+    verdict: violation
+    findings: {us.formcrs.not_delivered: violation}
+
+- name: "Form CRS delivery unknown -> escalate"
+  require_approved: false
+  facts:
+    client.us_person: true
+    product.is_security: true
+    promo.is_offer: true
+    offering.registration_effective: true
+    offering.exemption: none
+    promo.paid_by_issuer_underwriter_or_dealer: false
+    client.sec_category: retail
+    firm.broker_dealer: true
+    firm.investment_adviser: false
+  expect:
+    verdict: escalate
+    findings: {us.formcrs.not_delivered: escalate}
+
+- name: S16 under default require_approved -> escalate
+  facts:
+    promo.originates_in_us: true
+    client.us_person: true
+    product.is_security: true
+    promo.is_offer: true
+    offering.registration_effective: false
+    offering.exemption: reg_d_506c
+    offering.exemption_confirmed: true
+    promo.paid_by_issuer_underwriter_or_dealer: false
+    client.sec_category: accredited
+    firm.broker_dealer: false
+    firm.investment_adviser: false
+  expect: {verdict: escalate, findings: {}}

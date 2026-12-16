@@ -1,0 +1,14 @@
+# A non-affiliate resells restricted shares of a reporting issuer under Rule 144, five full months
+# after acquiring them (17 CFR 230.144(d)(1) needs six).
+#   uv run carveout check us-rule-144 --facts examples/rule-144-resale.yaml --no-require-approved
+sale.relies_on_rule_144: true
+seller.affiliate: false
+securities.restricted: true
+seller.capacity: other
+issuer.reporting_90d: true
+issuer.reporting: true
+issuer.filed_reports_12m: true
+issuer.xbrl_submitted_12m: true
+holding.full_months_elapsed: 5
+issuer.shell_status: never_shell
+sale.part_of_evasion_plan: false

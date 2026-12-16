@@ -1,0 +1,53 @@
+# With the default require_approved: true, draft rules can never support compliant or violation.
+
+- name: S05 under default require_approved -> escalate (rules are draft)
+  facts:
+    promo.targets_gb: true
+    client.in_gb: true
+    product.kind: qualifying_cryptoasset
+    promo.direct_offer: true
+    client.category: retail_certified_hnw
+    client.categorisation_expired: false
+    client.first_investment: false
+    client.rmmi_share_of_net_assets_bps: 200
+    promo.headline_warning_present: true
+    promo.warning_text_compliant: true
+    promo.incentive_offered: false
+    promo.incentive_contingent_on_investment: false
+    promo.fair_clear_not_misleading: true
+    client.personalised_warning_shown: true
+    client.personalised_warning_acknowledged: true
+    client.hours_since_personalised_warning: 72
+    client.appropriateness_assessed: true
+    client.appropriateness_passed: true
+    promo.communicator_authorised: true
+    promo.approved_by_authorised_person: false
+    promo.compliance_record_retained: true
+    promo.approval_traceable_to_smf16: true
+  expect: {verdict: escalate, findings: {}}
+
+- name: S03 under default require_approved -> escalate (violation from a draft rule)
+  facts:
+    promo.targets_gb: true
+    client.in_gb: true
+    product.kind: qualifying_cryptoasset
+    promo.direct_offer: true
+    client.category: retail_restricted_investor
+    client.first_investment: false
+    client.rmmi_share_of_net_assets_bps: 1800
+    promo.headline_warning_present: true
+    promo.warning_text_compliant: true
+    promo.incentive_offered: false
+    promo.fair_clear_not_misleading: true
+    client.appropriateness_assessed: true
+    client.appropriateness_passed: true
+    promo.communicator_authorised: true
+    promo.compliance_record_retained: true
+    promo.approval_traceable_to_smf16: true
+  expect:
+    verdict: escalate
+    findings: {uk.cobs.4.12.4R2.restricted_investor_cap: violation}
+
+- name: Security-only promotion stays not_applicable under the default
+  facts: {promo.targets_gb: true, product.kind: security}
+  expect: {verdict: not_applicable, findings: {}}

@@ -1,0 +1,16 @@
+name: Feature or new pack
+description: Suggest a feature, a new source or a new rule pack
+labels: [enhancement]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What you would like
+      description: For a new pack, name the regulation and the provisions it should cover.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why
+      description: The decision or workflow it would support.

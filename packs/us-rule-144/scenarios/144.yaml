@@ -1,0 +1,219 @@
+# Golden scenarios for us-rule-144. A "violation" means the Rule 144 safe harbour is not
+# available for the sale. Rules are draft: require_approved: false where a scenario asserts
+# violation or compliant. `null` means unknown.
+
+- name: "affiliate selling restricted shares of a reporting issuer, all conditions met"
+  require_approved: false
+  facts: &aff
+    sale.relies_on_rule_144: true
+    seller.affiliate: true
+    securities.restricted: true
+    securities.debt: false
+    seller.capacity: other
+    issuer.reporting_90d: true
+    issuer.reporting: true
+    issuer.filed_reports_12m: true
+    issuer.xbrl_submitted_12m: true
+    holding.full_months_elapsed: 8
+    volume.exceeds_e1: false
+    sale.manner: brokers_transaction
+    sale.seller_solicited: false
+    sale.seller_paid_other_than_executing_bd: false
+    form144.units_3m: 10000
+    form144.aggregate_price_3m_usd_cents: 20000000
+    form144.filed: true
+    issuer.shell_status: never_shell
+    sale.part_of_evasion_plan: false
+  expect: {verdict: compliant, findings: {}}
+
+- name: "default require_approved: draft rules cannot vouch for eligibility"
+  facts: *aff
+  expect: {verdict: escalate, findings: {}}
+
+- name: "non-affiliate selling restricted shares of a reporting issuer after 8 months"
+  require_approved: false
+  facts: &na
+    sale.relies_on_rule_144: true
+    seller.affiliate: false
+    securities.restricted: true
+    seller.capacity: other
+    issuer.reporting_90d: true
+    issuer.reporting: true
+    issuer.filed_reports_12m: true
+    issuer.xbrl_submitted_12m: true
+    holding.full_months_elapsed: 8
+    issuer.shell_status: never_shell
+    sale.part_of_evasion_plan: false
+  expect: {verdict: compliant, findings: {}}
+
+# --- scope ----------------------------------------------------------------------------------------
+
+- name: "scope: registered resale, Rule 144 not relied on -> not_applicable"
+  require_approved: false
+  facts: {<<: *aff, sale.relies_on_rule_144: false}
+  expect: {verdict: not_applicable, findings: {}}
+- name: "scope: non-affiliate selling unrestricted securities -> not_applicable"
+  require_approved: false
+  facts: {<<: *na, securities.restricted: false}
+  expect: {verdict: not_applicable, findings: {}}
+- name: "scope: unrestricted securities, affiliate status unknown (left the board 91 days ago) -> escalate"
+  require_approved: false
+  facts: {<<: *aff, securities.restricted: false, seller.affiliate: null}
+  expect: {verdict: escalate, findings: {}}
+
+# --- Preliminary Note -----------------------------------------------------------------------------
+
+- name: "prelim: technically compliant sales that are part of a scheme to evade registration"
+  require_approved: false
+  facts: {<<: *aff, sale.part_of_evasion_plan: true}
+  expect: {verdict: violation, findings: {us.144.prelim.evasion_scheme: violation}}
+- name: "prelim: unknown -> escalate"
+  require_approved: false
+  facts: {<<: *aff, sale.part_of_evasion_plan: null}
+  expect: {verdict: escalate, findings: {us.144.prelim.evasion_scheme: escalate}}
+
+# --- (c) current public information ---------------------------------------------------------------
+
+- name: "c: affiliate, issuer missed a 10-Q in the last 12 months"
+  require_approved: false
+  facts: {<<: *aff, issuer.filed_reports_12m: false}
+  expect: {verdict: violation, findings: {us.144.c.current_public_information: violation}}
+- name: "c: non-affiliate at 8 months, issuer delinquent -> (c)(1) still required"
+  require_approved: false
+  facts: {<<: *na, issuer.filed_reports_12m: false}
+  expect: {verdict: violation, findings: {us.144.c.current_public_information: violation}}
+- name: "c/(b)(1)(i): non-affiliate after one year, issuer delinquent -> (c)(1) no longer applies"
+  require_approved: false
+  facts: {<<: *na, issuer.filed_reports_12m: false, holding.full_months_elapsed: 12}
+  expect: {verdict: compliant, findings: {}}
+- name: "c/(b)(1)(ii): non-affiliate of a non-reporting issuer after one year -> only (d) applies"
+  require_approved: false
+  facts: {<<: *na, issuer.reporting_90d: false, issuer.reporting: false, holding.full_months_elapsed: 13,
+          issuer.filed_reports_12m: null, issuer.xbrl_submitted_12m: null}
+  expect: {verdict: compliant, findings: {}}
+- name: "c(2): affiliate of a non-reporting issuer with 15c2-11 information public"
+  require_approved: false
+  facts: {<<: *aff, issuer.reporting_90d: false, issuer.reporting: false, issuer.nonreporting_info_public: true,
+          holding.full_months_elapsed: 13}
+  expect: {verdict: compliant, findings: {}}
+- name: "c as written: issuer reporting for only 60 days meets neither (c)(1) nor (c)(2)"
+  require_approved: false
+  facts: {<<: *aff, issuer.reporting_90d: false, issuer.reporting: true, holding.full_months_elapsed: 13}
+  expect: {verdict: violation, findings: {us.144.c.current_public_information: violation}}
+- name: "c: XBRL submissions unknown -> escalate"
+  require_approved: false
+  facts: {<<: *aff, issuer.xbrl_submitted_12m: null}
+  expect: {verdict: escalate, findings: {us.144.c.current_public_information: escalate}}
+
+# --- (d) holding period ---------------------------------------------------------------------------
+
+- name: "d: reporting issuer, sold after 5 months"
+  require_approved: false
+  facts: {<<: *aff, holding.full_months_elapsed: 5}
+  expect: {verdict: violation, findings: {us.144.d.holding_period: violation}}
+- name: "d: reporting issuer, exactly 6 months"
+  require_approved: false
+  facts: {<<: *aff, holding.full_months_elapsed: 6}
+  expect: {verdict: compliant, findings: {}}
+- name: "d: non-reporting issuer, 11 months"
+  require_approved: false
+  facts: {<<: *aff, issuer.reporting_90d: false, issuer.reporting: false, issuer.nonreporting_info_public: true,
+          holding.full_months_elapsed: 11}
+  expect: {verdict: violation, findings: {us.144.d.holding_period: violation}}
+- name: "d/(d)(3)(vii): non-affiliate estate sells 2 months after the decedent's acquisition -> no holding period"
+  require_approved: false
+  facts: {<<: *na, seller.capacity: estate_or_estate_beneficiary, holding.full_months_elapsed: 2}
+  expect: {verdict: compliant, findings: {}}
+- name: "d: 4 months held, issuer's reporting history unknown -> under six months either way"
+  require_approved: false
+  facts: {<<: *na, holding.full_months_elapsed: 4, issuer.reporting_90d: null, issuer.reporting: null,
+          issuer.filed_reports_12m: true}
+  expect:
+    verdict: violation
+    findings: {us.144.d.holding_period: violation, us.144.c.current_public_information: escalate}
+- name: "d: holding period unknown -> escalate"
+  require_approved: false
+  facts: {<<: *aff, holding.full_months_elapsed: null}
+  expect: {verdict: escalate, findings: {us.144.d.holding_period: escalate}}
+
+# --- (e) volume -----------------------------------------------------------------------------------
+
+- name: "e: affiliate sells more than 1% of the class and the 4-week average volume"
+  require_approved: false
+  facts: {<<: *aff, volume.exceeds_e1: true}
+  expect: {verdict: violation, findings: {us.144.e.volume_limit: violation}}
+- name: "e(2): debt tranche sale above the (e)(1) amount but within 10% of the tranche"
+  require_approved: false
+  facts: {<<: *aff, securities.debt: true, volume.exceeds_e1: true, volume.exceeds_e2: false}
+  expect: {verdict: compliant, findings: {}}
+- name: "e: volume unknown -> escalate"
+  require_approved: false
+  facts: {<<: *aff, volume.exceeds_e1: null}
+  expect: {verdict: escalate, findings: {us.144.e.volume_limit: escalate}}
+
+# --- (f) manner of sale ---------------------------------------------------------------------------
+
+- name: "f: affiliate sells in a privately negotiated block trade"
+  require_approved: false
+  facts: {<<: *aff, sale.manner: other}
+  expect: {verdict: violation, findings: {us.144.f.manner_of_sale: violation}}
+- name: "f: affiliate's broker solicits buy orders"
+  require_approved: false
+  facts: {<<: *aff, sale.seller_solicited: true}
+  expect: {verdict: violation, findings: {us.144.f.manner_of_sale: violation}}
+- name: "f: finder's fee paid to someone other than the executing broker"
+  require_approved: false
+  facts: {<<: *aff, sale.seller_paid_other_than_executing_bd: true}
+  expect: {verdict: violation, findings: {us.144.f.manner_of_sale: violation}}
+- name: "f(3)(ii): debt securities sold in a negotiated trade -> (f) does not apply"
+  require_approved: false
+  facts: {<<: *aff, securities.debt: true, volume.exceeds_e2: false, sale.manner: other}
+  expect: {verdict: compliant, findings: {}}
+- name: "f: manner unknown -> escalate"
+  require_approved: false
+  facts: {<<: *aff, sale.manner: null}
+  expect: {verdict: escalate, findings: {us.144.f.manner_of_sale: escalate}}
+
+# --- (h) Form 144 ---------------------------------------------------------------------------------
+
+- name: "h: 10,000 shares in three months, no Form 144"
+  require_approved: false
+  facts: {<<: *aff, form144.filed: false}
+  expect: {verdict: violation, findings: {us.144.h.form_144_not_filed: violation}}
+- name: "h: exactly 5,000 shares and $50,000 -> below both thresholds, no notice needed"
+  require_approved: false
+  facts: {<<: *aff, form144.units_3m: 5000, form144.aggregate_price_3m_usd_cents: 5000000, form144.filed: false}
+  expect: {verdict: compliant, findings: {}}
+- name: "h: share count unknown but over $50,000 and not filed -> violation"
+  require_approved: false
+  facts: {<<: *aff, form144.units_3m: null, form144.filed: false}
+  expect: {verdict: violation, findings: {us.144.h.form_144_not_filed: violation}}
+- name: "h: filing status unknown -> escalate"
+  require_approved: false
+  facts: {<<: *aff, form144.filed: null}
+  expect: {verdict: escalate, findings: {us.144.h.form_144_not_filed: escalate}}
+
+# --- (i) shell companies --------------------------------------------------------------------------
+
+- name: "i: shares of a current shell company"
+  require_approved: false
+  facts: {<<: *aff, issuer.shell_status: current_shell, issuer.shell_excepted_type: false}
+  expect: {verdict: violation, findings: {us.144.i.shell_company: violation}}
+- name: "i(2): former shell, Form 10 information filed 13 months ago, reports current -> cured"
+  require_approved: false
+  facts: {<<: *aff, issuer.shell_status: former_shell, issuer.shell_excepted_type: false,
+          issuer.form10_information_filed: true, issuer.months_since_form10_information: 13}
+  expect: {verdict: compliant, findings: {}}
+- name: "i(2): former shell, Form 10 information filed only 11 months ago"
+  require_approved: false
+  facts: {<<: *aff, issuer.shell_status: former_shell, issuer.shell_excepted_type: false,
+          issuer.form10_information_filed: true, issuer.months_since_form10_information: 11}
+  expect: {verdict: violation, findings: {us.144.i.shell_company: violation}}
+- name: "i(1)(i): former business-combination related shell -> not an (i)(1) issuer"
+  require_approved: false
+  facts: {<<: *aff, issuer.shell_status: former_shell, issuer.shell_excepted_type: true}
+  expect: {verdict: compliant, findings: {}}
+- name: "i: shell history unknown -> escalate"
+  require_approved: false
+  facts: {<<: *aff, issuer.shell_status: null}
+  expect: {verdict: escalate, findings: {us.144.i.shell_company: escalate}}

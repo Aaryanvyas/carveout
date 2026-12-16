@@ -1,0 +1,104 @@
+pack: eu-mica-market-abuse
+version: 0.1.0
+title: "EU MiCA Title VI: market abuse involving crypto-assets"
+description: >
+  Regulation (EU) 2023/1114 (MiCA), Title VI: Art 88 public disclosure of inside information
+  (with the Art 88(2) delay conditions), Art 89 insider dealing, Art 90 unlawful disclosure,
+  Art 91 market manipulation. Inside information is decomposed into the Art 87 criteria. Cites
+  the verbatim EUR-Lex corpus (consolidated 2024-01-09). Every rule is draft: nobody has done
+  legal review. Recitals are not cited as rules. Attempts (Art 89(2), 91(1)) are not encoded
+  separately.
+jurisdictions: [EU]
+corpus: [eurlex/32023R1114]
+corpus_roots: [../../corpus]
+
+# Art 86: Title VI applies to acts by any person, in the Union or in third countries, concerning
+# crypto-assets admitted to trading or for which admission has been requested, on or off a
+# trading platform. Art 2(2)-(4) exclusions as in eu-mica-crypto.
+scope:
+  all:
+    - product.admitted_or_admission_requested
+    - in: [product.kind, [crypto_asset_other, asset_referenced_token, e_money_token]]
+    - not: product.unique_non_fungible
+    - not: actor.excluded_by_art2_2
+scope_cites:
+  - "eurlex:32023R1114:art86(1)"
+  - "eurlex:32023R1114:art86(2)"
+  - "eurlex:32023R1114:art86(3)"
+  - "eurlex:32023R1114:art2(2)"
+  - "eurlex:32023R1114:art2(3)"
+  - "eurlex:32023R1114:art2(4)"
+# How the scope accounts for the Art 2 exclusions (lint L1 over scope_cites).
+scope_handles:
+  - id: art2-2-excluded-persons
+    handles: ["eurlex:32023R1114:art2(2)#m0527cc1a2b", "eurlex:32023R1114:art2(2)#m5c6ff2db56"]
+    status: encoded
+    reason: "Encoded in the scope as NOT actor.excluded_by_art2_2 (the fact lists the Art 2(2) persons)."
+  - id: art2-3-unique-non-fungible
+    handles: ["eurlex:32023R1114:art2(3)#m659a07ac84", "eurlex:32023R1114:art2(3)#mb45e677eb3"]
+    status: encoded
+    reason: "Encoded in the scope as NOT product.unique_non_fungible."
+  - id: art2-4-excluded-instruments
+    handles: ["eurlex:32023R1114:art2(4)#m530b7ae4d2", "eurlex:32023R1114:art2(4)#m94cc6b7406"]
+    status: encoded
+    reason: >
+      Encoded in the scope: product.kind = excluded_by_art2_4 (financial instruments, deposits,
+      funds, securitisation positions, insurance and pension products...) is outside the
+      product.kind values the scope admits.
+
+facts:
+  # --- scope -----------------------------------------------------------------------------------
+  product.admitted_or_admission_requested: {type: bool, doc: "The crypto-asset is admitted to trading, or a request for admission to trading has been made (Art 86(1))"}
+  product.kind:
+    type: enum
+    values: [crypto_asset_other, asset_referenced_token, e_money_token, excluded_by_art2_4,
+             not_a_crypto_asset]
+    doc: "MiCA classification of the crypto-asset (see eu-mica-crypto)"
+  product.unique_non_fungible: {type: bool, doc: "Art 2(3): unique and not fungible"}
+  actor.excluded_by_art2_2: {type: bool, doc: "Art 2(2): the person is one MiCA does not apply to (e.g. ECB, a central bank acting as monetary authority, a public authority)"}
+
+  # --- inside information (Art 87) ---------------------------------------------------------------
+  info.precise: {type: bool, doc: "The information is of a precise nature (Art 87(2), (3))"}
+  info.not_public: {type: bool, doc: "The information had not been made public (when it arose / at the time of the act)"}
+  info.relates_to_issuer_or_crypto_asset: {type: bool, doc: "Relates, directly or indirectly, to one or more issuers, offerors or persons seeking admission, or to one or more crypto-assets (Art 87(1))"}
+  info.likely_significant_price_effect: {type: bool, doc: "If made public, would likely have a significant effect on the price of the crypto-asset or a related one: a reasonable holder would likely use it as part of the basis of investment decisions (Art 87(1), (4)). Reviewer judgement."}
+  info.client_pending_order: {type: bool, doc: "Conveyed by a client and relating to the client's pending orders, held by a person charged with executing client orders (Art 87(1)(b))"}
+
+  # --- Art 88 -----------------------------------------------------------------------------------
+  actor.is_issuer_offeror_or_applicant: {type: bool, doc: "The person is an issuer, offeror or person seeking admission to trading of the crypto-asset (Art 88)"}
+  info.directly_concerns_actor: {type: bool, doc: "The inside information directly concerns that issuer, offeror or applicant (Art 88(1))"}
+  info.disclosed_to_public_asap: {type: bool, doc: "The public was informed as soon as possible, in a manner enabling fast access and complete, correct and timely assessment (Art 88(1))"}
+  delay.prejudice_to_legitimate_interests: {type: bool, doc: "Immediate disclosure is likely to prejudice the legitimate interests of the issuer/offeror/applicant (Art 88(2)(a)). Reviewer judgement."}
+  delay.not_likely_to_mislead: {type: bool, doc: "Delay of disclosure is not likely to mislead the public (Art 88(2)(b)). Reviewer judgement."}
+  delay.confidentiality_ensured: {type: bool, doc: "The issuer/offeror/applicant is able to ensure the confidentiality of the information (Art 88(2)(c))"}
+  disclosure.of_inside_information: {type: bool, doc: "The action is a public disclosure of inside information by the issuer/offeror/applicant"}
+  disclosure.combined_with_marketing: {type: bool, doc: "The disclosure is combined with the marketing of its activities (Art 88(1))"}
+  disclosure.removed_from_website_within_5_years: {type: bool, doc: "Disclosed inside information was not posted, or was removed from the website, before five years elapsed (Art 88(1))"}
+  delay.disclosure_was_delayed: {type: bool, doc: "Disclosure of the inside information was delayed under Art 88(2) and has now been made public (Art 88(3))"}
+  delay.nca_informed_with_explanation: {type: bool, doc: "Immediately after disclosure, the competent authority was informed of the delay with a written explanation of how the Art 88(2) conditions were met (Art 88(3))"}
+  member_state.explanation_only_on_request: {type: bool, doc: "The Member State has provided that a record of the explanation is provided only on the competent authority's request (Art 88(3), second sentence)"}
+  nca.requested_delay_explanation: {type: bool, doc: "The competent authority has requested the explanation"}
+
+  # --- Art 89, 90 -------------------------------------------------------------------------------
+  person.possesses_information: {type: bool, doc: "The person possesses the information"}
+  person.insider_by_position: {type: bool, doc: "Possesses it as a member of the administrative, management or supervisory bodies of the issuer/offeror/applicant, through a holding in its capital, through employment, profession, duties or a role in the DLT, or through criminal activities (Art 89(5)(a)-(d))"}
+  person.knows_or_ought_to_know_inside: {type: bool, doc: "The person knows or ought to know that it is inside information (Art 89(5), second subparagraph)"}
+  trade.uses_information: {type: bool, doc: "Uses the information by acquiring or disposing of the crypto-assets it relates to, for own or third-party account, directly or indirectly, or by cancelling or amending an order placed earlier, or by submitting, modifying or withdrawing a bid (Art 89(1), (2))"}
+  person.recommended_or_induced: {type: bool, doc: "On the basis of the information, recommended or induced another person to acquire or dispose of the crypto-assets, or to cancel or amend an order (Art 89(2) second sentence, 89(3))"}
+  person.disclosed_to_other_person: {type: bool, doc: "Disclosed the information to another person (Art 90(1))"}
+  disclosure.in_normal_exercise_of_duties: {type: bool, doc: "The disclosure was made in the normal exercise of an employment, a profession or duties (Art 90(1))"}
+
+  # --- Art 91 -------------------------------------------------------------------------------------
+  conduct.trade_order_or_behaviour: {type: bool, doc: "The action is entering into a transaction, placing an order to trade or other behaviour concerning the crypto-asset (Art 91(2)(a), (b))"}
+  conduct.false_or_misleading_signal: {type: bool, doc: "Gives, or is likely to give, false or misleading signals as to supply, demand or price (Art 91(2)(a)(i))"}
+  conduct.secures_abnormal_price: {type: bool, doc: "Secures, or is likely to secure, the price at an abnormal or artificial level (Art 91(2)(a)(ii))"}
+  conduct.legitimate_reasons: {type: bool, doc: "The behaviour was carried out for legitimate reasons (Art 91(2)(a)). Reviewer judgement."}
+  conduct.affects_price: {type: bool, doc: "Affects or is likely to affect the price of one or several crypto-assets (Art 91(2)(b))"}
+  conduct.fictitious_device_or_deception: {type: bool, doc: "Employs a fictitious device or any other form of deception or contrivance (Art 91(2)(b))"}
+  conduct.disseminated_information: {type: bool, doc: "The action disseminates information through the media, including the internet, or by any other means (Art 91(2)(c))"}
+  conduct.information_false_signal_or_abnormal_price: {type: bool, doc: "The information gives, or is likely to give, false or misleading signals as to supply, demand or price, or secures or is likely to secure an abnormal or artificial price (Art 91(2)(c))"}
+  conduct.knew_or_ought_to_know_false: {type: bool, doc: "The disseminator knew, or ought to have known, that the information was false or misleading (Art 91(2)(c))"}
+  conduct.voiced_opinion_via_media: {type: bool, doc: "Voiced an opinion about the crypto-asset using occasional or regular access to traditional or electronic media (Art 91(3)(c))"}
+  conduct.previously_took_position: {type: bool, doc: "Had previously taken positions on that crypto-asset (Art 91(3)(c))"}
+  conduct.profited_from_opinion: {type: bool, doc: "Profited subsequently from the impact of the opinion on the price (Art 91(3)(c))"}
+  conduct.conflict_disclosed_simultaneously: {type: bool, doc: "Simultaneously disclosed that conflict of interest to the public in a proper and effective way (Art 91(3)(c))"}
