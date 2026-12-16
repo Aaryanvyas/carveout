@@ -14,6 +14,7 @@ __version__ = "0.1.0"
 
 # Imported after __version__: the engine reads it.
 from .api import Certificate, certify, load_pack, verify_record
+from .corpus import Provision
 from .dsl import PackError, list_packs
 from .engine import Decision, InputError, PackInvalid, check
 from .model import CiteRef, Finding, Pack, Verdict
@@ -27,6 +28,7 @@ __all__ = [
     "Pack",
     "PackError",
     "PackInvalid",
+    "Provision",
     "Verdict",
     "__version__",
     "certify",

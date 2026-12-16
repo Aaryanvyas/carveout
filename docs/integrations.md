@@ -512,6 +512,8 @@ LangChain, LangGraph, CrewAI, AutoGen and the Claude Agent SDK.
   escalation instead of a guess, a reproducible decision id, a Lean certificate.
 - Use **regulog** when you want compliance checks wired into an agent framework's tools,
   callbacks or graph nodes.
-- Use both: carveout rule packs as a regulog backend is tracked in
-  [regulog#39](https://github.com/esploro-group/regulog/issues/39). Until then, give a regulog or
-  framework agent the carveout MCP server.
+- Use both: install `regulog[carveout]` and select a pack with `--rules-pack carveout:<pack-id>`
+  (or `rules_pack` on regulog's server). regulog extracts the facts from the agent's action, carveout
+  decides, and the agent gets carveout's verdict, the verbatim provisions and the `decision_id`
+  through regulog's adapters. See
+  [regulog's carveout page](https://github.com/esploro-group/regulog/blob/main/documentation/docs/carveout.md).

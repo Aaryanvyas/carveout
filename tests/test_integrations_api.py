@@ -37,6 +37,7 @@ def test_public_api_is_exactly_all():
         "Pack",
         "PackError",
         "PackInvalid",
+        "Provision",
         "Verdict",
         "__version__",
         "certify",

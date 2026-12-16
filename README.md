@@ -28,9 +28,34 @@ order hits the market, carveout gives a compliance team one of four answers: `co
 > has reviewed any of them. By default carveout therefore escalates rather than calling anything
 > compliant. Do not rely on any verdict for a real decision.
 
-carveout is the regulation-accuracy core of the Esploro compliance tools. For wiring compliance
-checks into agent frameworks (LangChain, LangGraph, CrewAI, AutoGen, Claude Agent SDK), see
-[regulog](https://github.com/esploro-group/regulog).
+## Which one do I need?
+
+**carveout is the rulebook; regulog is the guard that consults it from inside an agent.**
+
+| | [carveout](https://github.com/esploro-group/carveout) | [regulog](https://github.com/esploro-group/regulog) |
+|---|---|---|
+| Question it answers | Is this action compliant with these provisions, given these facts? | May my agent take this action now? |
+| Input | Typed facts (a flat mapping; a missing fact is unknown) | The agent's tool call or draft text, plus a client profile |
+| Rules | Rule packs citing verbatim, sha256-pinned regulation; drafts, no legal review yet | carveout packs (`carveout:<pack-id>`), or regulog's own illustrative paraphrased sample rules |
+| Output | `compliant`, `violation`, `escalate` or `not_applicable`, with cited provisions and a reproducible `decision_id` | `released`, `blocked`, `escalated` or `refused`, delivered inside LangChain, LangGraph, CrewAI, AutoGen or the Claude Agent SDK, with a replayable proof record |
+| Use it when | You need the verdict itself: a backend check, a CI gate, an audit record, a Lean certificate | You want an agent's actions checked before they happen, in the framework you already use |
+
+Use them together: carveout decides, regulog wires the decision into the agent.
+
+```python
+from regulog_carveout import CarveoutVerifier  # carveout: the rulebook
+from regulog_integrations.base import ComplianceGate  # regulog: the guard
+
+gate = ComplianceGate(
+    verifier=CarveoutVerifier("uk-financial-promotion"), client_profile={"is_retail": True}
+)
+```
+
+`gate.guard(send_promotion)` now runs the tool only when carveout says `compliant`; anything
+else comes back to the agent as `blocked` or `escalated`, with the statute text and the
+`decision_id`. Install with `uv sync --all-packages --all-extras` in a regulog checkout (carveout
+needs Python 3.10+). Both projects are experimental: carveout's packs have had no legal review,
+and regulog's sample rules are paraphrases.
 
 <a id="quickstart"></a>
 
@@ -227,8 +252,8 @@ and every code block there is run by the test suite.
 
 carveout has no agent-framework adapters on purpose: frameworks reach it through MCP, Python, the
 CLI or HTTP, and [regulog](https://github.com/esploro-group/regulog) provides the adapters
-(carveout packs as a regulog backend:
-[regulog#39](https://github.com/esploro-group/regulog/issues/39)).
+(`regulog[carveout]` runs carveout packs as a regulog backend: see
+[regulog's carveout page](https://github.com/esploro-group/regulog/blob/main/documentation/docs/carveout.md)).
 
 ## Web UI
 
