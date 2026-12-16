@@ -1,0 +1,6 @@
+# A UK promotion for a listed security, checked against the cryptoasset pack, whose scope is
+# UK-targeted promotions of qualifying cryptoassets (pack: uk-crypto-promotions).
+#   carveout check uk-crypto-promotions --facts uk-crypto-not-applicable.yaml
+promo.targets_gb: true
+client.in_gb: true
+product.kind: security

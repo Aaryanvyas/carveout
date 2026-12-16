@@ -1,4 +1,5 @@
-"""Command line: ``carveout lint|check|explain|report|packs|ingest|export-lean|certify|mcp``.
+"""Command line: ``carveout demo|guide|packs|check|explain|report|lint|certify|export-lean|ingest|
+ui|mcp``. Bare ``carveout`` prints an overview.
 
 ``carveout check`` exit codes (only ``compliant`` exits 0, so a script can never mistake any
 other answer for a pass): 0 compliant, 3 violation, 4 escalate, 5 not_applicable, 1 pack or input
@@ -20,6 +21,7 @@ from typing import Annotated, Any
 import typer
 import yaml
 
+from . import __version__
 from .dsl import PackError, list_packs, load_pack, resolve_pack
 from .engine import InputError, PackInvalid, check
 from .lint import explain_rule, lint_pack, pack_report
@@ -27,9 +29,44 @@ from .model import Pack, Verdict
 
 app = typer.Typer(
     add_completion=False,
-    no_args_is_help=True,
-    help="Fail-closed checks of proposed actions against encoded regulation.",
+    help="Fail-closed checks of proposed actions against verbatim, hash-pinned regulation. "
+    "Verdicts: compliant (exit 0), violation (3), escalate (4), not_applicable (5). "
+    "Start with `carveout demo`; agents: `carveout guide --json`.",
 )
+
+OVERVIEW = f"""carveout {__version__}: check a financial action against the exact regulation text.
+
+Give it facts about a proposed action (a promotion, an offering, a resale, an order) and a rule
+pack, and it returns one verdict: compliant, violation, escalate or not_applicable. Every finding
+cites the provision, pinned by the sha256 of its verbatim text. Unknown facts escalate; they never
+pass. Draft rules, no legal review: do not rely on any verdict for a real decision.
+
+Start here:
+  carveout demo           every verdict on bundled UK, EU and US packs, offline, in seconds
+  carveout guide          commands, verdicts, exit codes and JSON, for people and coding agents
+  carveout packs          the 11 bundled rule packs
+  carveout --help         all commands
+"""
+
+
+def _version(value: bool) -> None:
+    if value:
+        typer.echo(f"carveout {__version__}")
+        raise typer.Exit()
+
+
+@app.callback(invoke_without_command=True)
+def _root(
+    ctx: typer.Context,
+    version: Annotated[
+        bool,
+        typer.Option("--version", callback=_version, is_eager=True, help="Print the version"),
+    ] = False,
+) -> None:
+    if ctx.invoked_subcommand is None:
+        typer.echo(OVERVIEW.rstrip())
+        raise typer.Exit()
+
 
 EXIT_CODES = {
     Verdict.COMPLIANT: 0,
@@ -46,20 +83,74 @@ CorpusOpt = Annotated[
 JsonOpt = Annotated[bool, typer.Option("--json", help="Machine-readable JSON output")]
 
 
-def _fail(msg: str, code: int = 1) -> typer.Exit:
+def _fail(msg: str, code: int = 1, as_json: bool = False, kind: str = "error") -> typer.Exit:
+    """Print an error and return the Exit to raise. With ``--json`` the error also goes to stdout
+    as ``{"error": {"type": ..., "message": ...}}``, so a caller parsing stdout always gets JSON."""
     typer.echo(msg, err=True)
+    if as_json:
+        text = msg.removeprefix("error: ")
+        typer.echo(json.dumps({"error": {"type": kind, "message": text}}, ensure_ascii=False))
     return typer.Exit(code)
 
 
-def _load(pack: str, corpus: list[Path] | None) -> Pack:
+def _load(pack: str, corpus: list[Path] | None, as_json: bool = False) -> Pack:
     try:
         return load_pack(resolve_pack(pack), corpus_roots=corpus or [])
     except PackError as e:
-        raise _fail(f"error: {e}") from e
+        kind = "pack_not_found" if "not found" in str(e) else "pack_error"
+        raise _fail(f"error: {e}", as_json=as_json, kind=kind) from e
 
 
 def _dump(obj: Any) -> None:
     typer.echo(json.dumps(obj, indent=2, ensure_ascii=False))
+
+
+@app.command()
+def demo(
+    show_facts: Annotated[
+        bool, typer.Option("--show-facts", help="Print the facts of a tour step as YAML and exit")
+    ] = False,
+    step: Annotated[str, typer.Option(help="Tour step for --show-facts")] = "violation",
+    certify: Annotated[
+        bool | None,
+        typer.Option(
+            "--certify/--no-certify",
+            help="Prove step 1 in Lean (default: if Lean is installed)",
+            show_default=False,
+        ),
+    ] = None,
+    as_json: JsonOpt = False,
+) -> None:
+    """Guided tour on bundled packs, offline: every verdict, cited verbatim text, decision ids,
+    delegation, and a Lean certificate when Lean is installed. Exit 0 if every step behaved."""
+    from . import demo as demo_mod
+    from .tour import STEPS, data_text
+    from .tour import step as tour_step
+
+    if show_facts:
+        try:
+            s = tour_step(step)
+        except KeyError as e:
+            ids = ", ".join(x.id for x in STEPS)
+            raise _fail(f"error: {e.args[0]} (steps: {ids})", 2, as_json, "usage") from e
+        if s.set or s.drop:
+            typer.echo(f"# tour step {s.id!r}: {s.title}")
+            typer.echo(yaml.safe_dump(s.facts(), sort_keys=False).rstrip())
+        else:
+            typer.echo(data_text(s.facts_file).rstrip())
+        return
+    raise typer.Exit(demo_mod.demo(certify=certify, as_json=as_json))
+
+
+@app.command()
+def guide(as_json: JsonOpt = False) -> None:
+    """Concise, stable usage for people and coding agents: commands, verdicts, exit codes, JSON."""
+    from .guide import guide_data, render_text
+
+    if as_json:
+        _dump(guide_data())
+    else:
+        typer.echo(render_text())
 
 
 @app.command()
@@ -70,7 +161,7 @@ def lint(
     scenarios: Annotated[bool, typer.Option(help="Run scenario files (lint 5)")] = True,
 ) -> None:
     """Lint a pack (L1 markers, L2 citations/facts, L3 hashes, L4 exceptions, L5 scenarios)."""
-    p = _load(pack, corpus)
+    p = _load(pack, corpus, as_json)
     issues = lint_pack(p, scenarios=scenarios)
     errors = [i for i in issues if i.severity == "error"]
     if as_json:
@@ -86,16 +177,18 @@ def lint(
     raise typer.Exit(1 if errors else 0)
 
 
-def _read_facts(path: Path) -> dict[str, Any]:
+def _read_facts(path: Path, as_json: bool = False) -> dict[str, Any]:
     try:
         text = sys.stdin.read() if str(path) == "-" else path.read_text(encoding="utf-8")
         data = yaml.safe_load(text)
     except (OSError, yaml.YAMLError) as e:
-        raise _fail(f"error: cannot read facts from {path}: {e}") from e
+        msg = f"error: cannot read facts from {path}: {e}"
+        raise _fail(msg, as_json=as_json, kind="invalid_facts") from e
     if data is None:
         return {}
     if not isinstance(data, dict):
-        raise _fail(f"error: facts file {path} must be a mapping of fact name to value")
+        msg = f"error: facts file {path} must be a mapping of fact name to value"
+        raise _fail(msg, as_json=as_json, kind="invalid_facts")
     return data
 
 
@@ -115,15 +208,15 @@ def check_cmd(
     corpus: CorpusOpt = None,
     as_json: JsonOpt = False,
 ) -> None:
-    """Decide a proposed action. Exit 0 only for compliant."""
-    p = _load(pack, corpus)
-    raw = _read_facts(facts)
+    """Decide a proposed action. Exit 0 compliant, 3 violation, 4 escalate, 5 not_applicable."""
+    p = _load(pack, corpus, as_json)
+    raw = _read_facts(facts, as_json)
     try:
         d = check(p, raw, require_approved=require_approved)
     except PackInvalid as e:
-        raise _fail(f"error: {e}") from e
+        raise _fail(f"error: {e}", as_json=as_json, kind="pack_invalid") from e
     except InputError as e:
-        raise _fail(f"error: invalid facts: {e}") from e
+        raise _fail(f"error: invalid facts: {e}", as_json=as_json, kind="invalid_facts") from e
     if as_json:
         _dump(d.to_record())
     else:
@@ -156,11 +249,11 @@ def explain(
     pack: PackArg, rule_id: str, corpus: CorpusOpt = None, as_json: JsonOpt = False
 ) -> None:
     """Show a rule with its cited provisions, conditions and exceptions."""
-    p = _load(pack, corpus)
+    p = _load(pack, corpus, as_json)
     try:
         info = explain_rule(p, rule_id)
     except KeyError as e:
-        raise _fail(f"error: {e.args[0]}") from e
+        raise _fail(f"error: {e.args[0]}", as_json=as_json, kind="rule_not_found") from e
     if as_json:
         _dump(info)
         return
@@ -205,7 +298,7 @@ def report(
     scenarios: Annotated[bool, typer.Option(help="Run scenario files")] = True,
 ) -> None:
     """Coverage report: rules by status, exceptions by status with reasons, unhandled markers."""
-    p = _load(pack, corpus)
+    p = _load(pack, corpus, as_json)
     rep = pack_report(p, run_scenarios=scenarios)
     if as_json:
         _dump(rep)
@@ -254,7 +347,23 @@ def packs(as_json: JsonOpt = False) -> None:
     """List the packs found in the pack search path."""
     found = list_packs()
     if as_json:
-        _dump([{"id": d.name, "path": str(d)} for d in found])
+        out = []
+        for d in found:
+            item: dict[str, Any] = {"id": d.name, "path": str(d)}
+            try:
+                p = load_pack(d)
+                item.update(
+                    title=p.title,
+                    version=p.version,
+                    jurisdictions=p.jurisdictions,
+                    rules=len(p.rules),
+                    scenarios=len(p.scenarios),
+                    delegates=sorted(p.delegates),
+                )
+            except PackError as e:
+                item["error"] = str(e)
+            out.append(item)
+        _dump(out)
         return
     for d in found:
         typer.echo(f"{d.name}\t{d}")
@@ -292,11 +401,11 @@ def export_lean(
     from .engine import effective_statuses
     from .lean import export, packio
 
-    p = _load(pack, None)
+    p = _load(pack, None, as_json)
     try:
         res = export.export_pack(p.path, out, corpus, status_overrides=effective_statuses(p))
     except packio.PackError as e:
-        raise _fail(f"error: {e}") from e
+        raise _fail(f"error: {e}", as_json=as_json, kind="pack_error") from e
     summary: dict[str, Any] = {
         "out_dir": str(res.out_dir),
         "pack": res.pack.id,
@@ -308,7 +417,7 @@ def export_lean(
         try:
             summary["build_s"] = round(export.build(res.out_dir), 2)
         except (RuntimeError, FileNotFoundError) as e:
-            raise _fail(f"error: {e}") from e
+            raise _fail(f"error: {e}", as_json=as_json, kind="lean_error") from e
     if as_json:
         _dump(summary)
     else:
@@ -347,14 +456,14 @@ def certify_cmd(
     from .lean import certify as lean_certify
     from .lean import packio
 
-    p = _load(pack, None)
-    raw = _read_facts(facts)
+    p = _load(pack, None, as_json)
+    raw = _read_facts(facts, as_json)
     try:
         d = check(p, raw, require_approved=require_approved)
     except PackInvalid as e:
-        raise _fail(f"error: {e}") from e
+        raise _fail(f"error: {e}", as_json=as_json, kind="pack_invalid") from e
     except InputError as e:
-        raise _fail(f"error: invalid facts: {e}") from e
+        raise _fail(f"error: invalid facts: {e}", as_json=as_json, kind="invalid_facts") from e
     exp: Any = (
         expect
         if expect is not None
@@ -374,7 +483,7 @@ def certify_cmd(
             status_overrides=effective_statuses(p),
         )
     except (packio.PackError, ValueError, KeyError, RuntimeError, FileNotFoundError) as e:
-        raise _fail(f"error: {e}") from e
+        raise _fail(f"error: {e}", as_json=as_json, kind="lean_error") from e
     out = res.as_dict()
     if res.passed:
         out.pop("output")
