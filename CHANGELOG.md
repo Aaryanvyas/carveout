@@ -28,6 +28,9 @@ First public version.
   the cited verbatim text, decision ids, delegation and, if Lean is installed, a certificate.
 - `carveout guide` (`--json`): stable usage for people and coding agents. Bare `carveout` prints
   an overview; `carveout --version`.
+- Claude Code and Codex plugin (`carveout@carveout`): the MCP server, the `carveout-check`,
+  `carveout-explain` and `carveout-certify` skills and `/carveout:doctor`; setup for Claude Code,
+  Codex, Cursor and Gemini CLI in `docs/agent-harnesses.md`.
 - `--json` errors: `{"error": {"type", "message"}}` on stdout. `carveout packs --json` lists
   title, version, rules, scenarios and delegates.
 - `carveout ui` (extra `ui`): a local web UI (Vue 3 + Tailwind, prebuilt) over a small JSON API:

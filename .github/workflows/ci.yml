@@ -46,6 +46,14 @@ jobs:
         run: |
           for p in packs/*/; do uv run carveout lint "$p"; done
 
+  plugin:
+    name: Agent plugin manifests and skills
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Manifests parse, .mcp.json runs carveout mcp, every skill has name and description
+        run: python3 scripts/check_plugin.py
+
   lean:
     name: lean (toolchain v4.37.0, python 3.13)
     runs-on: ubuntu-latest

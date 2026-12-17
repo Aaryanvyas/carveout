@@ -1,0 +1,21 @@
+{
+  "name": "carveout",
+  "displayName": "carveout",
+  "description": "Ask whether a financial action is allowed before you take it: carveout checks it against rule packs that quote the regulation verbatim (UK FSMA/FCA, EU MiCA, US SEC rules) and answers compliant, violation, escalate or not_applicable, citing the exact clause, with an optional Lean-checked certificate. Draft rules, no legal review.",
+  "author": {
+    "name": "Esploro Group"
+  },
+  "homepage": "https://github.com/esploro-group/carveout",
+  "repository": "https://github.com/esploro-group/carveout",
+  "license": "Apache-2.0",
+  "keywords": [
+    "regulation",
+    "compliance",
+    "financial-promotion",
+    "mica",
+    "sec",
+    "fca",
+    "mcp",
+    "lean4"
+  ]
+}

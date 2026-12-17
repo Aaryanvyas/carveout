@@ -1,0 +1,20 @@
+{
+  "name": "carveout",
+  "description": "The carveout plugin for Claude Code, served from the carveout repository itself.",
+  "owner": {
+    "name": "Esploro Group"
+  },
+  "plugins": [
+    {
+      "name": "carveout",
+      "source": "./",
+      "description": "Check a proposed financial action against verbatim, hash-pinned regulation through the carveout MCP server: one verdict, the cited clause, escalation instead of a false \"compliant\", and Lean certificates. Draft rules, no legal review.",
+      "category": "productivity",
+      "tags": [
+        "compliance",
+        "regulation",
+        "mcp"
+      ]
+    }
+  ]
+}
