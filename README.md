@@ -1,6 +1,7 @@
-<p align="center">
-  <img src="docs/assets/logo.svg" width="240" alt="carveout" />
-</p>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/banner-dark.svg">
+  <img src="docs/assets/readme/banner-light.svg" width="100%" alt="carveout: a rulebook your agent checks before it acts. Allowed, not allowed, or ask a person, with the exact clause of the regulation it relied on. UK, EU and US financial rules. Draft rules, no legal review.">
+</picture>
 
 <h3 align="center">Check a financial action against the exact text of the regulation.</h3>
 
@@ -17,6 +18,12 @@
   <a href="#status"><img alt="Status: draft rules, no legal review" src="https://img.shields.io/badge/status-draft-b79b52.svg"></a>
 </p>
 
+**carveout is a rulebook your AI agent checks before it acts.** Ask it "can I send this
+promotion to UK retail investors?" and it answers: allowed, not allowed, ask a person, or "this
+rulebook doesn't cover that". With every answer it quotes the exact clause of the regulation it
+relied on, word for word. If a fact is missing, it asks rather than guesses. It can also produce a certificate that a
+proof checker has verified: a machine-checked record that the rules were applied correctly.
+
 Before a crypto promotion goes out, a private placement opens, restricted shares are resold or an
 order hits the market, carveout gives a compliance team one of four answers: `compliant`,
 `violation`, `escalate` or `not_applicable`. Every finding cites the provision behind it.
@@ -27,6 +34,64 @@ order hits the market, carveout gives a compliance team one of four answers: `co
 > **Draft rules, no legal review.** Every rule in `packs/` has `status: draft`, and no lawyer
 > has reviewed any of them. By default carveout therefore escalates rather than calling anything
 > compliant. Do not rely on any verdict for a real decision.
+
+## How a decision is made
+
+```mermaid
+flowchart LR
+    A["Proposed action (e.g. email a crypto promotion to UK retail investors)"] --> B["Facts about it (missing = unknown, never assumed)"]
+    B --> C["Rule pack: rules that quote the regulation word for word"]
+    C --> D{"Decision"}
+    D --> E["Allowed / not allowed / ask a person"]
+    D --> F["The exact clause relied on, pinned by a hash of its text"]
+    D --> G["Optional certificate, checked by the Lean proof checker"]
+    classDef ink fill:#14324f,stroke:#b79b52,color:#fbfaf7
+    class C,D ink
+```
+
+1. **Your agent describes the action as facts.** Anything nobody knows stays unknown.
+2. **A rule pack decides.** Each rule cites the regulation's own text; an unknown fact or an
+   unhandled carve-out means "ask a person", never "allowed".
+3. **You get the answer with its evidence:** the clause, a reproducible decision id and, if you
+   want one, a certificate.
+
+<p align="center">
+  <img src="docs/assets/readme/ui-first-screen.png" width="900" alt="The carveout web UI on tour step 1, under a 'Draft rules, no legal review' banner: an unauthorised UK firm emails UK retail investors a crypto promotion; the verdict is VIOLATION (exit code 3) on pack uk-financial-promotion, the finding uk.fsma.s21.financial_promotion_restriction, an explanation of why the rule fires, and the decision id">
+</p>
+
+## Use it from Claude Code or Codex
+
+With [uv](https://docs.astral.sh/uv/) installed, install carveout, then add the plugin. The plugin
+brings carveout's MCP server (MCP is the standard way an agent calls outside tools) and three
+skills that tell the agent how to ask carveout and how to report its answer honestly:
+
+```sh
+uv tool install git+https://github.com/esploro-group/carveout
+
+claude plugin marketplace add esploro-group/carveout    # Claude Code
+claude plugin install carveout@carveout
+
+codex plugin marketplace add esploro-group/carveout     # Codex
+codex plugin add carveout@carveout
+```
+
+Then ask in plain words, for example:
+
+- "Can I send this crypto promotion to UK retail investors? We're not FCA-authorised."
+- "Which MiCA articles apply to a crypto custody service offered in the EU?"
+- "We bought restricted shares five months ago. Can we resell them under Rule 144?"
+- "Does this investment adviser ad with a client testimonial meet the SEC Marketing Rule?"
+- "Certify that decision so our auditor can check it."
+
+The agent picks a rule pack, turns your description into facts, asks carveout and reports the
+verdict with the clause behind it. Here is a real session, trimmed:
+
+<p align="center">
+  <img src="docs/assets/readme/session.svg" width="860" alt="A real Claude Code session with the carveout plugin. The user asks whether a UK firm that is not FCA-authorised can email UK retail customers an invitation to buy its crypto token. The agent runs the carveout-check skill and the MCP tools list_packs, check_action and explain_rule, and answers: No, not as things stand; carveout's verdict is escalate, a person has to decide; all rules are unreviewed drafts, so this isn't legal advice. The deciding rule is uk.perg.8.37.unauthorised_communicator, citing fca:PERG 8.37.">
+</p>
+
+Setup for Cursor and Gemini CLI, the skills, a full worked example and troubleshooting:
+**[docs/agent-harnesses.md](docs/agent-harnesses.md)**.
 
 ## Which one do I need?
 
@@ -41,6 +106,17 @@ order hits the market, carveout gives a compliance team one of four answers: `co
 | Use it when | You need the verdict itself: a backend check, a CI gate, an audit record, a Lean certificate | You want an agent's actions checked before they happen, in the framework you already use |
 
 Use them together: carveout decides, regulog wires the decision into the agent.
+[lexcore](https://github.com/esploro-group/lexcore) supplies the regulation text both rest on.
+
+```mermaid
+flowchart LR
+    L["lexcore: regulation text word for word, hash-pinned, plus Lean models"] -->|"vendored corpus and Lean core"| C["carveout: rule packs, verdicts, certificates"]
+    C -->|"carveout:pack-id backend"| R["regulog: the guard inside agent frameworks"]
+    A["Claude Code, Codex, any MCP client"] -->|"plugin / MCP"| C
+    F["LangChain, LangGraph, CrewAI, AutoGen, Claude Agent SDK"] --> R
+    classDef ink fill:#14324f,stroke:#b79b52,color:#fbfaf7
+    class C ink
+```
 
 ```python
 from regulog_carveout import CarveoutVerifier  # carveout: the rulebook
@@ -78,7 +154,10 @@ uv run carveout ui         # the same tour, and every pack, in a local web UI
 uv run carveout guide      # commands, verdicts, exit codes and JSON, for people and agents
 ```
 
-![carveout demo in a terminal. Step 1: an unauthorised UK crypto promotion is a VIOLATION of FSMA 2000 s21, citing legislation-uk:ukpga/2000/8/section/21(1) with its verbatim text and sha256. Step 2: with one fact removed, the same promotion is ESCALATE, listing the unknown FPO art 73ZA facts. Step 3: a marked carve-out escalates. Step 4: COMPLIANT when the firm is authorised](docs/assets/screenshots/demo.png)
+![Real output of carveout demo: the draft-rules caveat, then the nine tour steps and their verdicts. 1 an unauthorised UK crypto promotion: VIOLATION (exit 3); 2 one fact unknown: ESCALATE (4); 3 a carve-out known but not yet encoded: ESCALATE (4); 4 the communicator is authorised: COMPLIANT (0); 5 the default refuses draft rules: ESCALATE (4); 6 outside the pack's scope: NOT_APPLICABLE (5); 7 delegation: VIOLATION (3); 8 an EU MiCA marketing communication: VIOLATION (3); 9 a US Rule 144 resale: VIOLATION (3)](docs/assets/readme/demo.svg)
+
+<sub>The step-by-step output, with the cited verbatim text and its sha256, is in
+[the full screenshot](docs/assets/screenshots/demo.png).</sub>
 
 ## What carveout can do
 
@@ -209,7 +288,8 @@ been approved.
 
 ## Use it from a coding agent
 
-Point your agent at [AGENTS.md](AGENTS.md), or let it run `carveout guide --json`, which prints
+For Claude Code and Codex, the plugin above is the easiest route
+([docs/agent-harnesses.md](docs/agent-harnesses.md)). Otherwise, point your agent at [AGENTS.md](AGENTS.md), or let it run `carveout guide --json`, which prints
 the stable usage contract: commands, verdict meanings, exit codes, the facts format and a JSON
 example. Every data command takes `--json`; with `--json`, errors are
 `{"error": {"type": ..., "message": ...}}` on stdout.

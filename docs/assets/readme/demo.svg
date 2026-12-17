@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 646" width="1000" height="646" role="img" aria-label="Real output of carveout demo">
+  <rect width="1000" height="646" rx="12" fill="#0d2338"/>
+  <rect width="1000" height="38" rx="12" fill="#14324f"/>
+  <rect y="26" width="1000" height="12" fill="#14324f"/>
+  <circle cx="24" cy="19" r="6" fill="#ff5f57"/><circle cx="44" cy="19" r="6" fill="#febc2e"/>
+  <circle cx="64" cy="19" r="6" fill="#28c840"/>
+  <text x="88" y="24" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#c9d3de">carveout demo: every verdict on bundled packs, offline (real output)</text>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="14" fill="#d8dee6">
+  <text x="28" y="72" xml:space="preserve"><tspan fill="#b79b52">$</tspan> <tspan fill="#ffffff" font-weight="700">carveout demo --no-certify | head -4</tspan></text>
+  <text x="28" y="94" xml:space="preserve">carveout demo: a tour of bundled packs, offline. Every result below is a real run.</text>
+  <text x="28" y="116" xml:space="preserve">  Draft rules, no legal review: every rule is status: draft and no lawyer has reviewed them. The</text>
+  <text x="28" y="138" xml:space="preserve">  demo uses --no-require-approved so draft rules can decide; by default carveout escalates. Do</text>
+  <text x="28" y="160" xml:space="preserve">  not rely on any verdict for a real decision.</text>
+  <text x="28" y="204" xml:space="preserve"><tspan fill="#b79b52">$</tspan> <tspan fill="#ffffff" font-weight="700">carveout demo --no-certify | grep -E &#x27;^[0-9]+\. |verdict:&#x27;</tspan></text>
+  <text x="28" y="226" xml:space="preserve"><tspan fill="#b79b52">1. </tspan><tspan fill="#ffffff">Violation: an unauthorised UK crypto promotion</tspan><tspan fill="#8fa3b8">   [uk-financial-promotion]</tspan></text>
+  <text x="28" y="248" xml:space="preserve">   verdict: <tspan fill="#ff8a80" font-weight="700">VIOLATION</tspan>   (exit code 3)</text>
+  <text x="28" y="270" xml:space="preserve"><tspan fill="#b79b52">2. </tspan><tspan fill="#ffffff">Escalate: one fact unknown</tspan><tspan fill="#8fa3b8">   [uk-financial-promotion]</tspan></text>
+  <text x="28" y="292" xml:space="preserve">   verdict: <tspan fill="#f4c96b" font-weight="700">ESCALATE</tspan>   (exit code 4)</text>
+  <text x="28" y="314" xml:space="preserve"><tspan fill="#b79b52">3. </tspan><tspan fill="#ffffff">Escalate: a carve-out that is known but not yet encoded</tspan><tspan fill="#8fa3b8">   [uk-financial-promotion]</tspan></text>
+  <text x="28" y="336" xml:space="preserve">   verdict: <tspan fill="#f4c96b" font-weight="700">ESCALATE</tspan>   (exit code 4)</text>
+  <text x="28" y="358" xml:space="preserve"><tspan fill="#b79b52">4. </tspan><tspan fill="#ffffff">Compliant: the communicator is authorised</tspan><tspan fill="#8fa3b8">   [uk-financial-promotion]</tspan></text>
+  <text x="28" y="380" xml:space="preserve">   verdict: <tspan fill="#7ddc9f" font-weight="700">COMPLIANT</tspan>   (exit code 0)</text>
+  <text x="28" y="402" xml:space="preserve"><tspan fill="#b79b52">5. </tspan><tspan fill="#ffffff">Escalate: the default refuses draft rules</tspan><tspan fill="#8fa3b8">   [uk-financial-promotion]</tspan></text>
+  <text x="28" y="424" xml:space="preserve">   verdict: <tspan fill="#f4c96b" font-weight="700">ESCALATE</tspan>   (exit code 4)</text>
+  <text x="28" y="446" xml:space="preserve"><tspan fill="#b79b52">6. </tspan><tspan fill="#ffffff">Not applicable: outside the pack&#x27;s scope</tspan><tspan fill="#8fa3b8">   [uk-crypto-promotions]</tspan></text>
+  <text x="28" y="468" xml:space="preserve">   verdict: <tspan fill="#b7c3cf" font-weight="700">NOT_APPLICABLE</tspan>   (exit code 5)</text>
+  <text x="28" y="490" xml:space="preserve"><tspan fill="#b79b52">7. </tspan><tspan fill="#ffffff">Delegation: one pack asks another</tspan><tspan fill="#8fa3b8">   [uk-crypto-promotions]</tspan></text>
+  <text x="28" y="512" xml:space="preserve">   verdict: <tspan fill="#ff8a80" font-weight="700">VIOLATION</tspan>   (exit code 3)</text>
+  <text x="28" y="534" xml:space="preserve"><tspan fill="#b79b52">8. </tspan><tspan fill="#ffffff">EU: a MiCA marketing communication</tspan><tspan fill="#8fa3b8">   [eu-mica-crypto]</tspan></text>
+  <text x="28" y="556" xml:space="preserve">   verdict: <tspan fill="#ff8a80" font-weight="700">VIOLATION</tspan>   (exit code 3)</text>
+  <text x="28" y="578" xml:space="preserve"><tspan fill="#b79b52">9. </tspan><tspan fill="#ffffff">US: a Rule 144 resale</tspan><tspan fill="#8fa3b8">   [us-rule-144]</tspan></text>
+  <text x="28" y="600" xml:space="preserve">   verdict: <tspan fill="#ff8a80" font-weight="700">VIOLATION</tspan>   (exit code 3)</text>
+  </g>
+</svg>

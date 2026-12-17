@@ -56,6 +56,10 @@ npm run build                     # writes src/carveout/ui/static/; commit it wi
 CI rebuilds the front end and fails if the committed build is out of date. API tests are in
 `tests/test_ui.py`.
 
+README images: `uv run --with pillow python scripts/readme_assets.py` regenerates the banner, the
+demo output, the session card and the UI screenshot in `docs/assets/readme/`;
+`uv run --with pillow python scripts/screenshots/generate.py` regenerates `docs/assets/screenshots/`.
+
 Coding agents: see [AGENTS.md](AGENTS.md).
 
 ## Adding or changing a rule

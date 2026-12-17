@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 300" width="1200" height="300" role="img" aria-label="carveout: a rulebook your agent checks before it acts">
+  <defs><clipPath id="card"><rect width="1200" height="300" rx="18"/></clipPath></defs>
+  <g clip-path="url(#card)">
+    <rect width="1200" height="300" fill="#0d2338"/>
+    <rect y="290" width="1200" height="10" fill="#b79b52"/>
+  </g>
+  <rect x="0.5" y="0.5" width="1199" height="299" rx="18" fill="none" stroke="#23415e"/>
+  <g transform="translate(80, 78)">
+    <rect width="128" height="128" rx="24" fill="#fbfaf7"/>
+    <g fill="none" stroke="#14324f" stroke-width="6" stroke-linecap="round">
+      <path d="M28 36 L100 36"/><path d="M28 64 L44 64"/><path d="M28 92 L84 92"/>
+    </g>
+    <g fill="none" stroke="#b79b52" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M60 52 L54 52 L54 76 L60 76"/><path d="M92 52 L98 52 L98 76 L92 76"/>
+      <path d="M66 64 L86 64"/>
+    </g>
+  </g>
+  <text x="250" y="138" font-family="Georgia, 'Times New Roman', serif" font-size="76" font-weight="700" fill="#fbfaf7">carveout</text>
+  <text x="252" y="184" font-family="Georgia, 'Times New Roman', serif" font-size="27" fill="#e8e4da">A rulebook your agent checks before it acts.</text>
+  <text x="252" y="222" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="19" fill="#b7c3cf">Allowed, not allowed, or ask a person, with the exact clause of the regulation it relied on.</text>
+  <text x="252" y="256" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#b79b52" letter-spacing="1.5">UK · EU · US FINANCIAL RULES   ·   DRAFT RULES, NO LEGAL REVIEW</text>
+</svg>

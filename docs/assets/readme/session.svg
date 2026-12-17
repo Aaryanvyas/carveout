@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 504" width="960" height="504" role="img" aria-label="A real Claude Code session with the carveout plugin">
+  <rect x="0.5" y="0.5" width="959" height="503" rx="16" fill="#fbfaf7" stroke="#d9d3c4"/>
+  <text x="40" y="38" font-family="Georgia, 'Times New Roman', serif" font-size="18" font-weight="700" fill="#14324f">Claude Code + the carveout plugin</text>
+  <text x="920" y="38" text-anchor="end" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#9c8340">real session, trimmed with …</text>
+  <g font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16">
+    <rect x="280" y="56" width="640" height="98" rx="14" fill="#14324f"/>
+    <text x="300" y="80" xml:space="preserve"><tspan fill="#fbfaf7">Can I send this promotion to UK retail investors? We are a UK firm, not</tspan></text>
+    <text x="300" y="104" xml:space="preserve"><tspan fill="#fbfaf7">FCA-authorised, and we want to email UK retail customers an invitation to buy</tspan></text>
+    <text x="300" y="128" xml:space="preserve"><tspan fill="#fbfaf7">our crypto token. Nobody authorised has approved the email.</tspan></text>
+    <text x="40" y="190" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="13" fill="#6b7a89">skill carveout:carveout-check → MCP list_packs · check_action ×2 · explain_rule · check_action ×2</text>
+    <rect x="40" y="200" width="880" height="256" rx="14" fill="#ffffff" stroke="#e4e0d6"/>
+    <text x="64" y="224" xml:space="preserve"><tspan fill="#0d2338"><tspan font-weight="700">No,</tspan><tspan font-weight="700"> </tspan><tspan font-weight="700">not</tspan><tspan font-weight="700"> </tspan><tspan font-weight="700">as</tspan><tspan font-weight="700"> </tspan><tspan font-weight="700">things</tspan><tspan font-weight="700"> </tspan><tspan font-weight="700">stand.</tspan> carveout did not clear this email. Its verdict is <tspan font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" fill="#9c8340" font-weight="700">escalate</tspan>: a person has to</tspan></text>
+    <text x="64" y="248" xml:space="preserve"><tspan fill="#0d2338">decide, because nothing in your description excuses the firm from the UK financial promotion restriction.</tspan></text>
+    <text x="64" y="272" xml:space="preserve"><tspan fill="#0d2338">All of carveout&#x27;s rules are unreviewed drafts, so this isn&#x27;t legal advice. Even a &quot;compliant&quot; result</tspan></text>
+    <text x="64" y="296" xml:space="preserve"><tspan fill="#0d2338">wouldn&#x27;t mean you&#x27;re cleared to send.</tspan></text>
+    <text x="64" y="332" xml:space="preserve"><tspan fill="#0d2338"><tspan font-weight="700">What</tspan><tspan font-weight="700"> </tspan><tspan font-weight="700">carveout</tspan><tspan font-weight="700"> </tspan><tspan font-weight="700">found</tspan><tspan font-weight="700"> </tspan><tspan font-weight="700">(pack</tspan><tspan font-weight="700"> </tspan><tspan font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" fill="#9c8340" font-weight="700">uk-crypto-promotions</tspan><tspan font-weight="700">)</tspan></tspan></text>
+    <text x="64" y="356" fill="#9c8340">•</text>
+    <text x="82" y="356" xml:space="preserve"><tspan fill="#0d2338">The deciding rule is <tspan font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" fill="#9c8340">uk.perg.8.37.unauthorised_communicator</tspan> (cites <tspan font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" fill="#9c8340">fca:PERG</tspan><tspan font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" fill="#9c8340"> </tspan><tspan font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" fill="#9c8340">8.37</tspan>). It applies</tspan></text>
+    <text x="82" y="380" xml:space="preserve"><tspan fill="#0d2338">because the firm is not authorised and nobody authorised has approved the email.</tspan></text>
+    <text x="64" y="404" xml:space="preserve"><tspan fill="#0d2338">…</tspan></text>
+    <text x="64" y="428" xml:space="preserve"><tspan fill="#0d2338">Send me your answers and I&#x27;ll run the check again.</tspan></text>
+  </g>
+  <text x="40" y="482" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#6b7a89">Real session: Claude Code 2.1.351 (claude -p), carveout 0.1.0, recorded 2026-12-17. Words unchanged; … marks a cut. Draft rules, no legal review.</text>
+</svg>
