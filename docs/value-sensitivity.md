@@ -178,14 +178,14 @@ table. The columns are:
 - `scen`: distinct scenarios the fact was changed in, not trials.
 - `rev.in`: distinct scenarios whose verdict reversed in some trial.
 - `rev`: reversing trials. `scope`: trials entering or leaving not_applicable.
-- `->rev` and `rev->`: trials entering and leaving review.
+- `->esc` and `esc->`: trials moving into and out of escalate (human review).
 
 Facts no scenario of a mode changed are listed as not tested. Example, with
 `--sensitivity-top 5`:
 
 ```
 Sensitivity, require_approved=false (37 scenarios): facts with the most direct reversals
-  fact                                         kind      scen rev.in   rev scope ->rev rev->
+  fact                                         kind      scen rev.in   rev scope ->esc esc->
   holding.full_months_elapsed                  number      36     15    23     0     2     6
   sale.part_of_evasion_plan                    boolean     36     13    13     0     0     6
   issuer.filed_reports_12m                     boolean     36     11    11     0     0     7
@@ -193,6 +193,6 @@ Sensitivity, require_approved=false (37 scenarios): facts with the most direct r
   form144.filed                                boolean     29      9     9     0     0     6
   ... 19 more facts in --json
   scen: distinct scenarios the fact was changed in. rev.in: distinct scenarios whose verdict reversed.
-  rev: reversing trials. ->rev, rev->: trials entering and leaving review.
+  rev: trials that switched compliant and violation. ->esc, esc->: trials moving into and out of escalate (human review).
   Synthetic scenarios, draft rules, one fact changed at a time: not error rates.
 ```

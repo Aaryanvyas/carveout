@@ -378,7 +378,7 @@ def _echo_sensitivity(sens: dict[str, Any], top: int) -> None:
         if shown:
             typer.echo(
                 f"  {'fact':44s} {'kind':8s} {'scen':>5s} {'rev.in':>6s} {'rev':>5s} "
-                f"{'scope':>5s} {'->rev':>5s} {'rev->':>5s}"
+                f"{'scope':>5s} {'->esc':>5s} {'esc->':>5s}"
             )
         for r in shown:
             typer.echo(
@@ -399,7 +399,10 @@ def _echo_sensitivity(sens: dict[str, Any], top: int) -> None:
         "  scen: distinct scenarios the fact was changed in. rev.in: distinct scenarios whose "
         "verdict reversed."
     )
-    typer.echo("  rev: reversing trials. ->rev, rev->: trials entering and leaving review.")
+    typer.echo(
+        "  rev: trials that switched compliant and violation. ->esc, esc->: trials moving into and "
+        "out of escalate (human review)."
+    )
     typer.echo(f"  {sens['caveat']}")
 
 
