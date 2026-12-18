@@ -535,6 +535,16 @@ Corrections that cite the provision text are especially welcome. Please follow t
 [Code of Conduct](CODE_OF_CONDUCT.md), and report vulnerabilities as described in
 [SECURITY.md](SECURITY.md).
 
+<!-- contributors:start -->
+## Contributors
+
+Thank you to everyone who has contributed:
+
+<a href="https://github.com/sunny-chokshi" title="sunny-chokshi"><img src="https://github.com/sunny-chokshi.png?size=96" width="48" height="48" alt="sunny-chokshi"></a> <a href="https://github.com/suirindo" title="suirindo"><img src="https://github.com/suirindo.png?size=96" width="48" height="48" alt="suirindo"></a>
+
+Want to join them? Pick a [good first issue](https://github.com/esploro-group/carveout/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22+no%3Aassignee), comment to claim it, and see [CONTRIBUTING.md](CONTRIBUTING.md).
+<!-- contributors:end -->
+
 ## License
 
 Apache-2.0; see [LICENSE](LICENSE). The regulatory text under `vendor/lexcore/corpus/` keeps its
