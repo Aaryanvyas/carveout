@@ -211,24 +211,159 @@ _KEYWORDS = {
     "toNat",
     "mk",
 }
-_RESERVED_FACTS = {"toEnv", "mk"}
+# Every identifier-shaped token of Lean 4 v4.37.0 with `import Lean` (a superset of what the
+# generated files import), from `Lean.Parser.getTokenTable`. A token cannot be a bare identifier
+# (`def sorry`, `abbrev _` do not parse), so `lean_name` guillemet-quotes these too. Quoting a
+# name that is not a token is harmless: `«x»` and `x` are the same name.
+_LEAN_TOKEN_TEXT = """
+    _ abbrev add_decl_doc assert_not_exists assert_not_imported at attribute aux_def axiom bif
+    binder_predicate break builtin_cbv_simproc builtin_cbv_simproc_decl builtin_dsimproc
+    builtin_dsimproc_decl builtin_grind_propagator builtin_initialize builtin_simproc
+    builtin_simproc_decl by by_elab calc catch cbv_eval cbv_simproc cbv_simproc_decl class
+    coinductive coinductive_fixpoint continue dbg_trace declare_bitwise_int_theorems
+    declare_bitwise_uint_theorems declare_command_config_elab
+    declare_command_config_elab_legacy declare_config_elab declare_config_elab_legacy
+    declare_core_config_elab declare_decidable_int_quantifiers
+    declare_decidable_uint_quantifiers declare_eval_bin declare_eval_bin_bitwise
+    declare_eval_bin_bool_pred declare_int_theorems declare_simp_like_tactic
+    declare_sint_simprocs declare_syntax_cat declare_term_config_elab declare_uint_simprocs
+    declare_uint_theorems decreasing_by def def_eval_config_item deprecated_module
+    deprecated_syntax deriving do docs_to_verso dsimproc dsimproc_decl elab elab_rules
+    elab_stx_quot else end eval_prec eval_prio example exists export extends finally for forall
+    from fun generalizing grind_annotated grind_pattern grind_propagator have haveI hiding idbg
+    if import in include include_str inductive inductive_fixpoint inferInstanceAs infix infixl
+    infixr init_grind_norm initialize init_quot instance leading_parser let let_delayed
+    let_expr let_fun letI let_tmp local logNamedError logNamedErrorAt logNamedWarning
+    logNamedWarningAt macro macro_rules match matches match_expr max_prec meta mod_cast
+    monotonicity_by mut mutual namespace nat_lit nofun no_index nomatch noncomputable nonrec
+    norm_cast_add_elim notation omit opaque open partial partial_fixpoint postfix prefix
+    private Prop protected public recall recommended_spelling register_builtin_option
+    register_error_explanation register_grind_attr register_label_attr register_linter_set
+    register_option register_parser_alias register_simp_attr register_sym_dsimp
+    register_sym_simp register_sym_simp_attr register_tactic_tag renaming repeat reprove return
+    run_cmd run_elab run_meta scoped seal section set_library_suggestions set_option show
+    show_panel_widgets show_term show_term_elab simproc simproc_decl sorry Sort StateRefT
+    structure suffices syntax tactic_alt tactic_extension tactic_name tactic_tag termination_by
+    test_extern then theorem throwError throwErrorAt throwNamedError throwNamedErrorAt
+    trailing_parser try Type unif_hint universe unless unlock_limits unsafe unseal until using
+    variable where while with with_annotate_term without_expected_type with_weak_namespace
+"""
+_LEAN_TOKENS = frozenset(_LEAN_TOKEN_TEXT.split())
+_KEYWORDS |= _LEAN_TOKENS
+
+# Names Lean itself declares next to the generated declarations, so a fact or enum value with one
+# of these names would clash ("already declared"). Quoting does not help: `«rec»` is `rec`.
+# `Input` (a structure with a field per fact): its constructor, recursors and `Input.toEnv`.
+_RESERVED_FACTS = {
+    "toEnv",
+    "mk",
+    "rec",
+    "recOn",
+    "casesOn",
+    "ctorIdx",
+    "noConfusion",
+    "noConfusionType",
+    "_sizeOf_1",
+    "_sizeOf_inst",
+}
+# `V.<fact>` (an inductive with a constructor per enum value): its recursors and `toNat`.
+_RESERVED_ENUM_VALUES = {
+    "toNat",
+    "ofNat",
+    "ofNat_ctorIdx",
+    "rec",
+    "recOn",
+    "casesOn",
+    "ctorIdx",
+    "ctorElim",
+    "ctorElimType",
+    "noConfusion",
+    "noConfusionType",
+    "_sizeOf_1",
+    "_sizeOf_inst",
+}
+
+
+def _encodable(s: str) -> str:
+    """``s``, or a clear error if it cannot be written to a UTF-8 Lean file (a lone surrogate,
+    which YAML's ``"\\ud800"`` escape can produce)."""
+    try:
+        s.encode("utf-8")
+    except UnicodeEncodeError as e:
+        raise packio.PackError(
+            f"{s!r} contains a lone surrogate (U+{ord(s[e.start]):04X}) and cannot be written "
+            "to Lean source"
+        ) from None
+    return s
 
 
 def lean_name(s: str) -> str:
-    """A Lean name component for ``s`` (guillemet-quoted unless it is a plain identifier)."""
-    if _IDENT.match(s) and s not in _KEYWORDS:
+    """A Lean name component for ``s`` (guillemet-quoted unless it is a plain identifier).
+
+    ``«`` and ``»`` cannot occur inside a quoted name and become ``<`` and ``>``, so two names can
+    map to one Lean name; ``check_lean_names`` rejects packs where that happens."""
+    _encodable(s)
+    if _IDENT.fullmatch(s) and s not in _KEYWORDS:
         return s
     return "«" + s.replace("«", "<").replace("»", ">") + "»"
 
 
+# Lean reads `\r\n` in a source file as `\n`, so a raw CR would not survive a string literal.
+# Every C0 control and DEL is written as an escape (`\xHH` is valid Lean for these).
+_STR_ESCAPES = {"\\": "\\\\", '"': '\\"', "\n": "\\n", "\t": "\\t", "\r": "\\r"}
+
+
 def lean_str(s: str) -> str:
-    out = s.replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n").replace("\t", "\\t")
-    return f'"{out}"'
+    """A Lean string literal whose value is exactly ``s``."""
+    out = []
+    for ch in _encodable(s):
+        esc = _STR_ESCAPES.get(ch)
+        if esc is None and (ord(ch) < 0x20 or ord(ch) == 0x7F):
+            esc = f"\\x{ord(ch):02x}"
+        out.append(esc or ch)
+    return '"' + "".join(out) + '"'
 
 
 def doc_text(s: str) -> str:
-    """Make arbitrary text safe inside a Lean doc comment."""
-    return s.replace("-/", "- /").replace("/-", "/ -")
+    """Make arbitrary text safe inside a Lean doc comment (block comments nest in Lean, so neither
+    the opener ``/-`` nor the closer ``-/`` may survive)."""
+    return _encodable(s).replace("-/", "- /").replace("/-", "/ -")
+
+
+def comment_text(s: str) -> str:
+    """Make arbitrary text safe on one ``--`` line comment: a newline would end the comment and
+    turn the rest of the text into Lean code."""
+    return _encodable(s).replace("\\", "\\\\").replace("\r", "\\r").replace("\n", "\\n")
+
+
+def check_lean_names(p: Pack) -> None:
+    """Reject a pack whose facts, enum values or rule ids would clash as Lean names."""
+
+    def norm(s: str) -> str:  # Lean reads CRLF as LF, inside quoted names too
+        return lean_name(s).replace("\r\n", "\n")
+
+    def distinct(kind: str, names: list[str]) -> None:
+        seen: dict[str, str] = {}
+        for n in names:
+            k = norm(n)
+            if k in seen:
+                raise packio.PackError(
+                    f"{kind} {seen[k]!r} and {n!r} map to the same Lean name {lean_name(n)}"
+                )
+            seen[k] = n
+
+    for f in p.facts:
+        if f.name in _RESERVED_FACTS:
+            raise packio.PackError(f"fact name {f.name!r} is reserved by the Lean exporter")
+        for v in f.values:
+            if v in _RESERVED_ENUM_VALUES:
+                raise packio.PackError(
+                    f"enum value {v!r} of fact {f.name!r} is reserved by the Lean exporter"
+                )
+        distinct(f"enum values of fact {f.name!r}:", list(f.values))
+    # facts and delegated-pack verdicts share the fields of `Input`
+    distinct("facts", [f.name for f in p.facts] + [f"pack:{sp}" for sp in p.subpacks])
+    distinct("rule ids", [r.id for r in p.rules])
 
 
 def lean_int(n: int) -> str:
@@ -533,7 +668,7 @@ def emit_checks_lean(p: Pack, corpus: dict[str, dict]) -> tuple[str, LintReport]
     else:
         w("-- NOT PROVED (lint failure): handled markers on uncited provisions:")
         for b in rep.uncited_handles:
-            w(f"--   {b}")
+            w(f"--   {comment_text(b)}")
         w("")
 
     w("/-! ## Declared exception structure, per rule -/")
@@ -625,7 +760,7 @@ def emit_checks_lean(p: Pack, corpus: dict[str, dict]) -> tuple[str, LintReport]
         else:
             w("-- NOT PROVED (lint failure): unhandled exception markers:")
             for b in rep.unhandled_markers:
-                w(f"--   {b}")
+                w(f"--   {comment_text(b)}")
             w("")
 
     w("/-! ## Lint as theorems -/")
@@ -745,9 +880,7 @@ def export_pack(
     """``status_overrides`` replaces declared rule statuses (e.g. ``carveout.engine.effective_status``,
     which demotes rules with stale citation hashes to draft)."""
     p = load_with_overrides(pack_dir, status_overrides)
-    for f in p.facts:
-        if f.name in _RESERVED_FACTS:
-            raise packio.PackError(f"fact name {f.name!r} is reserved by the Lean exporter")
+    check_lean_names(p)
     errs = packio.structural_errors(p)
     if errs and strict:
         raise packio.PackError("pack fails structural checks:\n  " + "\n  ".join(errs))
