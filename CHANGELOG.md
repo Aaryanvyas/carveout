@@ -101,3 +101,14 @@ First public version.
 - `carveout ingest` no longer holds a whole response in memory: lexcore's fetcher (vendored at
   lexcore `36ce130`) stops reading once a body passes 1 GiB after gzip decompression, with a
   `FetchTooLarge` error. `LEXCORE_INGEST_MAX_BYTES` changes the limit (#46).
+- Lean exporter escaping, found by new property tests that fuzz ids, docs and strings (#48):
+  - names that are Lean tokens but were missing from the keyword list (`sorry`, `_`,
+    `suffices`, `using` and others) are now `«»`-quoted; the list is the token table of Lean
+    v4.37.0. A name ending in a newline is quoted too.
+  - string literals escape `\r` and every other control character, so a CRLF in a rule id or
+    title reads back from Lean exactly (Lean reads a raw CRLF as LF).
+  - rule and exception ids written into a `--` line comment in `Checks.lean` (uncited handles,
+    unhandled markers) can no longer end the comment with a newline.
+  - packs whose facts, enum values or rule ids map to the same Lean name, or use a name Lean
+    declares itself (`rec`, `casesOn`, `toNat` and others), and text with a lone surrogate, are
+    rejected with a clear `PackError` instead of failing in `lake build`.
