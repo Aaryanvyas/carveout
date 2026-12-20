@@ -128,3 +128,38 @@
   require_approved: false
   facts: *compliant
   expect: {verdict: compliant, findings: {}}
+
+- name: S19 UK direct-offer promotion with non-compliant risk warning
+  require_approved: false
+  facts:
+    <<: *compliant
+    promo.warning_text_compliant: false
+  expect:
+    verdict: violation
+    findings: {uk.cobs.4.12A.13R.warning_not_compliant: violation}
+
+- name: S20 UK non-direct-offer promotion does not trigger 4.12A.13R warning wording
+  require_approved: false
+  facts:
+    <<: *compliant
+    promo.direct_offer: false
+    promo.warning_text_compliant: false
+  expect: {verdict: compliant, findings: {}}
+
+- name: S21 UK retail client failed appropriateness assessment
+  require_approved: false
+  facts:
+    <<: *compliant
+    client.appropriateness_assessed: true
+    client.appropriateness_passed: false
+  expect:
+    verdict: violation
+    findings: {uk.cobs.4.12B.appropriateness_failed: violation}
+
+- name: S22 UK professional client does not trigger 4.12B appropriateness check
+  require_approved: false
+  facts:
+    <<: *compliant
+    client.category: professional
+    client.appropriateness_passed: false
+  expect: {verdict: compliant, findings: {}}
