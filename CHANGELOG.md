@@ -85,6 +85,8 @@ First public version.
   and `carveout.provenance` keep their import paths. The corpus manifest schema is now
   `lexcore-corpus-manifest/1`.
 
+- `carveout`: draft violation and near-miss scenarios in `uk-crypto-promotions` for `uk.cobs.4.12A.13R.warning_not_compliant` and `uk.cobs.4.12B.appropriateness_failed` (#6).
+
 ### Fixed
 
 - The MCP tools accept only bare pack ids and keep server paths out of results and errors
