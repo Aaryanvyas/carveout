@@ -540,7 +540,7 @@ Corrections that cite the provision text are especially welcome. Please follow t
 
 Thank you to everyone who has contributed:
 
-<a href="https://github.com/sunny-chokshi" title="sunny-chokshi"><img src="https://github.com/sunny-chokshi.png?size=96" width="48" height="48" alt="sunny-chokshi"></a> <a href="https://github.com/suirindo" title="suirindo"><img src="https://github.com/suirindo.png?size=96" width="48" height="48" alt="suirindo"></a><a href="https://github.com/Aaryanvyas" title="Aaryanvyas"><img src="https://github.com/Aaryanvyas.png?size=96" width="48" height="48" alt="Aaryanvyas"></a>
+<a href="https://github.com/sunny-chokshi" title="sunny-chokshi"><img src="https://github.com/sunny-chokshi.png?size=96" width="48" height="48" alt="sunny-chokshi"></a> <a href="https://github.com/suirindo" title="suirindo"><img src="https://github.com/suirindo.png?size=96" width="48" height="48" alt="suirindo"></a><a href="https://github.com/Aaryanvyas" title="Aaryanvyas"><img src="https://github.com/Aaryanvyas.png?size=96" width="48" height="48" alt="Aaryanvyas"></a><a href="https://github.com/Yurii201811" title="Yurii201811"><img src="https://github.com/Yurii201811.png?size=96" width="48" height="48" alt="Yurii201811"></a>
 
 Want to join them? Pick a [good first issue](https://github.com/esploro-group/carveout/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22+no%3Aassignee), comment to claim it, and see [CONTRIBUTING.md](CONTRIBUTING.md).
 Your merged work also counts toward **[Esploro talent](https://github.com/esploro-group/talent)**, the hub where organisations find and hire people who have shipped esploro-group projects.
