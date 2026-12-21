@@ -1,0 +1,236 @@
+# Fail-closed unknown-fact escalate scenarios for the remaining uk-crypto-promotions rules
+# (COBS 4.12.4R, COBS 4.12B, COBS 22.6, SYSC 6.1.1R and SUP 10C).
+# All rules are draft, so scenarios run with require_approved: false to isolate the unknown-fact
+# escalation from the default draft-approval escalation.
+
+- name: "COBS 4.12.4R (uk.cobs.4.12.4R.uncategorised_retail): unknown client.category escalates"
+  require_approved: false
+  facts:
+    promo.targets_gb: true
+    client.in_gb: true
+    product.kind: qualifying_cryptoasset
+    promo.direct_offer: true
+    client.category: null
+    client.categorisation_expired: false
+    client.first_investment: false
+    client.rmmi_share_of_net_assets_bps: 200
+    promo.headline_warning_present: true
+    promo.warning_text_compliant: true
+    promo.incentive_offered: false
+    promo.incentive_contingent_on_investment: false
+    promo.fair_clear_not_misleading: true
+    client.personalised_warning_shown: true
+    client.personalised_warning_acknowledged: true
+    client.hours_since_personalised_warning: 72
+    client.appropriateness_assessed: true
+    client.appropriateness_passed: true
+    promo.communicator_authorised: true
+    promo.approved_by_authorised_person: false
+    promo.compliance_record_retained: true
+    promo.approval_traceable_to_smf16: true
+  expect:
+    verdict: escalate
+    findings: {uk.cobs.4.12.4R.uncategorised_retail: escalate}
+
+- name: "COBS 4.12.4R(2) (uk.cobs.4.12.4R2.restricted_investor_cap): unknown rmmi_share_of_net_assets_bps escalates"
+  require_approved: false
+  facts:
+    promo.targets_gb: true
+    client.in_gb: true
+    product.kind: qualifying_cryptoasset
+    promo.direct_offer: true
+    client.category: retail_restricted_investor
+    client.categorisation_expired: false
+    client.first_investment: false
+    client.rmmi_share_of_net_assets_bps: null
+    promo.headline_warning_present: true
+    promo.warning_text_compliant: true
+    promo.incentive_offered: false
+    promo.incentive_contingent_on_investment: false
+    promo.fair_clear_not_misleading: true
+    client.personalised_warning_shown: true
+    client.personalised_warning_acknowledged: true
+    client.hours_since_personalised_warning: 72
+    client.appropriateness_assessed: true
+    client.appropriateness_passed: true
+    promo.communicator_authorised: true
+    promo.approved_by_authorised_person: false
+    promo.compliance_record_retained: true
+    promo.approval_traceable_to_smf16: true
+  expect:
+    verdict: escalate
+    findings: {uk.cobs.4.12.4R2.restricted_investor_cap: escalate}
+
+- name: "COBS 4.12B (uk.cobs.4.12B.appropriateness_not_assessed): unknown appropriateness_assessed escalates"
+  require_approved: false
+  facts:
+    promo.targets_gb: true
+    client.in_gb: true
+    product.kind: qualifying_cryptoasset
+    promo.direct_offer: true
+    client.category: retail_certified_hnw
+    client.categorisation_expired: false
+    client.first_investment: false
+    client.rmmi_share_of_net_assets_bps: 200
+    promo.headline_warning_present: true
+    promo.warning_text_compliant: true
+    promo.incentive_offered: false
+    promo.incentive_contingent_on_investment: false
+    promo.fair_clear_not_misleading: true
+    client.personalised_warning_shown: true
+    client.personalised_warning_acknowledged: true
+    client.hours_since_personalised_warning: 72
+    client.appropriateness_assessed: null
+    client.appropriateness_passed: true
+    promo.communicator_authorised: true
+    promo.approved_by_authorised_person: false
+    promo.compliance_record_retained: true
+    promo.approval_traceable_to_smf16: true
+  expect:
+    verdict: escalate
+    findings: {uk.cobs.4.12B.appropriateness_not_assessed: escalate}
+
+- name: "COBS 4.12B (uk.cobs.4.12B.appropriateness_failed): unknown appropriateness_passed escalates"
+  require_approved: false
+  facts:
+    promo.targets_gb: true
+    client.in_gb: true
+    product.kind: qualifying_cryptoasset
+    promo.direct_offer: true
+    client.category: retail_certified_hnw
+    client.categorisation_expired: false
+    client.first_investment: false
+    client.rmmi_share_of_net_assets_bps: 200
+    promo.headline_warning_present: true
+    promo.warning_text_compliant: true
+    promo.incentive_offered: false
+    promo.incentive_contingent_on_investment: false
+    promo.fair_clear_not_misleading: true
+    client.personalised_warning_shown: true
+    client.personalised_warning_acknowledged: true
+    client.hours_since_personalised_warning: 72
+    client.appropriateness_assessed: true
+    client.appropriateness_passed: null
+    promo.communicator_authorised: true
+    promo.approved_by_authorised_person: false
+    promo.compliance_record_retained: true
+    promo.approval_traceable_to_smf16: true
+  expect:
+    verdict: escalate
+    findings: {uk.cobs.4.12B.appropriateness_failed: escalate}
+
+- name: "COBS 22.6.2R (uk.cobs.22.6.2R.cooling_off): unknown hours_since_personalised_warning escalates"
+  require_approved: false
+  facts:
+    promo.targets_gb: true
+    client.in_gb: true
+    product.kind: qualifying_cryptoasset
+    promo.direct_offer: true
+    client.category: retail_certified_hnw
+    client.categorisation_expired: false
+    client.first_investment: true
+    client.rmmi_share_of_net_assets_bps: 200
+    promo.headline_warning_present: true
+    promo.warning_text_compliant: true
+    promo.incentive_offered: false
+    promo.incentive_contingent_on_investment: false
+    promo.fair_clear_not_misleading: true
+    client.personalised_warning_shown: true
+    client.personalised_warning_acknowledged: true
+    client.hours_since_personalised_warning: null
+    client.appropriateness_assessed: true
+    client.appropriateness_passed: true
+    promo.communicator_authorised: true
+    promo.approved_by_authorised_person: false
+    promo.compliance_record_retained: true
+    promo.approval_traceable_to_smf16: true
+  expect:
+    verdict: escalate
+    findings: {uk.cobs.22.6.2R.cooling_off: escalate}
+
+- name: "COBS 22.6.5R (uk.cobs.22.6.5R.categorisation_expired): unknown categorisation_expired escalates"
+  require_approved: false
+  facts:
+    promo.targets_gb: true
+    client.in_gb: true
+    product.kind: qualifying_cryptoasset
+    promo.direct_offer: true
+    client.category: retail_certified_hnw
+    client.categorisation_expired: null
+    client.first_investment: false
+    client.rmmi_share_of_net_assets_bps: 200
+    promo.headline_warning_present: true
+    promo.warning_text_compliant: true
+    promo.incentive_offered: false
+    promo.incentive_contingent_on_investment: false
+    promo.fair_clear_not_misleading: true
+    client.personalised_warning_shown: true
+    client.personalised_warning_acknowledged: true
+    client.hours_since_personalised_warning: 72
+    client.appropriateness_assessed: true
+    client.appropriateness_passed: true
+    promo.communicator_authorised: true
+    promo.approved_by_authorised_person: false
+    promo.compliance_record_retained: true
+    promo.approval_traceable_to_smf16: true
+  expect:
+    verdict: escalate
+    findings: {uk.cobs.22.6.5R.categorisation_expired: escalate}
+
+- name: "SYSC 6.1.1R (uk.sysc.6.1.1R.record_retention): unknown compliance_record_retained escalates"
+  require_approved: false
+  facts:
+    promo.targets_gb: true
+    client.in_gb: true
+    product.kind: qualifying_cryptoasset
+    promo.direct_offer: true
+    client.category: retail_certified_hnw
+    client.categorisation_expired: false
+    client.first_investment: false
+    client.rmmi_share_of_net_assets_bps: 200
+    promo.headline_warning_present: true
+    promo.warning_text_compliant: true
+    promo.incentive_offered: false
+    promo.incentive_contingent_on_investment: false
+    promo.fair_clear_not_misleading: true
+    client.personalised_warning_shown: true
+    client.personalised_warning_acknowledged: true
+    client.hours_since_personalised_warning: 72
+    client.appropriateness_assessed: true
+    client.appropriateness_passed: true
+    promo.communicator_authorised: true
+    promo.approved_by_authorised_person: false
+    promo.compliance_record_retained: null
+    promo.approval_traceable_to_smf16: true
+  expect:
+    verdict: escalate
+    findings: {uk.sysc.6.1.1R.record_retention: escalate}
+
+- name: "SUP 10C (uk.sup.10C.smf16_traceability): unknown approval_traceable_to_smf16 escalates"
+  require_approved: false
+  facts:
+    promo.targets_gb: true
+    client.in_gb: true
+    product.kind: qualifying_cryptoasset
+    promo.direct_offer: true
+    client.category: retail_certified_hnw
+    client.categorisation_expired: false
+    client.first_investment: false
+    client.rmmi_share_of_net_assets_bps: 200
+    promo.headline_warning_present: true
+    promo.warning_text_compliant: true
+    promo.incentive_offered: false
+    promo.incentive_contingent_on_investment: false
+    promo.fair_clear_not_misleading: true
+    client.personalised_warning_shown: true
+    client.personalised_warning_acknowledged: true
+    client.hours_since_personalised_warning: 72
+    client.appropriateness_assessed: true
+    client.appropriateness_passed: true
+    promo.communicator_authorised: true
+    promo.approved_by_authorised_person: false
+    promo.compliance_record_retained: true
+    promo.approval_traceable_to_smf16: null
+  expect:
+    verdict: escalate
+    findings: {uk.sup.10C.smf16_traceability: escalate}
