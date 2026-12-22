@@ -95,6 +95,7 @@ First public version.
 
 ### Fixed
 
+- The web UI API rejects a `require_approved` that is not `true` or `false` with a 400 error, instead of reading `null`, `0` or `""` as false and letting draft rules decide (#106).
 - Facts that give the same name twice, once nested and once dotted (`seller: {affiliate: ...}` and
   `seller.affiliate`), are rejected with `InputError` instead of the last one silently winning (#95).
 - The MCP tools accept only bare pack ids and keep server paths out of results and errors

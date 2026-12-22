@@ -126,7 +126,7 @@ async def certify(request: Request) -> Response:
         lean_jobs.start_certify,
         body.get("pack"),
         api.parse_facts(body),
-        bool(body.get("require_approved", True)),
+        api.require_approved_of(body),
     )
     return JSONResponse(job.to_dict(), status_code=202)
 

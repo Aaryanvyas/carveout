@@ -114,7 +114,10 @@ def test_check_facts_text_yaml_and_same_decision_id(client):
     import yaml
 
     text = yaml.safe_dump(s.facts())
-    a = client.post("/api/check", json={"pack": s.pack, "facts_text": text, "require_approved": 0})
+    a = client.post(
+        "/api/check",
+        json={"pack": s.pack, "facts_text": text, "require_approved": False},
+    )
     b = client.post(
         "/api/check",
         json={"pack": s.pack, "facts_text": json.dumps(s.facts()), "require_approved": False},
@@ -176,6 +179,47 @@ def test_certify_without_lean(client, monkeypatch):
     s = STEPS[0]
     r = client.post("/api/certify", json={"pack": s.pack, "facts": s.facts()})
     assert r.status_code == 409 and r.json()["lean"]["how_to_enable"]
+
+
+@pytest.mark.parametrize("bad_value", [None, 0, 1, "", "false", "true"])
+def test_check_rejects_non_boolean_require_approved(client, bad_value):
+    from carveout.tour import step
+    from carveout.ui import api as ui_api
+
+    s = step("require-approved")
+    r = client.post(
+        "/api/check",
+        json={"pack": s.pack, "facts": s.facts(), "require_approved": bad_value},
+    )
+    assert r.status_code == 400
+    assert "require_approved" in r.json()["error"]
+
+    with pytest.raises(ui_api.ApiError, match="require_approved"):
+        ui_api.require_approved_of({"require_approved": bad_value})
+
+
+def test_check_omitted_require_approved_matches_true(client, monkeypatch):
+    from carveout.tour import step
+    from carveout.ui import api as ui_api
+
+    s = step("require-approved")
+    omitted = client.post("/api/check", json={"pack": s.pack, "facts": s.facts()})
+    explicit_true = client.post(
+        "/api/check", json={"pack": s.pack, "facts": s.facts(), "require_approved": True}
+    )
+    assert omitted.status_code == 200 and explicit_true.status_code == 200
+    assert omitted.json()["record"]["verdict"] == "escalate"
+    assert omitted.json()["record"]["decision_id"] == explicit_true.json()["record"]["decision_id"]
+    assert ui_api.require_approved_of({}) is True
+    assert ui_api.require_approved_of({"require_approved": False}) is False
+
+    monkeypatch.setattr(lean_jobs, "lean_status", lambda: {"available": True})
+    certify_bad = client.post(
+        "/api/certify",
+        json={"pack": s.pack, "facts": s.facts(), "require_approved": None},
+    )
+    assert certify_bad.status_code == 400
+    assert "require_approved" in certify_bad.json()["error"]
 
 
 def test_unknown_api_and_job(client):

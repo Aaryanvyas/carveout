@@ -251,11 +251,19 @@ def _tri(t: Any) -> str:
     return str(t)
 
 
+def require_approved_of(body: dict[str, Any]) -> bool:
+    """Read ``require_approved`` strictly as a JSON boolean (missing defaults to True)."""
+    value = body.get("require_approved", True)
+    if not isinstance(value, bool):
+        raise ApiError("require_approved must be true or false")
+    return value
+
+
 def run_check(body: dict[str, Any]) -> dict[str, Any]:
     pack_id = body.get("pack")
     p = get_pack(pack_id)
     facts = parse_facts(body)
-    require_approved = bool(body.get("require_approved", True))
+    require_approved = require_approved_of(body)
     d = check(p, facts, require_approved=require_approved)
     rec = d.to_record()
     # Per-rule strong-Kleene trace: the same evaluation the engine just ran, shown step by step.
