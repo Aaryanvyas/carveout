@@ -231,9 +231,10 @@ repos:
 | `check_action` | `pack`, `facts`, `require_approved=true` | the decision record (below) |
 | `explain_rule` | `pack`, `rule_id` | conditions, exceptions and the cited provision text |
 | `list_packs` | none | packs with title, version, jurisdictions and declared facts |
+| `describe_facts` | `pack` | `{pack, facts}` sorted by name with source_pack, type, values and doc |
 | `lint_pack` | `pack` | `{pack, ok, issues}` |
 
-All four are annotated read-only, non-destructive, idempotent and closed-world. `pack` is a bare
+All five are annotated read-only, non-destructive, idempotent and closed-world. `pack` is a bare
 pack id from `list_packs`; the server rejects paths and keeps its own paths out of results and
 errors. Errors come back as tool errors (`isError: true`) with a readable message. An agent
 should proceed only when `verdict == "compliant"`.
@@ -322,7 +323,8 @@ async def main() -> dict:
     async with stdio_client(SERVER) as (read, write), ClientSession(read, write) as session:
         await session.initialize()
         tools = await session.list_tools()
-        print([t.name for t in tools.tools])  # check_action, explain_rule, list_packs, lint_pack
+        # check_action, explain_rule, list_packs, lint_pack, describe_facts
+        print([t.name for t in tools.tools])
         result = await session.call_tool(
             "check_action",
             {"pack": "us-rule-144", "facts": {"seller.affiliate": False}},
